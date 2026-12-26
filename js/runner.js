@@ -7,19 +7,19 @@ onmessage = e => {
   const worker = new Worker(URL.createObjectURL(new Blob([e.data.source], { type: 'text/javascript' })));
   worker.onmessage = m => parent.postMessage(m.data, '*');
   worker.onerror = () => parent.postMessage({ type: 'error', kind: 'runtime', text: 'The run could not continue.' }, '*');
-  worker.postMessage(e.data.code);
+  worker.postMessage({ code: e.data.code, trace: e.data.trace });
 };
 <\/script>`;
 
 let sourcePromise;
-const loadSource = () => sourcePromise ??= Promise.all(['js/vendor/acorn.js', 'js/worker.js'].map(async url => {
+const loadSource = () => sourcePromise ??= Promise.all(['js/vendor/acorn.js', 'js/instrument.js', 'js/worker.js'].map(async url => {
   const res = await fetch(url);
   if (!res.ok) throw new Error(url);
   return res.text();
 })).then(parts => parts.join('\n;\n')).catch(e => { sourcePromise = undefined; throw e; });
 
 // Every run gets a new frame and worker, so nothing carries over.
-export function run(code, onEvent) {
+export function run(code, onEvent, trace = false) {
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts');
   frame.hidden = true;
@@ -35,7 +35,7 @@ export function run(code, onEvent) {
   };
   const receive = e => {
     if (e.source !== frame.contentWindow) return;
-    if (e.data.type === 'log') onEvent(e.data);
+    if (['log', 'step', 'limit'].includes(e.data.type)) onEvent(e.data);
     else finish(e.data);
   };
   loadSource().then(source => {
@@ -43,7 +43,7 @@ export function run(code, onEvent) {
     addEventListener('message', receive);
     frame.onload = () => {
       timer = setTimeout(() => finish({ type: 'error', kind: 'timeout', text: `Stopped after ${TIME_LIMIT_MS / 1000} seconds. Check your loop condition.` }), TIME_LIMIT_MS);
-      frame.contentWindow.postMessage({ source, code }, '*');
+      frame.contentWindow.postMessage({ source, code, trace }, '*');
     };
     frame.srcdoc = FRAME;
     document.body.append(frame);

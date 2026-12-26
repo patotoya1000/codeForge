@@ -37,6 +37,7 @@
       if (BAD_PROPS.has(name)) fail(node, `The property ${name}`);
     }
     if (node.type === 'Identifier') {
+      if (node.name.startsWith('__')) fail(node, 'A name starting with __');
       const isName = (parent.type === 'MemberExpression' && key === 'property' && !parent.computed) ||
         (parent.type === 'Property' && key === 'key' && !parent.computed && !parent.shorthand);
       if (!isName && !scope.has(node.name) && !GLOBALS.has(node.name) && node.name in self) fail(node, `The name ${node.name}`);
@@ -68,7 +69,34 @@
     return list ? `[ ${items.join(', ')} ]` : `{ ${items.join(', ')} }`;
   }
 
-  self.onmessage = ({ data: code }) => {
+  const ids = new WeakMap();
+  let nextId = 0, count = 0, hiddenFrom = [];
+  function describe(name, read) {
+    let v;
+    try { v = read(); } catch { return { name, value: 'not set yet', type: '-' }; }
+    const type = v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;
+    let ref;
+    if (v !== null && typeof v === 'object') { if (!ids.has(v)) ids.set(v, ++nextId); ref = ids.get(v); }
+    return { name, type, ref, value: (ref ? `#${ref} ` : '') + show(v, new Set(), false).slice(0, 200) };
+  }
+  function record(line, note, scopes) {
+    if (++count > 500) { if (count === 501) send({ type: 'limit' }); return; }
+    const seen = new Set();
+    const frames = [...scopes].reverse().map(([label, vars]) => ({ label, vars: Object.entries(vars).map(([name, read]) => {
+      if (seen.has(name)) return { name, value: 'hidden by an inner variable', type: '-' };
+      seen.add(name);
+      return describe(name, read);
+    }) })).reverse();
+    const hidden = [...new Set(hiddenFrom.filter(([name]) => !seen.has(name)).map(([name, label]) => `${name} (belongs to ${label})`))];
+    send({ type: 'step', step: { line, note, scopes: frames, hidden } });
+  }
+  const tracers = {
+    __s: record,
+    __c: (line, value, scopes) => { record(line, `Condition is ${Boolean(value)}`, scopes); return value; },
+    __r: (line, value, scopes) => { record(line, `Returns ${show(value, new Set(), false).slice(0, 200)}`, scopes); return value; },
+  };
+
+  self.onmessage = ({ data: { code, trace } }) => {
     self.onmessage = null;
     let lines = 0;
     const log = (...args) => {
@@ -79,7 +107,12 @@
       const tree = acorn.parse(code, { ecmaVersion: 2022, locations: true });
       check(tree, new Set(), tree, '');
       Object.defineProperty(Function.prototype, 'constructor', { value: undefined });
-      new Function('console', '"use strict";\n' + code)(Object.freeze({ log }));
+      let source = code, extra = {};
+      if (trace) {
+        const result = self.instrument(tree, code);
+        source = result.source; hiddenFrom = result.all; extra = tracers;
+      }
+      new Function('console', ...Object.keys(extra), '"use strict";\n' + source)(Object.freeze({ log }), ...Object.values(extra));
       send({ type: 'done' });
     } catch (e) {
       const kind = e.kind ?? (e.loc ? 'syntax' : 'runtime');

@@ -1,6 +1,7 @@
 import { repo } from './repo.js';
 import { createEditor } from './editor.js';
 import { run } from './runner.js';
+import { showStep } from './trace-view.js';
 
 const main = document.getElementById('main');
 const LABELS = { not_started: 'Not started', in_progress: 'In progress', passed: 'Passed', failed: 'Failed', locked: 'Locked' };
@@ -31,7 +32,7 @@ const coverage = () => `<h1>Curriculum</h1><div class="panel"><table>
 <tr><td>Closures, this, classes, modules</td><td>Later</td></tr></table></div>`;
 
 const limits = () => `<h1>Known limitations</h1><div class="panel"><ul>
-<li>Only a small part of JavaScript runs. Runs stop after 2 seconds or 200 lines of output.</li><li>Running code does not change lesson states yet.</li><li>Very large memory use can still slow or crash the tab.</li><li>Lesson states are sample data.</li>
+<li>Only a small part of JavaScript runs. Runs stop after 2 seconds or 200 lines of output.</li><li>Running code does not change lesson states yet.</li><li>Trace records up to 500 steps. It marks shared objects only between variables, not objects nested inside other values.</li><li>Very large memory use can still slow or crash the tab.</li><li>Lesson states are sample data.</li>
 <li>Refreshing the page discards your edits and prediction.</li><li>There are no accounts.</li></ul></div>`;
 
 async function lesson(l) {
@@ -44,8 +45,8 @@ async function lesson(l) {
     <section class="panel"><h2>Task</h2><p>${esc(l.objective)}</p><p>${esc(l.task)}</p>
       <label for="predict">${esc(l.predictionPrompt)}</label><input id="predict" autocomplete="off"></section>
     <section class="panel"><h2>Code</h2><div id="editor"></div>
-      <button id="run">Run</button><button id="stop" disabled>Stop</button><button id="reset">Reset</button>
-      <p class="state">Reset restores the starting code and clears your prediction and output.</p></section>
+      <button id="run">Run</button><button id="stop" disabled>Stop</button><button id="trace">Trace</button><button id="prev" disabled>Previous step</button><button id="next" disabled>Next step</button><button id="reset">Reset</button>
+      <p class="state">Reset restores the starting code and clears your prediction and output. Trace runs your code once and lets you step through the record.</p><div id="steps" aria-live="polite"></div></section>
     <div class="stack"><section class="panel"><h2>Output</h2><div id="output" role="log" aria-live="polite"><p class="state">Nothing has run.</p></div></section>
       <section class="panel"><h2>Factory</h2><div class="viewport">The simulation will appear here in Phase 4.</div></section></div>
   </div>`;
@@ -69,38 +70,77 @@ async function render() {
   if (!host) return;
   const predict = main.querySelector('#predict');
   const save = () => repo.saveDraft(current.id, { code: editor.value, prediction: predict.value });
-  const editor = createEditor(host, draft?.code ?? current.starterCode, save);
+  let steps = [], logs = [], at = 0, traced = '', cut = false;
+  const editor = createEditor(host, draft?.code ?? current.starterCode, () => { save(); if (traced) clear(); });
   predict.value = draft?.prediction ?? '';
   predict.addEventListener('input', save);
   const output = main.querySelector('#output');
   const runButton = main.querySelector('#run');
   const stopButton = main.querySelector('#stop');
-  const busy = on => { runButton.disabled = on; stopButton.disabled = !on; };
+  const traceButton = main.querySelector('#trace');
+  const prev = main.querySelector('#prev');
+  const next = main.querySelector('#next');
+  const view = main.querySelector('#steps');
+  const busy = on => { runButton.disabled = traceButton.disabled = on; stopButton.disabled = !on; };
+  const clear = () => {
+    active?.discard();
+    busy(false);
+    steps = []; traced = '';
+    prev.disabled = next.disabled = true;
+    view.replaceChildren();
+    output.innerHTML = '<p class="state">Nothing has run.</p>';
+  };
   const line = (text, cls = '') => {
     const p = document.createElement('p');
     p.className = cls;
     p.textContent = text;
     output.append(p);
   };
-  runButton.addEventListener('click', () => {
+  const go = i => {
+    at = i;
+    showStep(view, steps, at, traced);
+    if (cut) view.prepend(Object.assign(document.createElement('p'), { textContent: 'Trace is incomplete: only the first 500 steps were recorded.', className: 'failed' }));
+    prev.disabled = at === 0;
+    next.disabled = at === steps.length - 1;
     output.replaceChildren();
+    logs.filter(l => l.after <= at).forEach(l => line(l.text, l.cls));
+    if (!output.childElementCount) line('No output at this step.', 'state');
+  };
+  const start = trace => {
+    clear();
+    output.replaceChildren();
+    logs = [];
+    cut = false;
+    if (trace) traced = editor.value;
     busy(true);
     stopButton.focus();
     active = run(editor.value, event => {
-      if (event.type === 'log') return line(event.text, 'log');
+      if (event.type === 'step') return steps.push(event.step);
+      if (event.type === 'limit') { cut = true; return; }
+      if (event.type === 'log') {
+        if (trace) logs.push({ text: event.text, cls: 'log', after: cut ? Infinity : steps.length });
+        return line(event.text, 'log');
+      }
       if (event.type === 'error') line(`${KINDS[event.kind]}: ${event.text}`, 'failed');
       else if (event.type === 'stopped') line('Stopped.', 'state');
       else if (!output.childElementCount) line('Finished with no output.', 'state');
       const hadFocus = document.activeElement === stopButton;
       busy(false);
-      if (hadFocus) runButton.focus();
-    });
-  });
+      if (hadFocus) (trace ? traceButton : runButton).focus();
+      if (!trace) return;
+      if (event.type === 'error') logs.push({ text: `${KINDS[event.kind]}: ${event.text}`, cls: 'failed', after: Math.max(steps.length - 1, 0) });
+      if (steps.length) {
+        go(0);
+      }
+    }, trace);
+  };
+  runButton.addEventListener('click', () => start(false));
+  traceButton.addEventListener('click', () => start(true));
+  prev.addEventListener('click', () => go(at - 1));
+  next.addEventListener('click', () => go(at + 1));
   stopButton.addEventListener('click', () => active?.stop());
   main.querySelector('#reset').addEventListener('click', async () => {
-    active?.discard();
-    busy(false);
-    output.innerHTML = '<p class="state">Nothing has run.</p>';
+    clear();
     await repo.clearDraft(current.id);
     editor.value = current.starterCode;
     predict.value = '';

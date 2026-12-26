@@ -1,0 +1,65 @@
+// Rewrites already-validated code so one execution records its own steps.
+self.instrument = (tree, code) => {
+  const names = list => list.flatMap(s => s.type === 'FunctionDeclaration' ? [s.id.name]
+    : s?.type === 'VariableDeclaration' ? s.declarations.map(d => d.id.name) : []);
+  const all = [];
+  const frame = (label, vars) => { vars.forEach(v => all.push([v, label])); return { label, vars }; };
+  const scope = chain => '[' + chain.map(f => `[${JSON.stringify(f.label)},{${f.vars.map(v => `${v}:()=>${v}`).join(',')}}]`).join(',') + ']';
+  const line = n => n.loc.start.line;
+  const step = (n, chain, note = '') => `__s(${line(n)},${JSON.stringify(note)},${scope(chain)});`;
+  const statements = (list, chain) => list.map(s =>
+    (s.type === 'FunctionDeclaration' ? '' : step(s, chain)) + rw(s, chain, s) + '\n;').join('');
+  const body = (s, chain) => s.type === 'BlockStatement' ? rw(s, chain) : `{${statements([s], chain)}}`;
+  const test = (n, chain) => `__c(${line(n)},(${rw(n, chain)}),${scope(chain)})`;
+
+  function splice(node, chain) {
+    const kids = Object.values(node).flat().filter(k => k && typeof k.type === 'string').sort((a, b) => a.start - b.start);
+    let out = '', at = node.start;
+    for (const k of kids) {
+      if (k.start < at) continue;
+      out += code.slice(at, k.start) + rw(k, chain, node);
+      at = k.end;
+    }
+    return out + code.slice(at, node.end);
+  }
+
+  function rw(n, chain, parent) {
+    switch (n.type) {
+      case 'BlockStatement': {
+        const vars = names(n.body);
+        const inner = vars.length ? [...chain, frame(`Block (line ${line(n)})`, vars)] : chain;
+        return `{${statements(n.body, inner)}}`;
+      }
+      case 'IfStatement':
+        return `if(${test(n.test, chain)})${body(n.consequent, chain)}` + (n.alternate ? `else ${body(n.alternate, chain)}` : '');
+      case 'WhileStatement':
+        return `while(${test(n.test, chain)})${body(n.body, chain)}`;
+      case 'ForStatement': {
+        const vars = n.init ? names([n.init]) : [];
+        const inner = vars.length ? [...chain, frame(`Loop (line ${line(n)})`, vars)] : chain;
+        const part = x => x ? rw(x, inner) : '';
+        return `for(${part(n.init)};${n.test ? test(n.test, inner) : ''};${part(n.update)})${body(n.body, inner)}`;
+      }
+      case 'FunctionDeclaration':
+      case 'ArrowFunctionExpression': {
+        const name = n.id?.name ?? (parent?.type === 'VariableDeclarator' ? parent.id.name : `arrow on line ${line(n)}`);
+        const block = n.body.type === 'BlockStatement';
+        const params = n.params.map(p => p.name ?? p.left.name);
+        const inner = [...chain, frame(`Function ${name}`, [...params, ...(block ? names(n.body.body) : [])])];
+        const enter = step(n, inner, `Called ${name}`);
+        const content = block
+          ? `{${enter}${statements(n.body.body, inner)}__r(${n.body.loc.end.line},undefined,${scope(inner)});}`
+          : `(${enter.slice(0, -1)},__r(${line(n.body)},(${rw(n.body, inner, n)}),${scope(inner)}))`;
+        return code.slice(n.start, n.body.start) + content + code.slice(n.body.end, n.end);
+      }
+      case 'ReturnStatement':
+        return `return __r(${line(n)},(${n.argument ? rw(n.argument, chain, n) : 'undefined'}),${scope(chain)});`;
+      default:
+        return splice(n, chain);
+    }
+  }
+
+  const global = [frame('Global', names(tree.body))];
+  const source = statements(tree.body, global) + `__s(0,"Finished",${scope(global)});`;
+  return { source, all };
+};

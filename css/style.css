@@ -25,3 +25,4 @@ button:disabled{cursor:not-allowed;opacity:.55}
 table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:.4rem;text-align:left}
 @media (max-width:900px){.lesson{grid-template-columns:minmax(0,1fr)}}
 .log{margin:0;font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#output{max-height:22rem;overflow:auto}
+caption{text-align:left;font-weight:700;margin-top:.75rem}td{overflow-wrap:anywhere}
