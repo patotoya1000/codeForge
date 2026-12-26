@@ -3,6 +3,7 @@
 |---|---|
 | Receiving | the array named batch (state at end of run) |
 | Machine: filter / map / forEach | the real calls made during the run, per item |
+| Machine: your function | each call of a named function, with inputs and return value (last 8) |
 | Output | the array named output |
 | Batch items not in output | same-object comparison with output |
 

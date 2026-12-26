@@ -8,12 +8,13 @@ const SPRITES = {
   mango:  art('00001000 00055000 00443300 04443330 44433320 44333220 03332200 00222000'),
   juice:  art('00000700 00007000 07777770 07333370 07333370 07333370 07333370 00777700'),
   box:    art('11111111 16661661 16661661 11111111 16666661 16888861 16666661 11111111'),
+  kiwi:   art('00000000 00666600 06565660 66666566 65666666 06666660 00666600 00000000'),
   other:  art('00000000 07777770 07111170 07177170 07177170 07111170 07777770 00000000'),
   machine: art('00111100 00177100 11111111 17777771 17477271 17777771 11111111 11000011'),
 };
 export const spriteFor = label => {
   const t = label.toLowerCase();
-  return ['box', 'juice', 'apple', 'orange', 'banana', 'mango'].find(k => t.includes(k)) ?? 'other';
+  return ['box', 'juice', 'kiwi', 'apple', 'orange', 'banana', 'mango'].find(k => t.includes(k)) ?? 'other';
 };
 export function draw(ctx, key, x, y, size = 4) {
   SPRITES[key].forEach((row, r) => row.forEach((c, i) => {

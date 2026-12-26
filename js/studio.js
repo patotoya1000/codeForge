@@ -7,8 +7,27 @@ import { check, TODAY } from './inventory.js';
 const W = 360, ROW = 58;
 const make = (tag, text, className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
 
-export function mountStudio(main, lesson, repo) {
-  main.innerHTML = `<div class="studio-head"><a href="#home">← Lessons</a><h1></h1></div><p id="task"></p>
+// Pairs each "Called name" step with its "Returns" step, for functions the learner named.
+function machineCalls(steps, upTo, skip) {
+  const open = [], calls = [];
+  for (let i = 0; i <= upTo && i < steps.length; i++) {
+    const { note, scopes } = steps[i];
+    if (note.startsWith('Called ')) {
+      const name = note.slice(7);
+      const call = { name, at: i, input: scopes.at(-1).vars.filter(v => v.value !== 'not set yet').map(v => [v.name, v.value.replace(/#\d+ /g, '')]) };
+      open.push(call);
+      if (!name.startsWith('arrow on') && !skip.has(name)) calls.push(call);
+    } else if (note.startsWith('Returns ')) {
+      const call = open.pop();
+      if (call) { call.result = note.slice(8); call.end = i; }
+    }
+  }
+  return calls.slice(-8);
+}
+const fruits = text => text.match(/apple|orange|banana|mango|kiwi/gi) ?? [];
+
+export function mountStudio(main, lesson, repo, lessons) {
+  main.innerHTML = `<div class="studio-head"><a href="#home">← Lessons</a><h1></h1><span id="nav"></span></div><p id="task"></p>
   <details><summary>Hint</summary><p>Change one function at a time: inspect filters, processFruit returns a juice name, pack returns a box.</p></details>
   <div class="guess"><label for="predict"></label><input id="predict" autocomplete="off"></div>
   <div class="tabs"><button data-tab="code">Code</button><button data-tab="factory">Factory</button></div>
@@ -19,10 +38,15 @@ export function mountStudio(main, lesson, repo) {
       <details><summary>Variables</summary><div id="vars"></div></details>
       <details><summary>Factory as text</summary><ul id="text"></ul></details></section>
   </div>
-  <div class="controls"><button id="play">▶ Play</button><button id="back" disabled>◀ Step</button><button id="fwd" disabled>Step ▶</button><button id="reset">Reset</button></div>
+  <div class="controls"><button id="play">▶ Play</button><button id="back" disabled>◀ Step</button><button id="fwd" disabled>Step ▶</button><button id="stop" disabled>Stop</button><button id="reset">Reset</button></div>
   <details id="console"><summary>Console</summary><div id="output" role="log"></div></details>`;
   const $ = s => main.querySelector(s);
   $('h1').textContent = lesson.title;
+  const n = lessons.indexOf(lesson);
+  for (const [other, text] of [[lessons[n - 1], 'Previous'], [lessons[n + 1], 'Next']]) {
+    if (other) $('#nav').append(Object.assign(make('a', text), { href: `#lesson-${other.id}` }), ' ');
+  }
+  $('details p').textContent = lesson.hint ?? lesson.hints?.join(' ') ?? lesson.objective;
   $('#task').textContent = lesson.task;
   $('label').textContent = lesson.predictionPrompt;
   const predict = $('#predict'), canvas = $('canvas'), ctx = canvas.getContext('2d');
@@ -34,7 +58,6 @@ export function mountStudio(main, lesson, repo) {
   predict.addEventListener('input', save);
   const stock = Boolean(lesson.warehouse);
   if (stock) {
-    $('details p').textContent = lesson.hint;
     $('[data-tab=factory]').textContent = 'Warehouse';
     $('.plant').setAttribute('aria-label', 'Warehouse');
     canvas.setAttribute('aria-label', 'Pixel warehouse shelves');
@@ -70,7 +93,7 @@ export function mountStudio(main, lesson, repo) {
     ran = ''; steps = []; items = []; logs = []; batch = []; output = error = undefined; hits = [];
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     editor.mark(0);
-    $('#play').disabled = false; $('#back').disabled = $('#fwd').disabled = true;
+    $('#play').disabled = false; $('#stop').disabled = true; $('#back').disabled = $('#fwd').disabled = true;
     $('#caption').textContent = 'Press Play to start the line.';
     $('#vars').replaceChildren(); $('#text').replaceChildren(); $('#output').replaceChildren(); $('#console').open = false;
   }
@@ -78,39 +101,61 @@ export function mountStudio(main, lesson, repo) {
   function paint(slide) {
     if (stock) return paintStock();
     const shown = items.filter(i => i.at <= at);
-    const calls = [...new Set(shown.map(i => i.call))];
     const done = at === steps.length - 1;
-    const rows = [{ title: 'Receiving', list: batch.map(t => ({ label: t })) },
-      ...calls.map(c => {
-        const list = shown.filter(i => i.call === c);
-        const { method, name } = list[0];
-        return { title: `${method}${name ? `(${name})` : ''}`, machine: true, list: list.map(i => method === 'map'
-          ? { label: i.result, note: `${i.input} became ${i.result}` }
-          : { label: i.input, rejected: method === 'filter' && !i.result, note: `${i.input}: ${method === 'filter' ? (i.result ? 'accepted' : 'rejected') : 'visited'}` }) };
-      }),
-      ...(done && output && !error ? [{ title: `Output: ${output.length}`, list: output.map(t => ({ label: t })) }] : [])];
-    canvas.width = W * 2;
-    canvas.height = (Math.max(2, rows.length) * ROW + 4) * 2;
-    ctx.scale(2, 2);
+    const calls = machineCalls(steps, at, new Set(items.map(i => i.name)));
+    const rows = [];
+    if (batch.length) rows.push({ title: 'Receiving', list: batch.map(t => ({ label: t })) });
+    for (const c of calls) {
+      const input = c.input.map(([k, v]) => `${k} = ${v}`).join(', ') || 'nothing';
+      const result = c.result ?? (done && error ? 'did not return' : 'working…');
+      rows.push({ title: `Machine: ${c.name}`, machine: true, active: c.at === at || c.end === at, lines: [`in:  ${input}`, `out: ${result}`],
+        list: fruits(c.result ?? input).map(label => ({ label, note: `${c.name}: in ${input}; out ${result}` })) });
+    }
+    for (const id of new Set(shown.map(i => i.call))) {
+      const list = shown.filter(i => i.call === id);
+      const { method, name } = list[0];
+      rows.push({ title: `${method}${name ? `(${name})` : ''}`, machine: true, active: list.at(-1).at === at, list: list.map(i => method === 'map'
+        ? { label: i.result, note: `${i.input} became ${i.result}` }
+        : { label: i.input, rejected: method === 'filter' && !i.result, note: `${i.input}: ${method === 'filter' ? (i.result ? 'accepted' : 'rejected') : 'visited'}` }) });
+    }
+    if (done && output && !error) rows.push({ title: `Output: ${output.length}`, list: output.map(t => ({ label: t })) });
+    if (!batch.length) {
+      // Lessons without a fruit batch show each variable as a crate.
+      for (const f of steps[at].scopes) for (const v of f.vars) {
+        if (v.value !== 'not set yet' && v.type !== 'function') rows.push({ title: f.label, crate: true, lines: [`${v.name} = ${v.value}`], list: [] });
+      }
+    }
+    if (!rows.length) rows.push({ title: 'No values yet', list: [] });
+    const height = r => r.lines && !r.crate ? 92 : 58;
+    canvas.width = W * 2; canvas.height = rows.reduce((sum, r) => sum + height(r), 4) * 2; ctx.scale(2, 2);
     hits = [];
     ctx.font = '12px monospace';
-    rows.forEach((row, r) => {
-      const y = r * ROW;
-      ctx.fillStyle = '#1d2b34'; ctx.fillRect(0, y, W, ROW - 4);
-      ctx.fillStyle = '#8fa3ad'; for (let x = 0; x < W; x += 16) ctx.fillRect(x, y + ROW - 10, 10, 4);
-      ctx.fillStyle = '#fff'; ctx.fillText(row.title, 6, y + 12);
-      if (row.machine) draw(ctx, 'machine', 6, y + 16);
-      const gap = Math.min(40, (W - 60) / Math.max(1, row.list.length));
+    const clip = t => t.length > 46 ? `${t.slice(0, 45)}…` : t;
+    let y = 0, lastMachine;
+    for (const row of rows) {
+      const h = height(row);
+      ctx.fillStyle = '#1d2b34'; ctx.fillRect(0, y, W, h - 4);
+      ctx.fillStyle = '#8fa3ad'; for (let x = 0; x < W; x += 16) ctx.fillRect(x, y + h - 10, 10, 4);
+      ctx.fillStyle = row.active ? '#ffd62e' : '#fff'; ctx.fillText(row.title, 6, y + 12);
+      if (row.machine) { draw(ctx, 'machine', 6, y + 16); lastMachine = [y, h]; }
+      if (row.crate) {
+        draw(ctx, 'box', 8, y + 16);
+        ctx.fillStyle = '#fff'; ctx.fillText(clip(row.lines[0]), 48, y + 36);
+        hits.push({ x: 8, y: y + 16, text: row.lines[0] });
+      }
+      const gap = Math.min(40, (W - 90) / Math.max(1, row.list.length));
       row.list.forEach((item, i) => {
-        const x = 52 + i * gap - (r === calls.length && i === row.list.length - 1 && row.machine ? slide * 30 : 0);
+        const x = 52 + i * gap - (row.active && i === row.list.length - 1 ? slide * 30 : 0);
         draw(ctx, spriteFor(item.label), x, y + 16);
         if (item.label.includes('(damaged)')) { ctx.fillStyle = '#1d2b34'; ctx.fillRect(x + 8, y + 28, 8, 8); }
         if (item.rejected) { ctx.fillStyle = '#ff5a52'; for (let k = 0; k < 32; k += 4) { ctx.fillRect(x + k, y + 16 + k, 5, 5); ctx.fillRect(x + 28 - k, y + 16 + k, 5, 5); } }
         hits.push({ x, y: y + 16, text: item.note ?? item.label });
       });
-    });
-    if (error && done) { ctx.strokeStyle = '#ff5a52'; ctx.lineWidth = 6; ctx.strokeRect(3, calls.length * ROW + 3, W - 6, ROW - 10); }
-    $('#text').replaceChildren(...rows.map(r => make('li', `${r.title}: ${r.list.map(i => i.note ?? i.label).join(', ') || 'empty'}`)));
+      if (row.lines && !row.crate) { ctx.fillStyle = '#fff'; row.lines.forEach((t, i) => ctx.fillText(clip(t), 6, y + 62 + i * 14)); }
+      y += h;
+    }
+    if (error && done && lastMachine) { ctx.strokeStyle = '#ff5a52'; ctx.lineWidth = 6; ctx.strokeRect(3, lastMachine[0] + 3, W - 6, lastMachine[1] - 10); }
+    $('#text').replaceChildren(...rows.map(r => make('li', `${r.title}: ${r.lines?.join('; ') ?? (r.list.map(i => i.note ?? i.label).join(', ') || 'empty')}`)));
   }
 
   function go(i) {
@@ -143,6 +188,7 @@ export function mountStudio(main, lesson, repo) {
   function record() {
     stale(); show('factory');
     $('#play').disabled = true;
+    $('#stop').disabled = false;
     $('#caption').textContent = 'Running your code…';
     const code = editor.value;
     job = run(code, e => {
@@ -153,8 +199,14 @@ export function mountStudio(main, lesson, repo) {
       if (e.type === 'op') return;
       if (e.type === 'factory') { batch = e.result.batch?.map(f => f.text) ?? []; output = e.result.output; return; }
       $('#play').disabled = false;
+      $('#stop').disabled = true;
+      if (e.type === 'stopped') { $('#caption').textContent = 'Stopped.'; return; }
       if (e.type === 'error') error = `${e.kind === 'syntax' ? 'Syntax error' : 'Stopped with an error'}: ${e.text}`;
-      if (!steps.length) { $('#caption').textContent = error ?? 'Nothing was recorded.'; return; }
+      if (!steps.length) {
+        $('#caption').textContent = error ?? 'Nothing was recorded.';
+        if (error) { $('#output').replaceChildren(make('p', error, 'failed')); $('#console').open = true; }
+        return;
+      }
       // The batch is reported at the end of a run, so read it from the recording if the run failed.
       if (!batch.length) batch = [...new Set(items.filter(i => i.call === 1).map(i => i.input))];
       if (error) logs.push({ text: error, cls: 'failed', at: steps.length - 1 });
@@ -166,6 +218,7 @@ export function mountStudio(main, lesson, repo) {
   }
 
   $('#play').addEventListener('click', play);
+  $('#stop').addEventListener('click', () => job?.stop());
   $('#back').addEventListener('click', () => { pause(); go(at - 1); });
   $('#fwd').addEventListener('click', () => { pause(); go(at + 1); });
   $('#reset').addEventListener('click', async () => { stale(); await repo.clearDraft(lesson.id); editor.value = lesson.starterCode; predict.value = ''; show('code'); });

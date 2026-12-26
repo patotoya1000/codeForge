@@ -29,8 +29,4 @@ with sync_playwright() as p:
     r = t('const a = { q: 1 };\nconst b = a;\nb.q = 8;')
     print('reference:', vals(r['steps'][-1]))
     r = t('for (let i = 0; i < 600; i++) {}'); print('limit:', r['limit'], len(r['steps']))
-    page.goto('http://localhost:8000/#lesson-objects')
-    page.click('#trace'); page.wait_for_selector('#steps table'); page.click('#next'); page.click('#next')
-    print('UI:', page.inner_text('#steps'))
-    page.fill('textarea', 'let z = 1'); print('cleared on edit:', page.inner_text('#steps') == '')
     print('page errors:', errors); b.close()

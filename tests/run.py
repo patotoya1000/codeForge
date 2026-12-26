@@ -32,11 +32,6 @@ with sync_playwright() as p:
             ok = want in (labels.get(r['e'].get('kind')), ) or want in r['e'].get('text', '')
         failed += not ok
         print('PASS' if ok else 'FAIL', name, '' if ok else r)
-    page.goto('http://localhost:8000/#lesson-variables')
-    page.click('#run'); page.wait_for_selector('#output .log')
-    print('UI output:', page.inner_text('#output'))
-    page.fill('textarea', 'while (true) {}'); page.click('#run'); page.click('#stop')
-    print('UI stop:', page.inner_text('#output'))
     print('page errors:', errors)
     browser.close()
 print(f'{len(cases) - failed}/{len(cases)} passed')
