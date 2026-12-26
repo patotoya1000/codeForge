@@ -2,6 +2,7 @@ import { run } from './runner.js';
 import { createEditor } from './editor.js';
 import { showStep } from './trace-view.js';
 import { draw, spriteFor } from './pixel.js';
+import { check, TODAY } from './inventory.js';
 
 const W = 360, ROW = 58;
 const make = (tag, text, className = '') => Object.assign(document.createElement(tag), { textContent: text, className });
@@ -31,6 +32,36 @@ export function mountStudio(main, lesson, repo) {
   const editor = createEditor($('#editor'), lesson.starterCode, () => { save(); if (ran) stale(); });
   repo.getDraft(lesson.id).then(d => { if (d) { editor.value = d.code; predict.value = d.prediction; } });
   predict.addEventListener('input', save);
+  const stock = Boolean(lesson.warehouse);
+  if (stock) {
+    $('details p').textContent = lesson.hint;
+    $('[data-tab=factory]').textContent = 'Warehouse';
+    $('.plant').setAttribute('aria-label', 'Warehouse');
+    canvas.setAttribute('aria-label', 'Pixel warehouse shelves');
+    $('#text').previousElementSibling.textContent = 'Warehouse as text';
+    $('#caption').textContent = 'Press Play to open the warehouse.';
+  }
+
+  function paintStock() {
+    const list = check(steps[at].stock ?? []);
+    canvas.width = W * 2; canvas.height = (list.length + 1) * 80; ctx.scale(2, 2);
+    hits = [];
+    ctx.font = '12px monospace';
+    ctx.fillStyle = '#1d2b34'; ctx.fillRect(0, 0, W, canvas.height / 2);
+    ctx.fillStyle = '#fff'; ctx.fillText(`Shelves (today ${TODAY})`, 6, 16);
+    const lines = list.map(({ record: r, problems, state }, i) => {
+      const y = 28 + i * 40;
+      draw(ctx, spriteFor(String(r.name)), 8, y);
+      ctx.fillStyle = state === 'OK' ? '#fff' : '#ff8a80';
+      ctx.fillText(`${r.id} ${r.name} x${r.quantity}`, 48, y + 13);
+      ctx.fillText(state, 48, y + 29);
+      ctx.fillStyle = '#b9854b'; ctx.fillRect(4, y + 34, W - 8, 3);
+      const text = `${Object.entries(r).map(([k, v]) => `${k}: ${v}`).join(', ')}. ${state}${problems.length ? `: ${problems.join('; ')}` : ''}`;
+      hits.push({ x: 8, y, text });
+      return make('li', text);
+    });
+    $('#text').replaceChildren(...(lines.length ? lines : [make('li', 'The shelves are empty.')]));
+  }
 
   const pause = () => { clearInterval(timer); timer = 0; $('#play').textContent = '▶ Play'; };
   const show = tab => { $('.studio').dataset.show = tab; };
@@ -45,6 +76,7 @@ export function mountStudio(main, lesson, repo) {
   }
 
   function paint(slide) {
+    if (stock) return paintStock();
     const shown = items.filter(i => i.at <= at);
     const calls = [...new Set(shown.map(i => i.call))];
     const done = at === steps.length - 1;
@@ -86,7 +118,7 @@ export function mountStudio(main, lesson, repo) {
     const s = steps[at];
     editor.mark(s.line);
     $('#back').disabled = at === 0; $('#fwd').disabled = at === steps.length - 1;
-    const item = items.filter(x => x.at === at).at(-1);
+    const item = stock ? undefined : items.filter(x => x.at === at).at(-1);
     const what = item ? (item.method === 'filter' ? `${item.input} ${item.result ? 'accepted' : 'rejected'}` : item.method === 'map' ? `${item.input} became ${item.result}` : `${item.input} visited`)
       : s.note || `Next: line ${s.line}`;
     $('#caption').textContent = `${at + 1}/${steps.length}. ${error && at === steps.length - 1 ? error : what}${cut ? ' (recording stopped at 500 steps)' : ''}`;

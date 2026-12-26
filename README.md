@@ -1,3 +1,3 @@
-# CodeLab (Phase 4: Fruit Factory simulation)
+# CodeLab (Phase 5: warehouse and inventory)
 Run in this folder: `python -m http.server 8000` (or `python3`), then open http://localhost:8000
 Opening index.html directly will not work.

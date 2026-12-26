@@ -1,7 +1,10 @@
 // Rewrites already-validated code so one execution records its own steps.
 self.instrument = (tree, code) => {
+  const bound = p => !p ? [] : p.type === 'Identifier' ? [p.name] : p.type === 'AssignmentPattern' ? bound(p.left)
+    : p.type === 'RestElement' ? bound(p.argument) : p.type === 'ArrayPattern' ? p.elements.flatMap(bound)
+    : p.properties.flatMap(q => bound(q.value ?? q.argument));
   const names = list => list.flatMap(s => s.type === 'FunctionDeclaration' ? [s.id.name]
-    : s?.type === 'VariableDeclaration' ? s.declarations.map(d => d.id.name) : []);
+    : s?.type === 'VariableDeclaration' ? s.declarations.flatMap(d => bound(d.id)) : []);
   const all = [];
   const frame = (label, vars) => { vars.forEach(v => all.push([v, label])); return { label, vars }; };
   const scope = chain => '[' + chain.map(f => `[${JSON.stringify(f.label)},{${f.vars.map(v => `${v}:()=>${v}`).join(',')}}]`).join(',') + ']';
@@ -44,7 +47,7 @@ self.instrument = (tree, code) => {
       case 'ArrowFunctionExpression': {
         const name = n.id?.name ?? (parent?.type === 'VariableDeclarator' ? parent.id.name : `arrow on line ${line(n)}`);
         const block = n.body.type === 'BlockStatement';
-        const params = n.params.map(p => p.name ?? p.left.name);
+        const params = n.params.flatMap(bound);
         const inner = [...chain, frame(`Function ${name}`, [...params, ...(block ? names(n.body.body) : [])])];
         const enter = step(n, inner, `Called ${name}`);
         const content = block

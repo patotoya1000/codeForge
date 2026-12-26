@@ -5,14 +5,20 @@
     'ExpressionStatement UnaryExpression UpdateExpression BinaryExpression LogicalExpression AssignmentExpression ' +
     'IfStatement ForStatement WhileStatement BreakStatement ContinueStatement BlockStatement EmptyStatement ' +
     'FunctionDeclaration ArrowFunctionExpression ReturnStatement CallExpression MemberExpression ' +
-    'ArrayExpression ObjectExpression Property SpreadElement').split(' '));
-  const OPS = new Set('! - + typeof ++ -- * / % === !== < > <= >= && || = += -='.split(' '));
-  const GLOBALS = new Set(['console', 'Math', 'Number', 'undefined']);
+    'ArrayExpression ObjectExpression Property SpreadElement NewExpression ChainExpression ObjectPattern ArrayPattern RestElement').split(' '));
+  const OPS = new Set('! - + typeof ++ -- * / % === !== < > <= >= && || ?? = += -='.split(' '));
+  const GLOBALS = new Set(['console', 'Math', 'Number', 'Map', 'Set', 'undefined']);
   const BAD_PROPS = new Set(['constructor', '__proto__', 'prototype']);
 
   const fail = (node, what) => { throw Object.assign(new Error(`${what} is not supported yet (line ${node.loc.start.line}).`), { kind: 'unsupported' }); };
 
-  function patternNames(p, out) { if (p.type === 'Identifier') out.add(p.name); else if (p.type === 'AssignmentPattern') patternNames(p.left, out); else fail(p, 'Destructuring'); }
+  function patternNames(p, out) {
+    if (p.type === 'Identifier') out.add(p.name);
+    else if (p.type === 'AssignmentPattern') patternNames(p.left, out);
+    else if (p.type === 'RestElement') patternNames(p.argument, out);
+    else if (p.type === 'ArrayPattern') p.elements.forEach(e => e && patternNames(e, out));
+    else if (p.type === 'ObjectPattern') p.properties.forEach(q => patternNames(q.value ?? q.argument, out));
+  }
   function declared(statements) {
     const out = new Set();
     for (const s of statements) {
@@ -29,7 +35,7 @@
     if (node.operator && !OPS.has(node.operator)) fail(node, `The operator ${node.operator}`);
     if (node.async || node.generator) fail(node, 'async and generators');
     if (node.regex || node.bigint) fail(node, 'This kind of value');
-    if (node.type === 'SpreadElement' && parent.type !== 'ObjectExpression') fail(node, 'Spread outside an object');
+    if (node.type === 'NewExpression' && !['Map', 'Set'].includes(node.callee.name)) fail(node, 'new (except Map and Set)');
     if (node.type === 'Property' && (node.kind !== 'init' || node.method)) fail(node, 'Methods, getters and setters');
     if (node.type === 'Property' && BAD_PROPS.has(node.key.name ?? node.key.value)) fail(node, 'That property name');
     if (node.type === 'MemberExpression') {
@@ -54,19 +60,24 @@
     }
   }
 
-  function show(v, seen = new Set(), top = true) {
+  function show(v, seen = new Set(), top = true, tag) {
     if (typeof v === 'string') return top ? v : `'${v.replace(/'/g, "\\'")}'`;
     if (typeof v === 'function') return `[Function ${v.name || 'anonymous'}]`;
     if (v === null || typeof v !== 'object') return String(v);
     if (seen.has(v)) return '[Circular]';
     if (seen.size > 4) return '[…]';
     seen.add(v);
+    const id = tag && !top ? tag(v) : '';
+    if (v instanceof Map || v instanceof Set) {
+      const entries = [...v].slice(0, 50).map(x => v instanceof Map ? `${show(x[0], seen, false, tag)} => ${show(x[1], seen, false, tag)}` : show(x, seen, false, tag));
+      seen.delete(v);
+      return `${id}${v instanceof Map ? 'Map' : 'Set'}(${v.size}) {${entries.length ? ` ${entries.join(', ')} ` : ''}}`;
+    }
     const list = Array.isArray(v);
-    const items = list ? v.slice(0, 100).map(x => show(x, seen, false))
-      : Object.keys(v).slice(0, 100).map(k => `${k}: ${show(v[k], seen, false)}`);
+    const items = list ? v.slice(0, 100).map(x => show(x, seen, false, tag))
+      : Object.keys(v).slice(0, 100).map(k => `${k}: ${show(v[k], seen, false, tag)}`);
     seen.delete(v);
-    if (!items.length) return list ? '[]' : '{}';
-    return list ? `[ ${items.join(', ')} ]` : `{ ${items.join(', ')} }`;
+    return id + (!items.length ? (list ? '[]' : '{}') : list ? `[ ${items.join(', ')} ]` : `{ ${items.join(', ')} }`);
   }
 
   const ids = new WeakMap();
@@ -76,9 +87,13 @@
     try { v = read(); } catch { return { name, value: 'not set yet', type: '-' }; }
     const type = v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;
     let ref;
-    if (v !== null && typeof v === 'object') { if (!ids.has(v)) ids.set(v, ++nextId); ref = ids.get(v); }
-    return { name, type, ref, value: (ref ? `#${ref} ` : '') + show(v, new Set(), false).slice(0, 200) };
+    const idOf = o => { if (!ids.has(o)) ids.set(o, ++nextId); return ids.get(o); };
+    if (v !== null && typeof v === 'object') ref = idOf(v);
+    const text = show(v, new Set(), true, o => `#${idOf(o)} `);
+    return { name, type, ref, value: (ref ? `#${ref} ` : '') + (typeof v === 'string' ? `'${text}'` : text).slice(0, 600) };
   }
+  const plain = v => !Array.isArray(v) ? undefined : v.slice(0, 30).map(r => !r || typeof r !== 'object' ? { value: show(r) }
+    : Object.fromEntries(Object.keys(r).slice(0, 12).map(k => [k, r[k] !== null && ['object', 'function'].includes(typeof r[k]) ? show(r[k]) : r[k]])));
   function record(line, note, scopes) {
     if (++count > 500) { if (count === 501) send({ type: 'limit' }); return; }
     const seen = new Set();
@@ -88,7 +103,9 @@
       return describe(name, read);
     }) })).reverse();
     const hidden = [...new Set(hiddenFrom.filter(([name]) => !seen.has(name)).map(([name, label]) => `${name} (belongs to ${label})`))];
-    send({ type: 'step', step: { line, note, scopes: frames, hidden } });
+    let stock;
+    try { stock = plain(scopes[0][1].inventory?.()); } catch { /* not set yet */ }
+    send({ type: 'step', step: { line, note, scopes: frames, hidden, stock } });
   }
   const tracers = {
     __s: record,

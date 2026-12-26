@@ -17,15 +17,17 @@ const KINDS = { syntax: 'Syntax error', unsupported: 'Not supported', runtime: '
 async function home() {
   const items = await Promise.all(lessons.map(async (l, i) => {
     const { state } = await repo.getProgress(l.id);
-    const name = l.factory ? esc(l.title) : `${i + 1}. ${esc(l.title)}`;
+    const name = l.factory || l.warehouse ? esc(l.title) : `${i + 1}. ${esc(l.title)}`;
     return `<li>${state === 'locked' ? name : `<a href="#lesson-${l.id}">${name}</a>`}${badge(state)}</li>`;
   }));
-  const basics = items.filter((_, i) => !lessons[i].factory);
+  const basics = items.filter((_, i) => !lessons[i].factory && !lessons[i].warehouse);
+  const shelves = items.filter((_, i) => lessons[i].warehouse);
   const line = items.filter((_, i) => lessons[i].factory);
   return `<h1>Fruit Factory</h1><p>Predict what the code will do, then change it. </p>
   <h2>Basics</h2><ol class="line">${basics.join('')}</ol>
   <h2>Production line</h2><ul class="line">${line.join('')}</ul>
-  <h2>Later worlds</h2><ul class="line"><li>Warehouse<span class="state">Locked: not built yet</span></li><li>Shipping<span class="state">Locked: not built yet</span></li></ul>`;
+  <h2>Warehouse</h2><ul class="line">${shelves.join('')}</ul>
+  <h2>Later worlds</h2><ul class="line"><li>Shipping<span class="state">Locked: not built yet</span></li></ul>`;
 }
 
 const coverage = () => `<h1>Curriculum</h1><div class="panel"><table>
@@ -71,7 +73,7 @@ async function render() {
   document.querySelectorAll('nav a').forEach(a =>
     a.toggleAttribute('aria-current', false) || (a.hash === `#${route}` && a.setAttribute('aria-current', 'page')));
   document.title = `${main.querySelector('h1').textContent} | CodeLab`;
-  if (current?.id === 'f-line') { active = mountStudio(main, current, repo); return; }
+  if (current?.id === 'f-line' || current?.warehouse) { active = mountStudio(main, current, repo); return; }
   const host = main.querySelector('#editor');
   if (!host) return;
   const predict = main.querySelector('#predict');
@@ -170,6 +172,9 @@ try {
   const more = await fetch('data/factory.json');
   if (!more.ok) throw new Error(more.status);
   lessons = [...lessons, ...(await more.json()).lessons.map(l => ({ ...l, factory: true }))];
+  const stock = await fetch('data/warehouse.json');
+  if (!stock.ok) throw new Error(stock.status);
+  lessons = [...lessons, ...(await stock.json()).lessons.map(l => ({ ...l, warehouse: true }))];
   await render();
 } catch {
   main.innerHTML = '<p>Lessons could not load. Start a local server in the project folder, then reload.</p>';

@@ -9,6 +9,8 @@
 - Objects: literals, dot and bracket access, object spread
 - Math.floor, console.log
 
+- Also: ??, ?., destructuring, rest and spread, new Map, new Set
+
 ## Not supported
 var, ==, classes, this, prototypes, generators, async/promises, modules, try/catch (until Phase 8), regex, DOM, timers, fetch, storage, eval, Function.
 
