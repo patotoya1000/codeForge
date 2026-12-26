@@ -1,0 +1,313 @@
+{
+  "schemaVersion": 1,
+  "worldId": "fruit-factory",
+  "lessons": [
+    {
+      "id": "variables",
+      "contentVersion": 1,
+      "title": "Label the Crate",
+      "concepts": [
+        "let",
+        "const",
+        "reassignment"
+      ],
+      "objective": "Store a value and change it.",
+      "starterCode": "const fruit = \"Apple\";\nlet count = 3;\n// Add 2 to count\nconsole.log(fruit, count);",
+      "task": "Two more apples arrive. Update count.",
+      "predictionPrompt": "What will be printed after your change?",
+      "solutionCode": "const fruit = \"Apple\";\nlet count = 3;\ncount = count + 2;\nconsole.log(fruit, count);",
+      "explanation": "let can be reassigned; const cannot.",
+      "hints": [
+        "Assign a new value to count.",
+        "Use the old count on the right side."
+      ],
+      "variation": {
+        "task": "Start with 10 bananas and remove 4.",
+        "solutionCode": "const fruit = \"Banana\";\nlet count = 10;\ncount = count - 4;\nconsole.log(fruit, count);",
+        "expectedOutput": [
+          "Banana 6"
+        ]
+      },
+      "expectedOutput": [
+        "Apple 5"
+      ]
+    },
+    {
+      "id": "data-types",
+      "contentVersion": 1,
+      "title": "Read the Tag",
+      "concepts": [
+        "string",
+        "number",
+        "boolean",
+        "typeof",
+        "conversion"
+      ],
+      "objective": "Tell value types apart and convert text to a number.",
+      "starterCode": "const weight = \"150\";\nconsole.log(typeof weight);\n// Convert weight, then add 50",
+      "task": "Print the type, then the weight plus 50 as a number.",
+      "predictionPrompt": "What two lines will be printed?",
+      "solutionCode": "const weight = \"150\";\nconsole.log(typeof weight);\nconsole.log(Number(weight) + 50);",
+      "explanation": "\"150\" is text. Number() turns it into a number so + adds instead of joining.",
+      "hints": [
+        "typeof shows the type.",
+        "Wrap weight in Number()."
+      ],
+      "variation": {
+        "task": "Print whether the converted weight is greater than 100.",
+        "solutionCode": "const weight = \"90\";\nconsole.log(Number(weight) > 100);",
+        "expectedOutput": [
+          "false"
+        ]
+      },
+      "expectedOutput": [
+        "string",
+        "200"
+      ]
+    },
+    {
+      "id": "operators",
+      "contentVersion": 1,
+      "title": "Price the Box",
+      "concepts": [
+        "arithmetic",
+        "remainder",
+        "comparison"
+      ],
+      "objective": "Calculate full boxes and leftovers.",
+      "starterCode": "const apples = 17;\nconst boxSize = 5;\n// Print full boxes, then leftovers",
+      "task": "Print the number of full boxes and the leftover apples.",
+      "predictionPrompt": "What two numbers will appear?",
+      "solutionCode": "const apples = 17;\nconst boxSize = 5;\nconsole.log(Math.floor(apples / boxSize));\nconsole.log(apples % boxSize);",
+      "explanation": "Math.floor drops the fraction; % gives the remainder.",
+      "hints": [
+        "Divide first.",
+        "% finds what is left over."
+      ],
+      "variation": {
+        "task": "Do it again with 24 apples and boxes of 6.",
+        "solutionCode": "const apples = 24;\nconst boxSize = 6;\nconsole.log(Math.floor(apples / boxSize));\nconsole.log(apples % boxSize);",
+        "expectedOutput": [
+          "4",
+          "0"
+        ]
+      },
+      "expectedOutput": [
+        "3",
+        "2"
+      ]
+    },
+    {
+      "id": "conditions",
+      "contentVersion": 1,
+      "title": "Quality Gate",
+      "concepts": [
+        "if/else",
+        "boolean logic"
+      ],
+      "objective": "Choose a branch from a condition.",
+      "starterCode": "const damaged = false;\nconst ripe = true;\n// Print \"accept\" or \"reject\"",
+      "task": "Accept only fruit that is ripe and not damaged.",
+      "predictionPrompt": "Which word will be printed?",
+      "solutionCode": "const damaged = false;\nconst ripe = true;\nif (ripe && !damaged) {\n  console.log(\"accept\");\n} else {\n  console.log(\"reject\");\n}",
+      "explanation": "&& needs both sides to be true; ! flips a boolean.",
+      "hints": [
+        "Use if and else.",
+        "Combine ripe and !damaged."
+      ],
+      "variation": {
+        "task": "The fruit is now damaged.",
+        "solutionCode": "const damaged = true;\nconst ripe = true;\nif (ripe && !damaged) {\n  console.log(\"accept\");\n} else {\n  console.log(\"reject\");\n}",
+        "expectedOutput": [
+          "reject"
+        ]
+      },
+      "expectedOutput": [
+        "accept"
+      ]
+    },
+    {
+      "id": "loops",
+      "contentVersion": 1,
+      "title": "Count the Conveyor",
+      "concepts": [
+        "for",
+        "counter"
+      ],
+      "objective": "Repeat work a known number of times.",
+      "starterCode": "let total = 0;\n// Add 1, 2, 3 and 4 with a for loop\nconsole.log(total);",
+      "task": "Total the fruit in four crates holding 1, 2, 3 and 4.",
+      "predictionPrompt": "What will total be?",
+      "solutionCode": "let total = 0;\nfor (let i = 1; i <= 4; i++) {\n  total = total + i;\n}\nconsole.log(total);",
+      "explanation": "The loop runs while its condition is true.",
+      "hints": [
+        "Start i at 1.",
+        "Stop after i is 4."
+      ],
+      "variation": {
+        "task": "Total the crates 1 through 6.",
+        "solutionCode": "let total = 0;\nfor (let i = 1; i <= 6; i++) {\n  total = total + i;\n}\nconsole.log(total);",
+        "expectedOutput": [
+          "21"
+        ]
+      },
+      "expectedOutput": [
+        "10"
+      ]
+    },
+    {
+      "id": "functions",
+      "contentVersion": 1,
+      "title": "Build a Machine",
+      "concepts": [
+        "function",
+        "parameter",
+        "argument",
+        "return"
+      ],
+      "objective": "Write a function that returns a value.",
+      "starterCode": "function label(name) {\n  // return \"Fresh \" followed by the name\n}\nconsole.log(label(\"Apple\"));",
+      "task": "Make the machine return the label.",
+      "predictionPrompt": "What will be printed once it works?",
+      "solutionCode": "function label(name) {\n  return \"Fresh \" + name;\n}\nconsole.log(label(\"Apple\"));",
+      "explanation": "The argument fills the parameter; return sends the result back.",
+      "hints": [
+        "Use return, not console.log, inside.",
+        "Join strings with +."
+      ],
+      "variation": {
+        "task": "Call the same machine for Mango.",
+        "solutionCode": "function label(name) {\n  return \"Fresh \" + name;\n}\nconsole.log(label(\"Mango\"));",
+        "expectedOutput": [
+          "Fresh Mango"
+        ]
+      },
+      "expectedOutput": [
+        "Fresh Apple"
+      ]
+    },
+    {
+      "id": "scope",
+      "contentVersion": 1,
+      "title": "Inside the Machine",
+      "concepts": [
+        "local scope",
+        "outer scope"
+      ],
+      "objective": "See which variables a function can reach.",
+      "starterCode": "const factory = \"North\";\nfunction stamp() {\n  const code = \"A1\";\n  // return factory and code joined by \"-\"\n}\nconsole.log(stamp());\nconsole.log(typeof code);",
+      "task": "Return the stamp. Then explain the second line of output.",
+      "predictionPrompt": "What two lines will be printed?",
+      "solutionCode": "const factory = \"North\";\nfunction stamp() {\n  const code = \"A1\";\n  return factory + \"-\" + code;\n}\nconsole.log(stamp());\nconsole.log(typeof code);",
+      "explanation": "The function can read factory, but code exists only inside it.",
+      "hints": [
+        "The outer variable is visible inside.",
+        "code is not visible outside."
+      ],
+      "variation": {
+        "task": "Change the factory to \"South\" and the code to \"B2\".",
+        "solutionCode": "const factory = \"South\";\nfunction stamp() {\n  const code = \"B2\";\n  return factory + \"-\" + code;\n}\nconsole.log(stamp());\nconsole.log(typeof code);",
+        "expectedOutput": [
+          "South-B2",
+          "undefined"
+        ]
+      },
+      "expectedOutput": [
+        "North-A1",
+        "undefined"
+      ]
+    },
+    {
+      "id": "arrays",
+      "contentVersion": 1,
+      "title": "Load the Tray",
+      "concepts": [
+        "index",
+        "length",
+        "push",
+        "pop"
+      ],
+      "objective": "Read and change a list.",
+      "starterCode": "const tray = [\"Apple\", \"Orange\"];\n// Add \"Banana\", then print the first item and the length",
+      "task": "Add a fruit, then report the first item and the count.",
+      "predictionPrompt": "What two lines will be printed?",
+      "solutionCode": "const tray = [\"Apple\", \"Orange\"];\ntray.push(\"Banana\");\nconsole.log(tray[0]);\nconsole.log(tray.length);",
+      "explanation": "Indexes start at 0. push adds to the end.",
+      "hints": [
+        "Use push.",
+        "The first index is 0."
+      ],
+      "variation": {
+        "task": "Remove the last item, then print the length.",
+        "solutionCode": "const tray = [\"Apple\", \"Orange\", \"Banana\"];\ntray.pop();\nconsole.log(tray.length);",
+        "expectedOutput": [
+          "2"
+        ]
+      },
+      "expectedOutput": [
+        "Apple",
+        "3"
+      ]
+    },
+    {
+      "id": "objects",
+      "contentVersion": 1,
+      "title": "Product Record",
+      "concepts": [
+        "properties",
+        "reference",
+        "mutation"
+      ],
+      "objective": "Model a product and see shared references.",
+      "starterCode": "const product = { name: \"Apple\", quantity: 3 };\nconst sameBox = product;\n// Change quantity through sameBox\nconsole.log(product.quantity);",
+      "task": "Set the quantity to 8 using sameBox.",
+      "predictionPrompt": "What will product.quantity be?",
+      "solutionCode": "const product = { name: \"Apple\", quantity: 3 };\nconst sameBox = product;\nsameBox.quantity = 8;\nconsole.log(product.quantity);",
+      "explanation": "Both names point to one object.",
+      "hints": [
+        "Use dot notation.",
+        "No second object was created."
+      ],
+      "variation": {
+        "task": "Make a copy with spread, change the copy, and print the original.",
+        "solutionCode": "const product = { name: \"Apple\", quantity: 3 };\nconst copy = { ...product };\ncopy.quantity = 8;\nconsole.log(product.quantity);",
+        "expectedOutput": [
+          "3"
+        ]
+      },
+      "expectedOutput": [
+        "8"
+      ]
+    },
+    {
+      "id": "filter-map",
+      "contentVersion": 1,
+      "title": "Inspection Line",
+      "concepts": [
+        "filter",
+        "map",
+        "arrow function"
+      ],
+      "objective": "Select items, then transform them.",
+      "starterCode": "const fruits = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\n// Keep undamaged fruit, then print their names",
+      "task": "Filter out damaged fruit and map the rest to names.",
+      "predictionPrompt": "Which fruit will pass?",
+      "solutionCode": "const fruits = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst accepted = fruits.filter(f => !f.damaged);\nconsole.log(accepted.map(f => f.name));",
+      "explanation": "filter returns a new array of matches; map returns a new array of transformed items.",
+      "hints": [
+        "The predicate returns true to keep an item.",
+        "Chain map after filter."
+      ],
+      "variation": {
+        "task": "Print the names of the damaged fruit instead.",
+        "solutionCode": "const fruits = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconsole.log(fruits.filter(f => f.damaged).map(f => f.name));",
+        "expectedOutput": [
+          "[ 'Orange', 'Mango' ]"
+        ]
+      },
+      "expectedOutput": [
+        "[ 'Apple', 'Banana' ]"
+      ]
+    }
+  ]
+}

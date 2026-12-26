@@ -1,0 +1,26 @@
+:root{color-scheme:light dark;--bg:#e9eef0;--panel:#fff;--ink:#17262e;--muted:#526570;--line:#aebdc5;--belt:#f2b705;--link:#075e8c;--ok:#186a3b;--bad:#a12622}
+@media (prefers-color-scheme:dark){:root{--bg:#121c22;--panel:#1b2931;--ink:#e6eef1;--muted:#a5b7c0;--line:#3d535f;--link:#7cc8ee;--ok:#72d39a;--bad:#ff958f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Barlow","Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:1rem;justify-content:space-between;padding:.75rem 1rem;background:var(--panel);border-bottom:6px solid var(--belt)}
+nav{display:flex;flex-wrap:wrap;gap:1rem}
+a{color:var(--link)}
+[aria-current=page]{font-weight:700}
+main{max-width:80rem;margin:auto;padding:1rem}
+:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.skip{position:absolute;left:-999px}.skip:focus{left:1rem;top:.5rem;background:var(--panel)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:1rem;min-width:0}
+.line{list-style:none;padding:0;display:grid;gap:.5rem;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr))}
+.line li{background:var(--panel);border-top:4px solid var(--belt);padding:.75rem}
+.state{display:block;color:var(--muted)}.passed{color:var(--ok)}.failed{color:var(--bad)}
+.lesson{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+.stack{display:grid;gap:1rem;min-width:0}
+.editor{display:flex;border:1px solid var(--line);font:14px/1.6 ui-monospace,Consolas,monospace}
+.editor pre{margin:0;padding:.5rem;font:inherit;color:var(--muted);text-align:right;overflow:hidden;max-height:22rem}
+textarea,input{width:100%;background:var(--panel);color:var(--ink);border:1px solid var(--line);padding:.5rem;font:inherit}
+.editor textarea{height:22rem;border:0;resize:none;white-space:pre}
+button{font:inherit;padding:.4rem 1rem;margin:.5rem .5rem 0 0;cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.55}
+.viewport{border:2px dashed var(--line);padding:2rem 1rem;text-align:center;color:var(--muted)}
+table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--line);padding:.4rem;text-align:left}
+@media (max-width:900px){.lesson{grid-template-columns:minmax(0,1fr)}}

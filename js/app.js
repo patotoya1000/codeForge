@@ -1,0 +1,86 @@
+import { repo } from './repo.js';
+import { createEditor } from './editor.js';
+
+const main = document.getElementById('main');
+const LABELS = { not_started: 'Not started', in_progress: 'In progress', passed: 'Passed', failed: 'Failed', locked: 'Locked' };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const badge = state => `<span class="state ${state}">${LABELS[state]} (sample)</span>`;
+let lessons = [];
+let turn = 0;
+
+async function home() {
+  const items = await Promise.all(lessons.map(async (l, i) => {
+    const { state } = await repo.getProgress(l.id);
+    const name = `${i + 1}. ${esc(l.title)}`;
+    return `<li>${state === 'locked' ? name : `<a href="#lesson-${l.id}">${name}</a>`}${badge(state)}</li>`;
+  }));
+  return `<h1>Fruit Factory</h1><p>Predict what the code will do, then change it. Running code arrives in Phase 2.</p>
+  <ol class="line">${items.join('')}</ol>
+  <h2>Later worlds</h2><ul class="line"><li>Warehouse<span class="state">Locked: not built yet</span></li><li>Shipping<span class="state">Locked: not built yet</span></li></ul>`;
+}
+
+const coverage = () => `<h1>Curriculum</h1><div class="panel"><table>
+<tr><th>Topic</th><th>Where it is taught</th></tr>
+<tr><td>Variables, types, operators, conditions, loops</td><td>Fruit Factory</td></tr>
+<tr><td>Functions, scope, arrays, objects, filter, map</td><td>Fruit Factory</td></tr>
+<tr><td>Map, Set</td><td>Lab (planned)</td></tr>
+<tr><td>DOM, events, async</td><td>Lab (later phase)</td></tr>
+<tr><td>Closures, this, classes, modules</td><td>Later</td></tr></table></div>`;
+
+const limits = () => `<h1>Known limitations</h1><div class="panel"><ul>
+<li>Code cannot be run yet.</li><li>Lesson states are sample data.</li>
+<li>Refreshing the page discards your edits and prediction.</li><li>There are no accounts.</li></ul></div>`;
+
+async function lesson(l) {
+  const { state } = await repo.getProgress(l.id);
+  if (state === 'locked') return `<h1>${esc(l.title)}</h1><p>This lesson is locked. <a href="#home">Back to lessons</a></p>`;
+  const i = lessons.indexOf(l);
+  return `<h1>${esc(l.title)}</h1>${badge(state)}
+  <p>${i ? `<a href="#lesson-${lessons[i - 1].id}">Previous lesson</a> ` : ''}${lessons[i + 1] ? `<a href="#lesson-${lessons[i + 1].id}">Next lesson</a>` : ''}</p>
+  <div class="lesson">
+    <section class="panel"><h2>Task</h2><p>${esc(l.objective)}</p><p>${esc(l.task)}</p>
+      <label for="predict">${esc(l.predictionPrompt)}</label><input id="predict" autocomplete="off"></section>
+    <section class="panel"><h2>Code</h2><div id="editor"></div>
+      <button disabled aria-describedby="why">Run</button><button id="reset">Reset</button>
+      <p id="why" class="state">Run is available in Phase 2. Reset restores the starting code and clears your prediction.</p></section>
+    <div class="stack"><section class="panel"><h2>Output</h2><p class="state">Nothing has run.</p></section>
+      <section class="panel"><h2>Factory</h2><div class="viewport">The simulation will appear here in Phase 4.</div></section></div>
+  </div>`;
+}
+
+async function render() {
+  const mine = ++turn;
+  const route = location.hash.slice(1) || 'home';
+  const current = lessons.find(l => `lesson-${l.id}` === route);
+  const pages = { home, coverage, limits };
+  const html = current ? await lesson(current) : await (pages[route] ?? home)();
+  const draft = current && await repo.getDraft(current.id);
+  if (mine !== turn) return;
+  main.innerHTML = html;
+  document.querySelectorAll('nav a').forEach(a =>
+    a.toggleAttribute('aria-current', false) || (a.hash === `#${route}` && a.setAttribute('aria-current', 'page')));
+  document.title = `${main.querySelector('h1').textContent} | CodeLab`;
+  const host = main.querySelector('#editor');
+  if (!host) return;
+  const predict = main.querySelector('#predict');
+  const save = () => repo.saveDraft(current.id, { code: editor.value, prediction: predict.value });
+  const editor = createEditor(host, draft?.code ?? current.starterCode, save);
+  predict.value = draft?.prediction ?? '';
+  predict.addEventListener('input', save);
+  main.querySelector('#reset').addEventListener('click', async () => {
+    await repo.clearDraft(current.id);
+    editor.value = current.starterCode;
+    predict.value = '';
+  });
+}
+
+document.getElementById('skip').addEventListener('click', e => { e.preventDefault(); main.focus(); });
+addEventListener('hashchange', async () => { await render(); main.focus(); });
+try {
+  const res = await fetch('data/lessons.json');
+  if (!res.ok) throw new Error(res.status);
+  ({ lessons } = await res.json());
+  await render();
+} catch {
+  main.innerHTML = '<p>Lessons could not load. Start a local server in the project folder, then reload.</p>';
+}
