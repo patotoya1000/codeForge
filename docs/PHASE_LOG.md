@@ -9,3 +9,4 @@
 - Phase 4: UI revision prototype on the full production line lesson; manual test pending, gate open.
 - Phase 5: built; automated checks passed in Chromium; manual test pending. Phase 4 screen revision still unconfirmed.
 - Phase 4 fix: all lessons use the two-panel screen; named function calls appear as machines. Manual retest pending.
+- Screen: larger layout, sorting boxes with movement, tools drawer (console, step, stop, reset, variables, text). Manual retest pending.

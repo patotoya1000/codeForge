@@ -2,6 +2,7 @@ import { run } from './runner.js';
 import { createEditor } from './editor.js';
 import { showStep } from './trace-view.js';
 import { draw, spriteFor } from './pixel.js';
+import { sorting } from './sorting.js';
 import { check, TODAY } from './inventory.js';
 
 const W = 360, ROW = 58;
@@ -34,12 +35,15 @@ export function mountStudio(main, lesson, repo, lessons) {
   <div class="studio" data-show="code">
     <section class="panel code" aria-label="Code"><div id="editor"></div></section>
     <section class="panel plant" aria-label="Factory"><canvas width="${W}" height="${ROW * 2}" role="img" aria-label="Pixel factory"></canvas>
-      <p id="caption" aria-live="polite">Press Play to start the line.</p>
-      <details><summary>Variables</summary><div id="vars"></div></details>
-      <details><summary>Factory as text</summary><ul id="text"></ul></details></section>
+      <p id="caption" aria-live="polite">Press Play to start the line.</p></section>
   </div>
-  <div class="controls"><button id="play">▶ Play</button><button id="back" disabled>◀ Step</button><button id="fwd" disabled>Step ▶</button><button id="stop" disabled>Stop</button><button id="reset">Reset</button></div>
-  <details id="console"><summary>Console</summary><div id="output" role="log"></div></details>`;
+  <div class="controls"><button id="play">▶ Play</button><button id="tools" aria-expanded="false" aria-controls="drawer">☰ Tools and console</button></div>
+  <aside id="drawer" aria-label="Tools and console" hidden>
+    <div><button id="back" disabled>◀ Step</button><button id="fwd" disabled>Step ▶</button><button id="stop" disabled>Stop</button><button id="reset">Reset</button></div>
+    <details id="console" open><summary>Console</summary><div id="output" role="log"></div></details>
+    <details><summary>Variables</summary><div id="vars"></div></details>
+    <details><summary>Factory as text</summary><ul id="text"></ul></details>
+  </aside>`;
   const $ = s => main.querySelector(s);
   $('h1').textContent = lesson.title;
   const n = lessons.indexOf(lesson);
@@ -87,6 +91,13 @@ export function mountStudio(main, lesson, repo, lessons) {
   }
 
   const pause = () => { clearInterval(timer); timer = 0; $('#play').textContent = '▶ Play'; };
+  const drawer = open => {
+    $('#drawer').hidden = !open;
+    $('#tools').setAttribute('aria-expanded', String(open));
+    main.classList.toggle('drawer-open', open);
+  };
+  drawer(false);
+  $('#tools').addEventListener('click', () => drawer($('#drawer').hidden));
   const show = tab => { $('.studio').dataset.show = tab; };
   function stale() {
     job?.discard(); pause(); cancelAnimationFrame(frame);
@@ -95,7 +106,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     editor.mark(0);
     $('#play').disabled = false; $('#stop').disabled = true; $('#back').disabled = $('#fwd').disabled = true;
     $('#caption').textContent = 'Press Play to start the line.';
-    $('#vars').replaceChildren(); $('#text').replaceChildren(); $('#output').replaceChildren(); $('#console').open = false;
+    $('#vars').replaceChildren(); $('#text').replaceChildren(); $('#output').replaceChildren();
   }
 
   function paint(slide) {
@@ -104,21 +115,23 @@ export function mountStudio(main, lesson, repo, lessons) {
     const done = at === steps.length - 1;
     const calls = machineCalls(steps, at, new Set(items.map(i => i.name)));
     const rows = [];
-    if (batch.length) rows.push({ title: 'Receiving', list: batch.map(t => ({ label: t })) });
+    const sort = sorting(steps, at, items, batch);
+    if (sort) rows.push({ sort });
+    else if (batch.length) rows.push({ title: 'Receiving', list: batch.map(t => ({ label: t })) });
     for (const c of calls) {
       const input = c.input.map(([k, v]) => `${k} = ${v}`).join(', ') || 'nothing';
       const result = c.result ?? (done && error ? 'did not return' : 'working…');
       rows.push({ title: `Machine: ${c.name}`, machine: true, active: c.at === at || c.end === at, lines: [`in:  ${input}`, `out: ${result}`],
         list: fruits(c.result ?? input).map(label => ({ label, note: `${c.name}: in ${input}; out ${result}` })) });
     }
-    for (const id of new Set(shown.map(i => i.call))) {
+    for (const id of new Set(shown.filter(i => i.method !== 'filter').map(i => i.call))) {
       const list = shown.filter(i => i.call === id);
       const { method, name } = list[0];
       rows.push({ title: `${method}${name ? `(${name})` : ''}`, machine: true, active: list.at(-1).at === at, list: list.map(i => method === 'map'
         ? { label: i.result, note: `${i.input} became ${i.result}` }
         : { label: i.input, rejected: method === 'filter' && !i.result, note: `${i.input}: ${method === 'filter' ? (i.result ? 'accepted' : 'rejected') : 'visited'}` }) });
     }
-    if (done && output && !error) rows.push({ title: `Output: ${output.length}`, list: output.map(t => ({ label: t })) });
+    if (done && output && !error && !(sort && !items.some(i => i.method === 'map'))) rows.push({ title: `Output: ${output.length}`, list: output.map(t => ({ label: t })) });
     if (!batch.length) {
       // Lessons without a fruit batch show each variable as a crate.
       for (const f of steps[at].scopes) for (const v of f.vars) {
@@ -126,7 +139,8 @@ export function mountStudio(main, lesson, repo, lessons) {
       }
     }
     if (!rows.length) rows.push({ title: 'No values yet', list: [] });
-    const height = r => r.lines && !r.crate ? 92 : 58;
+    const bins = sort ? 40 + Math.max(1, Math.ceil(Math.max(sort.accepted.length, sort.rejected.length) / 4)) * 36 : 0;
+    const height = r => r.sort ? 58 + bins : r.lines && !r.crate ? 92 : 58;
     canvas.width = W * 2; canvas.height = rows.reduce((sum, r) => sum + height(r), 4) * 2; ctx.scale(2, 2);
     hits = [];
     ctx.font = '12px monospace';
@@ -134,6 +148,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     let y = 0, lastMachine;
     for (const row of rows) {
       const h = height(row);
+      if (row.sort) { paintSort(row.sort, y, bins, slide); y += h; continue; }
       ctx.fillStyle = '#1d2b34'; ctx.fillRect(0, y, W, h - 4);
       ctx.fillStyle = '#8fa3ad'; for (let x = 0; x < W; x += 16) ctx.fillRect(x, y + h - 10, 10, 4);
       ctx.fillStyle = row.active ? '#ffd62e' : '#fff'; ctx.fillText(row.title, 6, y + 12);
@@ -155,7 +170,40 @@ export function mountStudio(main, lesson, repo, lessons) {
       y += h;
     }
     if (error && done && lastMachine) { ctx.strokeStyle = '#ff5a52'; ctx.lineWidth = 6; ctx.strokeRect(3, lastMachine[0] + 3, W - 6, lastMachine[1] - 10); }
-    $('#text').replaceChildren(...rows.map(r => make('li', `${r.title}: ${r.lines?.join('; ') ?? (r.list.map(i => i.note ?? i.label).join(', ') || 'empty')}`)));
+    const names = list => list.map(f => f.label).join(', ') || 'empty';
+    $('#text').replaceChildren(...rows.flatMap(r => r.sort ? [['Belt', r.sort.belt.join(', ')], ['Accepted box', names(r.sort.accepted)], ['Rejected box', names(r.sort.rejected)]].map(([t, v]) => make('li', `${t}: ${v}`)) : [r]).map(r => r instanceof Node ? r : make('li', `${r.title}: ${r.lines?.join('; ') ?? (r.list.map(i => i.note ?? i.label).join(', ') || 'empty')}`)));
+  }
+
+  function fruit(label, x, y, text) {
+    draw(ctx, spriteFor(label), x, y);
+    if (label.includes('(damaged)')) { ctx.fillStyle = '#1d2b34'; ctx.fillRect(x + 8, y + 12, 8, 8); }
+    hits.push({ x, y, text });
+  }
+
+  function paintSort(sort, y, bins, slide) {
+    const slot = i => 12 + i * Math.min(44, (W - 40) / Math.max(1, sort.belt.length));
+    ctx.fillStyle = '#1d2b34'; ctx.fillRect(0, y, W, 54);
+    ctx.fillStyle = '#8fa3ad'; for (let x = 0; x < W; x += 16) ctx.fillRect(x, y + 48, 10, 4);
+    ctx.fillStyle = '#fff'; ctx.fillText('Belt', 6, y + 12);
+    const gone = new Set([...sort.accepted, ...sort.rejected].map(f => f.from));
+    sort.belt.forEach((label, i) => {
+      if (i === sort.current) { ctx.strokeStyle = '#ffd62e'; ctx.lineWidth = 3; ctx.strokeRect(slot(i) - 3, y + 14, 38, 38); }
+      if (!gone.has(i)) fruit(label, slot(i), y + 17, label);
+    });
+    [['Accepted box', sort.accepted, 0, '#3f9b4b'], ['Rejected box', sort.rejected, W / 2 + 3, '#ff5a52']].forEach(([title, list, left, colour]) => {
+      const top = y + 62;
+      ctx.fillStyle = '#1d2b34'; ctx.fillRect(left, top, W / 2 - 3, bins - 8);
+      ctx.strokeStyle = colour; ctx.lineWidth = 4; ctx.strokeRect(left + 2, top + 2, W / 2 - 7, bins - 12);
+      ctx.fillStyle = '#fff'; ctx.fillText(`${title} (${list.length})`, left + 10, top + 18);
+      list.forEach((f, i) => {
+        let x = left + 10 + (i % 4) * 40, fy = top + 26 + Math.floor(i / 4) * 36;
+        if (f.fresh && f.from !== undefined) {
+          x += (slot(f.from) - x) * slide;
+          fy += (y + 17 - fy) * slide - Math.sin(slide * Math.PI) * 24;
+        }
+        fruit(f.label, x, fy, `${f.label}: ${title.toLowerCase()}`);
+      });
+    });
   }
 
   function go(i) {
@@ -164,16 +212,18 @@ export function mountStudio(main, lesson, repo, lessons) {
     editor.mark(s.line);
     $('#back').disabled = at === 0; $('#fwd').disabled = at === steps.length - 1;
     const item = stock ? undefined : items.filter(x => x.at === at).at(-1);
-    const what = item ? (item.method === 'filter' ? `${item.input} ${item.result ? 'accepted' : 'rejected'}` : item.method === 'map' ? `${item.input} became ${item.result}` : `${item.input} visited`)
+    const sort = !stock && sorting(steps, at, items, batch);
+    const moved = sort && [...sort.accepted.map(f => [f, 'accepted']), ...sort.rejected.map(f => [f, 'rejected'])].find(([f]) => f.fresh);
+    const what = moved ? `${moved[0].label} goes into the ${moved[1]} box` : item ? (item.method === 'filter' ? `${item.input} ${item.result ? 'accepted' : 'rejected'}` : item.method === 'map' ? `${item.input} became ${item.result}` : `${item.input} visited`)
       : s.note || `Next: line ${s.line}`;
     $('#caption').textContent = `${at + 1}/${steps.length}. ${error && at === steps.length - 1 ? error : what}${cut ? ' (recording stopped at 500 steps)' : ''}`;
     showStep($('#vars'), steps, at, ran);
     $('#output').replaceChildren(...logs.filter(l => l.at <= at).map(l => make('p', l.text, l.cls)));
-    if ($('#output').childElementCount) $('#console').open = true;
+    if (error && at === steps.length - 1) drawer(true);
     cancelAnimationFrame(frame);
-    if (!item || still) return paint(0);
+    if (still) return paint(0);
     const start = performance.now();
-    const tick = now => { const k = Math.min(1, (now - start) / 250); paint(1 - k); if (k < 1) frame = requestAnimationFrame(tick); };
+    const tick = now => { const k = Math.min(1, (now - start) / 450); paint(1 - k); if (k < 1) frame = requestAnimationFrame(tick); };
     frame = requestAnimationFrame(tick);
   }
 
@@ -204,7 +254,7 @@ export function mountStudio(main, lesson, repo, lessons) {
       if (e.type === 'error') error = `${e.kind === 'syntax' ? 'Syntax error' : 'Stopped with an error'}: ${e.text}`;
       if (!steps.length) {
         $('#caption').textContent = error ?? 'Nothing was recorded.';
-        if (error) { $('#output').replaceChildren(make('p', error, 'failed')); $('#console').open = true; }
+        if (error) { $('#output').replaceChildren(make('p', error, 'failed')); drawer(true); }
         return;
       }
       // The batch is reported at the end of a run, so read it from the recording if the run failed.
@@ -229,5 +279,5 @@ export function mountStudio(main, lesson, repo, lessons) {
     const hit = hits.findLast(h => x >= h.x && x < h.x + 32 && y >= h.y && y < h.y + 32);
     if (hit) { pause(); $('#caption').textContent = hit.text; }
   });
-  return { discard: stale };
+  return { discard: () => { stale(); main.classList.remove('drawer-open'); } };
 }

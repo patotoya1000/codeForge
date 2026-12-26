@@ -105,7 +105,13 @@
     const hidden = [...new Set(hiddenFrom.filter(([name]) => !seen.has(name)).map(([name, label]) => `${name} (belongs to ${label})`))];
     let stock;
     try { stock = plain(scopes[0][1].inventory?.()); } catch { /* not set yet */ }
-    send({ type: 'step', step: { line, note, scopes: frames, hidden, stock } });
+    let out, idx;
+    try { const v = scopes[0][1].output?.(); if (Array.isArray(v)) out = v.slice(0, 30).map(label); } catch { /* not set yet */ }
+    // The loop counter, only for loops that are not inside a function.
+    if (!scopes.some(([name]) => name.startsWith('Function'))) {
+      try { const i = [...scopes].reverse().find(([, vars]) => vars.i)?.[1].i(); if (Number.isInteger(i)) idx = i; } catch { /* not set yet */ }
+    }
+    send({ type: 'step', step: { line, note, scopes: frames, hidden, stock, out, idx } });
   }
   const tracers = {
     __s: record,

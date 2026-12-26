@@ -42,3 +42,12 @@ caption{text-align:left;font-weight:700;margin-top:.75rem}td{overflow-wrap:anywh
 #task{margin:.25rem 0}.guess{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.guess input{width:8rem}
 .studio .editor textarea,.studio .editor pre{height:55vh;max-height:55vh}
 .studio canvas{width:auto;max-width:100%;max-height:55vh;margin:auto;image-rendering:auto}
+main:has(.studio){max-width:none}
+.studio{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.studio .editor textarea,.studio .editor pre{height:68vh;max-height:68vh}
+.studio canvas{width:100%;max-height:none}
+.controls{z-index:2}
+main.drawer-open{padding-bottom:42vh}
+#drawer{position:fixed;left:0;right:0;bottom:0;height:40vh;overflow:auto;padding:.5rem 1rem 1rem;background:var(--panel);border-top:6px solid var(--belt);z-index:3}
+main.drawer-open .controls{bottom:40vh}
+@media (max-width:900px){.studio{grid-template-columns:minmax(0,1fr)}}

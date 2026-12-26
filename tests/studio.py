@@ -5,14 +5,14 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto('http://localhost:8000/#lesson-f-line'); page.wait_for_selector('canvas')
     sol = page.evaluate("async () => (await (await fetch('data/factory.json')).json()).lessons.find(l => l.id === 'f-line').solutionCode")
-    page.fill('textarea', sol); page.click('#play'); page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play')
+    page.locator('#drawer').is_visible() or page.click('#tools'); page.fill('textarea', sol); page.click('#play'); page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play')
     seen = []
     while page.is_enabled('#fwd'):
         page.click('#fwd'); seen.append(page.inner_text('#caption'))
     print([c for c in seen if 'accepted' in c or 'rejected' in c or 'became' in c])
     page.wait_for_timeout(400); page.screenshot(path='/tmp/studio.png')
     print(page.text_content('#text'), '|', page.text_content('#output'))
-    page.fill('textarea', 'const batch = [{name:"Apple"}];\nbatch.map(f => f.x.y);'); print('stale:', page.inner_text('#caption'))
+    page.locator('#drawer').is_visible() or page.click('#tools'); page.fill('textarea', 'const batch = [{name:"Apple"}];\nbatch.map(f => f.x.y);'); print('stale:', page.inner_text('#caption'))
     page.click('#play'); page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play')
     while page.is_enabled('#fwd'): page.click('#fwd')
     print('error:', page.inner_text('#caption'))
