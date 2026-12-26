@@ -26,3 +26,10 @@ table{width:100%;border-collapse:collapse}td,th{border-bottom:1px solid var(--li
 @media (max-width:900px){.lesson{grid-template-columns:minmax(0,1fr)}}
 .log{margin:0;font:14px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}#output{max-height:22rem;overflow:auto}
 caption{text-align:left;font-weight:700;margin-top:.75rem}td{overflow-wrap:anywhere}
+#factory{text-align:left;padding:.5rem}
+.station{border-top:4px solid var(--belt);margin-bottom:.75rem;color:var(--ink)}
+.station h3{margin:.25rem 0;font-size:1rem}
+.chip{display:inline-block;margin:0 .35rem .35rem 0;padding:.15rem .5rem;border:1px solid var(--line);border-radius:4px;overflow-wrap:anywhere;animation:arrive .4s both}
+.chip.ok{border-color:var(--ok)}.chip.no{border-color:var(--bad);border-style:dashed}
+@keyframes arrive{from{opacity:0;transform:translateX(-1rem)}}
+@media (prefers-reduced-motion:reduce){.chip{animation:none}}

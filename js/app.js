@@ -2,6 +2,7 @@ import { repo } from './repo.js';
 import { createEditor } from './editor.js';
 import { run } from './runner.js';
 import { showStep } from './trace-view.js';
+import { showFactory } from './factory-view.js';
 
 const main = document.getElementById('main');
 const LABELS = { not_started: 'Not started', in_progress: 'In progress', passed: 'Passed', failed: 'Failed', locked: 'Locked' };
@@ -15,11 +16,14 @@ const KINDS = { syntax: 'Syntax error', unsupported: 'Not supported', runtime: '
 async function home() {
   const items = await Promise.all(lessons.map(async (l, i) => {
     const { state } = await repo.getProgress(l.id);
-    const name = `${i + 1}. ${esc(l.title)}`;
+    const name = l.factory ? esc(l.title) : `${i + 1}. ${esc(l.title)}`;
     return `<li>${state === 'locked' ? name : `<a href="#lesson-${l.id}">${name}</a>`}${badge(state)}</li>`;
   }));
+  const basics = items.filter((_, i) => !lessons[i].factory);
+  const line = items.filter((_, i) => lessons[i].factory);
   return `<h1>Fruit Factory</h1><p>Predict what the code will do, then change it. </p>
-  <ol class="line">${items.join('')}</ol>
+  <h2>Basics</h2><ol class="line">${basics.join('')}</ol>
+  <h2>Production line</h2><ul class="line">${line.join('')}</ul>
   <h2>Later worlds</h2><ul class="line"><li>Warehouse<span class="state">Locked: not built yet</span></li><li>Shipping<span class="state">Locked: not built yet</span></li></ul>`;
 }
 
@@ -48,7 +52,7 @@ async function lesson(l) {
       <button id="run">Run</button><button id="stop" disabled>Stop</button><button id="trace">Trace</button><button id="prev" disabled>Previous step</button><button id="next" disabled>Next step</button><button id="reset">Reset</button>
       <p class="state">Reset restores the starting code and clears your prediction and output. Trace runs your code once and lets you step through the record.</p><div id="steps" aria-live="polite"></div></section>
     <div class="stack"><section class="panel"><h2>Output</h2><div id="output" role="log" aria-live="polite"><p class="state">Nothing has run.</p></div></section>
-      <section class="panel"><h2>Factory</h2><div class="viewport">The simulation will appear here in Phase 4.</div></section></div>
+      <section class="panel"><h2>Factory</h2><div id="factory" class="viewport">Run your code to move the line.</div></section></div>
   </div>`;
 }
 
@@ -71,7 +75,7 @@ async function render() {
   const predict = main.querySelector('#predict');
   const save = () => repo.saveDraft(current.id, { code: editor.value, prediction: predict.value });
   let steps = [], logs = [], at = 0, traced = '', cut = false;
-  const editor = createEditor(host, draft?.code ?? current.starterCode, () => { save(); if (traced) clear(); });
+  const editor = createEditor(host, draft?.code ?? current.starterCode, () => { save(); if (traced) clear(); active?.discard(); busy(false); idle('Code changed. Run it again to update the line.'); });
   predict.value = draft?.prediction ?? '';
   predict.addEventListener('input', save);
   const output = main.querySelector('#output');
@@ -82,7 +86,10 @@ async function render() {
   const next = main.querySelector('#next');
   const view = main.querySelector('#steps');
   const busy = on => { runButton.disabled = traceButton.disabled = on; stopButton.disabled = !on; };
+  const factory = main.querySelector('#factory');
+  const idle = text => { factory.textContent = text; };
   const clear = () => {
+    idle('Run your code to move the line.');
     active?.discard();
     busy(false);
     steps = []; traced = '';
@@ -114,8 +121,12 @@ async function render() {
     if (trace) traced = editor.value;
     busy(true);
     stopButton.focus();
+    const ops = [];
+    let result;
     active = run(editor.value, event => {
       if (event.type === 'step') return steps.push(event.step);
+      if (event.type === 'op') return ops.push(event.op);
+      if (event.type === 'factory') { result = event.result; return; }
       if (event.type === 'limit') { cut = true; return; }
       if (event.type === 'log') {
         if (trace) logs.push({ text: event.text, cls: 'log', after: cut ? Infinity : steps.length });
@@ -126,6 +137,7 @@ async function render() {
       else if (!output.childElementCount) line('Finished with no output.', 'state');
       const hadFocus = document.activeElement === stopButton;
       busy(false);
+      showFactory(factory, ops, event.type === 'done' ? result : undefined, trace);
       if (hadFocus) (trace ? traceButton : runButton).focus();
       if (!trace) return;
       if (event.type === 'error') logs.push({ text: `${KINDS[event.kind]}: ${event.text}`, cls: 'failed', after: Math.max(steps.length - 1, 0) });
@@ -153,6 +165,9 @@ try {
   const res = await fetch('data/lessons.json');
   if (!res.ok) throw new Error(res.status);
   ({ lessons } = await res.json());
+  const more = await fetch('data/factory.json');
+  if (!more.ok) throw new Error(more.status);
+  lessons = [...lessons, ...(await more.json()).lessons.map(l => ({ ...l, factory: true }))];
   await render();
 } catch {
   main.innerHTML = '<p>Lessons could not load. Start a local server in the project folder, then reload.</p>';

@@ -35,7 +35,7 @@ export function run(code, onEvent, trace = false) {
   };
   const receive = e => {
     if (e.source !== frame.contentWindow) return;
-    if (['log', 'step', 'limit'].includes(e.data.type)) onEvent(e.data);
+    if (['log', 'step', 'limit', 'op', 'factory'].includes(e.data.type)) onEvent(e.data);
     else finish(e.data);
   };
   loadSource().then(source => {

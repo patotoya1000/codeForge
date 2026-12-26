@@ -96,13 +96,43 @@
     __r: (line, value, scopes) => { record(line, `Returns ${show(value, new Set(), false).slice(0, 200)}`, scopes); return value; },
   };
 
+  let quiet = 0, opCount = 0;
+  const hush = fn => (...args) => { quiet++; try { return fn(...args); } finally { quiet--; } };
+  const label = v => v && typeof v === 'object' && typeof v.name === 'string' && Object.keys(v).every(k => k === 'name' || k === 'damaged')
+    ? v.name + (v.damaged ? ' (damaged)' : '') : show(v).slice(0, 80);
+  function watch(method) {
+    const original = Array.prototype[method];
+    Array.prototype[method] = function (fn, thisArg) {
+      if (quiet || typeof fn !== 'function') return original.call(this, fn, thisArg);
+      const rows = [];
+      let total = 0;
+      const result = original.call(this, (x, i, a) => {
+        const r = fn.call(thisArg, x, i, a);
+        hush(() => { if (++total <= 30) rows.push({ input: label(x), result: method === 'filter' ? Boolean(r) : label(r) }); })();
+        return r;
+      });
+      if (++opCount <= 12) send({ type: 'op', op: { method, rows, total } });
+      else if (opCount === 13) send({ type: 'op', op: null });
+      return result;
+    };
+  }
+  const report = hush((batch, output) => {
+    const list = v => Array.isArray(v) ? v.slice(0, 30) : null;
+    const made = list(output);
+    send({ type: 'factory', result: {
+      batch: list(batch)?.map(x => ({ text: label(x), inOutput: Boolean(made) && output.includes(x) })) ?? null,
+      output: made?.map(label) ?? null,
+      total: Array.isArray(output) ? output.length : 0,
+    } });
+  });
+
   self.onmessage = ({ data: { code, trace } }) => {
     self.onmessage = null;
     let lines = 0;
-    const log = (...args) => {
+    const log = hush((...args) => {
       if (++lines > 200) throw new Error('Too much output (more than 200 lines).');
       send({ type: 'log', text: args.map(a => show(a)).join(' ').slice(0, 2000) });
-    };
+    });
     try {
       const tree = acorn.parse(code, { ecmaVersion: 2022, locations: true });
       check(tree, new Set(), tree, '');
@@ -110,8 +140,12 @@
       let source = code, extra = {};
       if (trace) {
         const result = self.instrument(tree, code);
-        source = result.source; hiddenFrom = result.all; extra = tracers;
+        source = result.source; hiddenFrom = result.all;
+        extra = Object.fromEntries(Object.entries(tracers).map(([k, f]) => [k, hush(f)]));
       }
+      extra.__f = report;
+      source += "\n;__f(typeof batch === 'undefined' ? undefined : batch, typeof output === 'undefined' ? undefined : output);";
+      ['filter', 'map', 'forEach'].forEach(watch);
       new Function('console', ...Object.keys(extra), '"use strict";\n' + source)(Object.freeze({ log }), ...Object.values(extra));
       send({ type: 'done' });
     } catch (e) {

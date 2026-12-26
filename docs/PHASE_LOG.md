@@ -4,3 +4,5 @@
 - Phase 2: built; 32 automated checks passed in Chromium; manual test pending.
 - Phase 2: developer said to proceed (manual results not recorded).
 - Phase 3: built; trace and execution checks passed in Chromium; manual test pending.
+- Phase 3: manual check passed (reported by developer).
+- Phase 4: built; automated checks passed in Chromium; manual test pending.
