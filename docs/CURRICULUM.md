@@ -36,5 +36,25 @@ Tags: **Factory** (in the simulation), **Lab** (focused experiment), **Later** (
 - **Language:** variables, control flow, functions, arrays, objects, Map/Set, JSON, errors, promises.
 - **Browser/host:** console, DOM, events, localStorage, timers, fetch, Web Workers.
 
-## Lesson specification template
-id, contentVersion, title, concepts, objective, starterCode, task, predictionPrompt, solutionCode, expectedOutput, explanation, hints, variation (task, solutionCode, expectedOutput).
+## Current lesson specification
+
+The current `data/lessons.json` lesson record uses: `id`, `contentVersion`, `title`, `concepts`, `objective`, `starterCode`, `task`, `predictionPrompt`, `solutionCode`, `expectedOutput`, `explanation`, `hints`, and `variation` (`task`, `solutionCode`, `expectedOutput`).
+
+These are the existing fields. Do not assume the richer lesson-context fields below are implemented in the runtime.
+
+## Recommended lesson-context expansion
+
+Use [`LESSON_CONTEXT_STANDARD.md`](LESSON_CONTEXT_STANDARD.md) as the educational-content standard. It recommends adding, where appropriate:
+
+- `prerequisites`
+- `introduction`
+- `conceptExplanation` (`what`, `why`, `how`)
+- `workedExample` and `walkthrough`
+- `commonMistakes`
+- `debugChallenge`
+- `independentChallenge`
+- `realWorldApplication`
+- `knowledgeCheck`
+- `masteryCriteria`
+
+Treat these as proposed optional fields until the data schema, validator, renderer and tests are updated. Preserve the current fields and backward compatibility. The standard includes an example data shape and a manual acceptance checklist.
