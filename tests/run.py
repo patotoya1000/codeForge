@@ -15,7 +15,7 @@ cases += [
 ]
 JS = '''async code => { const { run } = await import('./js/runner.js');
   return new Promise(done => { const out = [];
-    run(code, e => { if (e.type === 'log') out.push(e.text); else if (!['op', 'factory'].includes(e.type)) done({ out, e }); }); }); }'''
+    run(code, e => { if (e.type === 'log') out.push(e.text); else if (!['op', 'factory', 'item'].includes(e.type)) done({ out, e }); }); }); }'''
 failed = 0
 with sync_playwright() as p:
     browser = p.chromium.launch()

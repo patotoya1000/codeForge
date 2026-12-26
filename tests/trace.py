@@ -12,7 +12,7 @@ codes += ['let n = 0; while (n < 3) n++; console.log(n)',
 JS = '''async ([code, trace]) => { const { run } = await import('./js/runner.js');
   return new Promise(done => { const out = [], steps = []; let limit = false;
     run(code, e => { if (e.type === 'log') out.push(e.text); else if (e.type === 'step') steps.push(e.step);
-      else if (e.type === 'limit') limit = true; else if (!['op', 'factory'].includes(e.type)) done({ out, steps, limit, end: e.type + (e.kind || '') }); }, trace); }); }'''
+      else if (e.type === 'limit') limit = true; else if (!['op', 'factory', 'item'].includes(e.type)) done({ out, steps, limit, end: e.type + (e.kind || '') }); }, trace); }); }'''
 with sync_playwright() as p:
     b = p.chromium.launch(); page = b.new_page(); errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))

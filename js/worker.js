@@ -100,15 +100,17 @@
   const hush = fn => (...args) => { quiet++; try { return fn(...args); } finally { quiet--; } };
   const label = v => v && typeof v === 'object' && typeof v.name === 'string' && Object.keys(v).every(k => k === 'name' || k === 'damaged')
     ? v.name + (v.damaged ? ' (damaged)' : '') : show(v).slice(0, 80);
+  let calls = 0;
   function watch(method) {
     const original = Array.prototype[method];
     Array.prototype[method] = function (fn, thisArg) {
       if (quiet || typeof fn !== 'function') return original.call(this, fn, thisArg);
       const rows = [];
       let total = 0;
+      const call = ++calls, name = fn.name;
       const result = original.call(this, (x, i, a) => {
         const r = fn.call(thisArg, x, i, a);
-        hush(() => { if (++total <= 30) rows.push({ input: label(x), result: method === 'filter' ? Boolean(r) : label(r) }); })();
+        hush(() => { if (++total <= 30) { const row = { input: label(x), result: method === 'filter' ? Boolean(r) : label(r) }; rows.push(row); if (call <= 12) send({ type: 'item', call, method, name, ...row }); } })();
         return r;
       });
       if (++opCount <= 12) send({ type: 'op', op: { method, rows, total } });

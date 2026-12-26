@@ -3,6 +3,7 @@ import { createEditor } from './editor.js';
 import { run } from './runner.js';
 import { showStep } from './trace-view.js';
 import { showFactory } from './factory-view.js';
+import { mountStudio } from './studio.js';
 
 const main = document.getElementById('main');
 const LABELS = { not_started: 'Not started', in_progress: 'In progress', passed: 'Passed', failed: 'Failed', locked: 'Locked' };
@@ -70,6 +71,7 @@ async function render() {
   document.querySelectorAll('nav a').forEach(a =>
     a.toggleAttribute('aria-current', false) || (a.hash === `#${route}` && a.setAttribute('aria-current', 'page')));
   document.title = `${main.querySelector('h1').textContent} | CodeLab`;
+  if (current?.id === 'f-line') { active = mountStudio(main, current, repo); return; }
   const host = main.querySelector('#editor');
   if (!host) return;
   const predict = main.querySelector('#predict');

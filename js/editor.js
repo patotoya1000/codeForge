@@ -9,6 +9,14 @@ export function createEditor(host, value, onChange) {
   area.addEventListener('input', () => { number(); onChange(); });
   area.addEventListener('scroll', () => { nums.scrollTop = area.scrollTop; });
   return {
+    mark(line) {
+      if (!line) { area.style.background = ''; return; }
+      const lh = parseFloat(getComputedStyle(area).lineHeight), pad = parseFloat(getComputedStyle(area).paddingTop);
+      area.scrollTop = Math.max(0, (line - 6) * lh);
+      nums.scrollTop = area.scrollTop;
+      const top = pad + (line - 1) * lh - area.scrollTop;
+      area.style.background = `linear-gradient(transparent ${top}px, rgba(242,183,5,.35) ${top}px ${top + lh}px, transparent ${top + lh}px) var(--panel)`;
+    },
     get value() { return area.value; },
     set value(v) { area.value = v; number(); },
   };
