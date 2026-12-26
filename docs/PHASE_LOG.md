@@ -1,0 +1,4 @@
+# Phase log
+- Phase 0: docs read and approved by developer.
+- Phase 1: manual check passed (reported by developer).
+- Phase 2: built; 32 automated checks passed in Chromium; manual test pending.

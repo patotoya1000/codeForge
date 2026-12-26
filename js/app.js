@@ -1,5 +1,6 @@
 import { repo } from './repo.js';
 import { createEditor } from './editor.js';
+import { run } from './runner.js';
 
 const main = document.getElementById('main');
 const LABELS = { not_started: 'Not started', in_progress: 'In progress', passed: 'Passed', failed: 'Failed', locked: 'Locked' };
@@ -7,6 +8,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const badge = state => `<span class="state ${state}">${LABELS[state]} (sample)</span>`;
 let lessons = [];
 let turn = 0;
+let active;
+const KINDS = { syntax: 'Syntax error', unsupported: 'Not supported', runtime: 'Runtime error', timeout: 'Time limit' };
 
 async function home() {
   const items = await Promise.all(lessons.map(async (l, i) => {
@@ -14,7 +17,7 @@ async function home() {
     const name = `${i + 1}. ${esc(l.title)}`;
     return `<li>${state === 'locked' ? name : `<a href="#lesson-${l.id}">${name}</a>`}${badge(state)}</li>`;
   }));
-  return `<h1>Fruit Factory</h1><p>Predict what the code will do, then change it. Running code arrives in Phase 2.</p>
+  return `<h1>Fruit Factory</h1><p>Predict what the code will do, then change it. </p>
   <ol class="line">${items.join('')}</ol>
   <h2>Later worlds</h2><ul class="line"><li>Warehouse<span class="state">Locked: not built yet</span></li><li>Shipping<span class="state">Locked: not built yet</span></li></ul>`;
 }
@@ -28,7 +31,7 @@ const coverage = () => `<h1>Curriculum</h1><div class="panel"><table>
 <tr><td>Closures, this, classes, modules</td><td>Later</td></tr></table></div>`;
 
 const limits = () => `<h1>Known limitations</h1><div class="panel"><ul>
-<li>Code cannot be run yet.</li><li>Lesson states are sample data.</li>
+<li>Only a small part of JavaScript runs. Runs stop after 2 seconds or 200 lines of output.</li><li>Running code does not change lesson states yet.</li><li>Very large memory use can still slow or crash the tab.</li><li>Lesson states are sample data.</li>
 <li>Refreshing the page discards your edits and prediction.</li><li>There are no accounts.</li></ul></div>`;
 
 async function lesson(l) {
@@ -41,9 +44,9 @@ async function lesson(l) {
     <section class="panel"><h2>Task</h2><p>${esc(l.objective)}</p><p>${esc(l.task)}</p>
       <label for="predict">${esc(l.predictionPrompt)}</label><input id="predict" autocomplete="off"></section>
     <section class="panel"><h2>Code</h2><div id="editor"></div>
-      <button disabled aria-describedby="why">Run</button><button id="reset">Reset</button>
-      <p id="why" class="state">Run is available in Phase 2. Reset restores the starting code and clears your prediction.</p></section>
-    <div class="stack"><section class="panel"><h2>Output</h2><p class="state">Nothing has run.</p></section>
+      <button id="run">Run</button><button id="stop" disabled>Stop</button><button id="reset">Reset</button>
+      <p class="state">Reset restores the starting code and clears your prediction and output.</p></section>
+    <div class="stack"><section class="panel"><h2>Output</h2><div id="output" role="log" aria-live="polite"><p class="state">Nothing has run.</p></div></section>
       <section class="panel"><h2>Factory</h2><div class="viewport">The simulation will appear here in Phase 4.</div></section></div>
   </div>`;
 }
@@ -56,6 +59,8 @@ async function render() {
   const html = current ? await lesson(current) : await (pages[route] ?? home)();
   const draft = current && await repo.getDraft(current.id);
   if (mine !== turn) return;
+  active?.discard();
+  active = undefined;
   main.innerHTML = html;
   document.querySelectorAll('nav a').forEach(a =>
     a.toggleAttribute('aria-current', false) || (a.hash === `#${route}` && a.setAttribute('aria-current', 'page')));
@@ -67,7 +72,35 @@ async function render() {
   const editor = createEditor(host, draft?.code ?? current.starterCode, save);
   predict.value = draft?.prediction ?? '';
   predict.addEventListener('input', save);
+  const output = main.querySelector('#output');
+  const runButton = main.querySelector('#run');
+  const stopButton = main.querySelector('#stop');
+  const busy = on => { runButton.disabled = on; stopButton.disabled = !on; };
+  const line = (text, cls = '') => {
+    const p = document.createElement('p');
+    p.className = cls;
+    p.textContent = text;
+    output.append(p);
+  };
+  runButton.addEventListener('click', () => {
+    output.replaceChildren();
+    busy(true);
+    stopButton.focus();
+    active = run(editor.value, event => {
+      if (event.type === 'log') return line(event.text, 'log');
+      if (event.type === 'error') line(`${KINDS[event.kind]}: ${event.text}`, 'failed');
+      else if (event.type === 'stopped') line('Stopped.', 'state');
+      else if (!output.childElementCount) line('Finished with no output.', 'state');
+      const hadFocus = document.activeElement === stopButton;
+      busy(false);
+      if (hadFocus) runButton.focus();
+    });
+  });
+  stopButton.addEventListener('click', () => active?.stop());
   main.querySelector('#reset').addEventListener('click', async () => {
+    active?.discard();
+    busy(false);
+    output.innerHTML = '<p class="state">Nothing has run.</p>';
     await repo.clearDraft(current.id);
     editor.value = current.starterCode;
     predict.value = '';
