@@ -12,7 +12,16 @@
       "hint": "inventory.find(p => p.id === ...)",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Orange juice\", type: \"drink\", quantity: 5, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-20\", status: \"stored\", location: \"A1\" }\n];\nconst shipments = [];\nconst today = \"2026-06-15\";\nconst picked = undefined;\nconsole.log(picked);",
       "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Orange juice\", type: \"drink\", quantity: 5, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-20\", status: \"stored\", location: \"A1\" }\n];\nconst shipments = [];\nconst today = \"2026-06-15\";\nconst picked = inventory.find(p => p.id === \"P3\");\nconsole.log(picked.name);",
-      "checkState": true
+      "checkState": true,
+      "guide": {
+        "what": "Picking means getting the right record before shipping it.",
+        "example": "const hit = books.find(b => b.id === \"B2\");",
+        "steps": [
+          "Set picked to the product with id P3",
+          "Print its name"
+        ],
+        "watch": "find gives one object; filter gives an array."
+      }
     },
     {
       "id": "s-check",
@@ -24,7 +33,17 @@
       "hint": "A product is still good on its expiry date.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Orange juice\", type: \"drink\", quantity: 5, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-20\", status: \"stored\", location: \"A1\" }\n];\nconst shipments = [];\nconst today = \"2026-06-15\";\nfunction canShip(id, amount) {\n  // return true only if this can be shipped\n  return true;\n}\nconsole.log(canShip(\"P1\", 4), canShip(\"P2\", 2), canShip(\"P1\", 99));",
       "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Orange juice\", type: \"drink\", quantity: 5, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-20\", status: \"stored\", location: \"A1\" }\n];\nconst shipments = [];\nconst today = \"2026-06-15\";\nfunction canShip(id, amount) {\n  const item = inventory.find(p => p.id === id);\n  return item !== undefined && item.expiryDate >= today && amount > 0 && amount <= item.quantity;\n}\nconsole.log(canShip(\"P1\", 4), canShip(\"P2\", 2), canShip(\"P1\", 99));",
-      "checkState": true
+      "checkState": true,
+      "guide": {
+        "what": "A check function returns true or false before anything changes.",
+        "example": "function canRide(age) {\n  return age >= 7 && age < 70;\n}",
+        "steps": [
+          "Find the product",
+          "Refuse if unknown, expired, amount is 0 or less, or above stock",
+          "Otherwise return true"
+        ],
+        "watch": "Test unknown first, or reading its fields will crash."
+      }
     },
     {
       "id": "s-deduct",
@@ -36,7 +55,17 @@
       "hint": "Return false early when canShip says no.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Orange juice\", type: \"drink\", quantity: 5, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-20\", status: \"stored\", location: \"A1\" }\n];\nconst shipments = [];\nconst today = \"2026-06-15\";\nfunction canShip(id, amount) {\n  const item = inventory.find(p => p.id === id);\n  return item !== undefined && item.expiryDate >= today && amount > 0 && amount <= item.quantity;\n}\nfunction ship(id, amount) {\n  // check, deduct, record; return true or false\n}\nship(\"P1\", 4);\nconsole.log(inventory[0].quantity);",
       "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Orange juice\", type: \"drink\", quantity: 5, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-20\", status: \"stored\", location: \"A1\" }\n];\nconst shipments = [];\nconst today = \"2026-06-15\";\nfunction canShip(id, amount) {\n  const item = inventory.find(p => p.id === id);\n  return item !== undefined && item.expiryDate >= today && amount > 0 && amount <= item.quantity;\n}\nfunction ship(id, amount) {\n  if (!canShip(id, amount)) return false;\n  inventory.find(p => p.id === id).quantity -= amount;\n  shipments.push({ id: \"S\" + (shipments.length + 1), inventoryRecordId: id, quantity: amount, shippedAt: today });\n  return true;\n}\nship(\"P1\", 4);\nconsole.log(inventory[0].quantity);",
-      "checkState": true
+      "checkState": true,
+      "guide": {
+        "what": "Shipping changes stock and writes a record of what left.",
+        "example": "balance -= 5;\nhistory.push({ amount: 5 });",
+        "steps": [
+          "Return false if canShip says no",
+          "Subtract amount from the product",
+          "Push the shipment record and return true"
+        ],
+        "watch": "Check before changing anything."
+      }
     },
     {
       "id": "s-orders",
@@ -48,7 +77,16 @@
       "hint": "Use orders.forEach.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Orange juice\", type: \"drink\", quantity: 5, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-20\", status: \"stored\", location: \"A1\" }\n];\nconst shipments = [];\nconst today = \"2026-06-15\";\nfunction canShip(id, amount) {\n  const item = inventory.find(p => p.id === id);\n  return item !== undefined && item.expiryDate >= today && amount > 0 && amount <= item.quantity;\n}\nfunction ship(id, amount) {\n  if (!canShip(id, amount)) return false;\n  inventory.find(p => p.id === id).quantity -= amount;\n  shipments.push({ id: \"S\" + (shipments.length + 1), inventoryRecordId: id, quantity: amount, shippedAt: today });\n  return true;\n}\nconst orders = [[\"P1\", 5], [\"P2\", 1], [\"P3\", 8], [\"P1\", 20], [\"P1\", 7]];\n// ship each order\nconsole.log(shipments.length);",
       "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Orange juice\", type: \"drink\", quantity: 5, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-20\", status: \"stored\", location: \"A1\" }\n];\nconst shipments = [];\nconst today = \"2026-06-15\";\nfunction canShip(id, amount) {\n  const item = inventory.find(p => p.id === id);\n  return item !== undefined && item.expiryDate >= today && amount > 0 && amount <= item.quantity;\n}\nfunction ship(id, amount) {\n  if (!canShip(id, amount)) return false;\n  inventory.find(p => p.id === id).quantity -= amount;\n  shipments.push({ id: \"S\" + (shipments.length + 1), inventoryRecordId: id, quantity: amount, shippedAt: today });\n  return true;\n}\nconst orders = [[\"P1\", 5], [\"P2\", 1], [\"P3\", 8], [\"P1\", 20], [\"P1\", 7]];\norders.forEach(([id, amount]) => ship(id, amount));\nconsole.log(shipments.length);",
-      "checkState": true
+      "checkState": true,
+      "guide": {
+        "what": "Each order is a pair. Destructuring names both parts.",
+        "example": "pairs.forEach(([name, n]) => console.log(name, n));",
+        "steps": [
+          "Call ship for every order, in order",
+          "Print how many shipments exist"
+        ],
+        "watch": "Refused orders should leave no record."
+      }
     }
   ]
 }

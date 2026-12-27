@@ -13,3 +13,5 @@
 - Phase 6: built (local saving, pass states, attempts, backup); manual test pending. JSON/localStorage lesson not built. Phase 5 manual test still unrecorded.
 - Phase 7: built (four shipping lessons, loading truck, graded on final inventory and shipments); manual test pending. Phase 6 manual test unrecorded.
 - Phase 8: built (throw, try/catch/finally, four lessons); manual test pending. Phase 7 manual test unrecorded.
+- Learn-first guides added to the 10 Basics lessons (pilot); manual review pending.
+- Learn-first guides added to the other 24 lessons; manual review pending.

@@ -11,7 +11,17 @@
       "predictionPrompt": "How many products will there be?",
       "hint": "Use inventory.push with an object.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconsole.log(inventory.length);",
-      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\ninventory.push({ id: \"P4\", name: \"Orange juice\", type: \"drink\", quantity: 6, productionDate: \"2026-06-10\",\n  expiryDate: \"2026-07-10\", status: \"stored\", location: \"A3\" });\nconsole.log(inventory.length);"
+      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\ninventory.push({ id: \"P4\", name: \"Orange juice\", type: \"drink\", quantity: 6, productionDate: \"2026-06-10\",\n  expiryDate: \"2026-07-10\", status: \"stored\", location: \"A3\" });\nconsole.log(inventory.length);",
+      "guide": {
+        "what": "A record is an object. push adds one to the end of an array.",
+        "example": "pets.push({ name: \"Bo\", age: 2 });",
+        "steps": [
+          "Push P4 named \"Orange juice\" with the same eight fields as the others",
+          "Use quantity 6, type drink, status stored, location A3",
+          "Use dates 2026-06-10 and 2026-07-10"
+        ],
+        "watch": "Quantity is a number, so no quotes."
+      }
     },
     {
       "id": "w-find",
@@ -22,7 +32,17 @@
       "predictionPrompt": "What prints for P9?",
       "hint": "Use find, then ?. and ??.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst nameOf = id => \"\";\nconsole.log(nameOf(\"P2\"));\nconsole.log(nameOf(\"P9\"));",
-      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst nameOf = id => inventory.find(p => p.id === id)?.name ?? \"Not found\";\nconsole.log(nameOf(\"P2\"));\nconsole.log(nameOf(\"P9\"));"
+      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst nameOf = id => inventory.find(p => p.id === id)?.name ?? \"Not found\";\nconsole.log(nameOf(\"P2\"));\nconsole.log(nameOf(\"P9\"));",
+      "guide": {
+        "what": "find returns the first match or undefined. ?. avoids a crash on undefined, and ?? gives a fallback.",
+        "example": "users.find(u => u.id === 7)?.name ?? \"Nobody\"",
+        "steps": [
+          "Find a product by id",
+          "Print the name for P2, then for P9",
+          "Print \"Not found\" when there is no match"
+        ],
+        "watch": "Use === to compare."
+      }
     },
     {
       "id": "w-update",
@@ -33,7 +53,16 @@
       "predictionPrompt": "Which shelf row changes?",
       "hint": "find returns the same object that is on the shelf.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst item = inventory.find(p => p.id === \"P2\");\n",
-      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst item = inventory.find(p => p.id === \"P2\");\nitem.quantity = 20;\nconsole.log(item.quantity);"
+      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst item = inventory.find(p => p.id === \"P2\");\nitem.quantity = 20;\nconsole.log(item.quantity);",
+      "guide": {
+        "what": "find gives you the object itself, so changing it changes the array.",
+        "example": "const cat = pets.find(p => p.name === \"Bo\");\ncat.age = 3;",
+        "steps": [
+          "Find P2",
+          "Set its quantity to 20 and print it"
+        ],
+        "watch": "Assign with =, compare with ===."
+      }
     },
     {
       "id": "w-expired",
@@ -44,7 +73,16 @@
       "predictionPrompt": "Is P2 expired?",
       "hint": "YYYY-MM-DD text can be compared with <.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst today = \"2026-06-15\";\n",
-      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst today = \"2026-06-15\";\nconsole.log(inventory.filter(p => p.expiryDate < today).map(p => p.id));"
+      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst today = \"2026-06-15\";\nconsole.log(inventory.filter(p => p.expiryDate < today).map(p => p.id));",
+      "guide": {
+        "what": "Dates written YYYY-MM-DD can be compared as text. Chain filter then map.",
+        "example": "\"2026-01-02\" < \"2026-01-10\" // true",
+        "steps": [
+          "Keep products whose expiry is before 2026-06-15",
+          "Map them to ids and print the list"
+        ],
+        "watch": "A product is still good on its expiry date."
+      }
     },
     {
       "id": "w-total",
@@ -55,7 +93,16 @@
       "predictionPrompt": "What is the total?",
       "hint": "Start the sum at 0.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst total = 0;\nconsole.log(total);",
-      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst total = inventory.reduce((sum, p) => sum + p.quantity, 0);\nconsole.log(total);"
+      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst total = inventory.reduce((sum, p) => sum + p.quantity, 0);\nconsole.log(total);",
+      "guide": {
+        "what": "reduce turns a list into one value by carrying a running result.",
+        "example": "[2, 3].reduce((sum, n) => sum + n, 0); // 5",
+        "steps": [
+          "Add each product's quantity to the sum",
+          "Start at 0 and print the total"
+        ],
+        "watch": "Return the new sum each time."
+      }
     },
     {
       "id": "w-ship",
@@ -66,7 +113,17 @@
       "predictionPrompt": "How many remain?",
       "hint": "Assign the filtered array back to inventory.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconsole.log(inventory.length);",
-      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\ninventory = inventory.filter(p => p.id !== \"P1\");\nconsole.log(inventory.length);"
+      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\ninventory = inventory.filter(p => p.id !== \"P1\");\nconsole.log(inventory.length);",
+      "guide": {
+        "what": "filter can remove an item by keeping everything else.",
+        "example": "ids = ids.filter(x => x !== \"b\");",
+        "steps": [
+          "Keep every product except P1",
+          "Save the result back into inventory",
+          "Print how many remain"
+        ],
+        "watch": "filter does not change the original array."
+      }
     },
     {
       "id": "w-types",
@@ -77,7 +134,16 @@
       "predictionPrompt": "How many types?",
       "hint": "new Set removes repeats; spread it into an array.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconsole.log(inventory.map(p => p.type));",
-      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconsole.log([...new Set(inventory.map(p => p.type))]);"
+      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconsole.log([...new Set(inventory.map(p => p.type))]);",
+      "guide": {
+        "what": "A Set keeps each value once. ... spreads it back into an array.",
+        "example": "[...new Set([1, 1, 2])] // [1, 2]",
+        "steps": [
+          "Map products to their types",
+          "Remove repeats with a Set and print the array"
+        ],
+        "watch": "Print an array, not the Set itself."
+      }
     },
     {
       "id": "w-map",
@@ -88,7 +154,17 @@
       "predictionPrompt": "What does a missing key give?",
       "hint": "Each Map entry is [key, value].",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst byId = new Map();\n",
-      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst byId = new Map(inventory.map(p => [p.id, p]));\nconsole.log(byId.get(\"P3\").name);\nconsole.log(byId.get(\"P9\") ?? \"Not found\");"
+      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst byId = new Map(inventory.map(p => [p.id, p]));\nconsole.log(byId.get(\"P3\").name);\nconsole.log(byId.get(\"P9\") ?? \"Not found\");",
+      "guide": {
+        "what": "A Map stores key and value pairs. get returns undefined for a missing key.",
+        "example": "const m = new Map([[\"a\", 1]]);\nm.get(\"a\"); // 1",
+        "steps": [
+          "Build a Map from id to product",
+          "Print the name for P3",
+          "Print P9, or \"Not found\""
+        ],
+        "watch": "Each entry is a [key, value] pair."
+      }
     },
     {
       "id": "w-copy",
@@ -99,7 +175,17 @@
       "predictionPrompt": "Which change reaches the original?",
       "hint": "Spread copies one level. Check the #numbers in Variables.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst box = { name: \"Apple juice\", place: { shelf: 1 } };\nconst copy = box;\nconsole.log(box.name, box.place.shelf);",
-      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst box = { name: \"Apple juice\", place: { shelf: 1 } };\nconst copy = { ...box };\ncopy.name = \"Mango juice\";\ncopy.place.shelf = 9;\nconsole.log(box.name, box.place.shelf);"
+      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst box = { name: \"Apple juice\", place: { shelf: 1 } };\nconst copy = { ...box };\ncopy.name = \"Mango juice\";\ncopy.place.shelf = 9;\nconsole.log(box.name, box.place.shelf);",
+      "guide": {
+        "what": "Spread makes a shallow copy: inner objects are still shared.",
+        "example": "const b = { ...a };\nb.tag = \"new\"; // a.tag unchanged",
+        "steps": [
+          "Copy box with spread",
+          "Change the copy's name to \"Mango juice\" and its shelf to 9",
+          "Print the original name and shelf"
+        ],
+        "watch": "Changing copy.place also changes box.place."
+      }
     },
     {
       "id": "w-unpack",
@@ -110,7 +196,17 @@
       "predictionPrompt": "Does rest contain name?",
       "hint": "const { name, ...rest } = object;",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst first = inventory[0];\n",
-      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst { name, ...rest } = inventory[0];\nconsole.log(name);\nconsole.log(rest.name ?? \"no name in rest\");"
+      "solutionCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst { name, ...rest } = inventory[0];\nconsole.log(name);\nconsole.log(rest.name ?? \"no name in rest\");",
+      "guide": {
+        "what": "Destructuring pulls fields into variables. ...rest collects what is left.",
+        "example": "const { x, ...others } = { x: 1, y: 2 };",
+        "steps": [
+          "Take name out of the first product",
+          "Print name",
+          "Print rest.name, or \"no name in rest\""
+        ],
+        "watch": "name is not inside rest."
+      }
     }
   ]
 }

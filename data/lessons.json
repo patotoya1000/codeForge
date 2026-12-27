@@ -30,7 +30,17 @@
       },
       "expectedOutput": [
         "Apple 5"
-      ]
+      ],
+      "guide": {
+        "what": "A variable is a named box for a value. let can be changed later; const cannot be reassigned.",
+        "example": "let score = 10;\nscore = score + 5; // 15",
+        "steps": [
+          "Find count.",
+          "Add 2 to it before the console.log line.",
+          "Press Play and check the printed count."
+        ],
+        "watch": "Writing count + 2 alone works out a number but does not save it."
+      }
     },
     {
       "id": "data-types",
@@ -63,7 +73,17 @@
       "expectedOutput": [
         "string",
         "200"
-      ]
+      ],
+      "guide": {
+        "what": "Every value has a type. Text in quotes is a string, even when it looks like a number. typeof tells you the type.",
+        "example": "Number(\"7\") + 1; // 8\n\"7\" + 1; // \"71\"",
+        "steps": [
+          "Keep the typeof line.",
+          "Turn weight into a number with Number().",
+          "Add 50 and print the result."
+        ],
+        "watch": "+ joins strings instead of adding them."
+      }
     },
     {
       "id": "operators",
@@ -95,7 +115,16 @@
       "expectedOutput": [
         "3",
         "2"
-      ]
+      ],
+      "guide": {
+        "what": "/ divides and % gives what is left over. Math.floor rounds down to a whole number.",
+        "example": "Math.floor(14 / 4); // 3\n14 % 4; // 2",
+        "steps": [
+          "Print the number of full boxes.",
+          "On a new line, print the leftover apples."
+        ],
+        "watch": "Division alone can give a fraction, but a box must be full."
+      }
     },
     {
       "id": "conditions",
@@ -124,7 +153,16 @@
       },
       "expectedOutput": [
         "accept"
-      ]
+      ],
+      "guide": {
+        "what": "if and else choose which code runs. && means both sides must be true, and ! means not.",
+        "example": "if (hungry && !busy) { console.log(\"eat\"); }",
+        "steps": [
+          "Check that the fruit is ripe and not damaged.",
+          "Print \"accept\" if so, otherwise \"reject\"."
+        ],
+        "watch": "Do not add quotes around true or false."
+      }
     },
     {
       "id": "loops",
@@ -153,7 +191,16 @@
       },
       "expectedOutput": [
         "10"
-      ]
+      ],
+      "guide": {
+        "what": "A for loop repeats code. It has a start, a condition to keep going and a step.",
+        "example": "for (let i = 1; i <= 3; i++) { console.log(i); }",
+        "steps": [
+          "Start a loop at 1 and stop after 4.",
+          "Inside it, add i to total."
+        ],
+        "watch": "Using < 4 instead of <= 4 misses the last crate."
+      }
     },
     {
       "id": "functions",
@@ -184,7 +231,15 @@
       },
       "expectedOutput": [
         "Fresh Apple"
-      ]
+      ],
+      "guide": {
+        "what": "A function is a reusable machine. A parameter is what goes in; return is what comes out.",
+        "example": "function double(n) {\n  return n * 2;\n}",
+        "steps": [
+          "Inside label, return \"Fresh \" followed by name."
+        ],
+        "watch": "Printing inside the function is not the same as returning."
+      }
     },
     {
       "id": "scope",
@@ -215,7 +270,16 @@
       "expectedOutput": [
         "North-A1",
         "undefined"
-      ]
+      ],
+      "guide": {
+        "what": "Scope is where a name can be seen. A name made inside a function exists only there. Code inside can still see names made outside.",
+        "example": "const shop = \"A\";\nfunction show() {\n  const item = \"pen\"; // only inside show\n  return shop;\n}",
+        "steps": [
+          "Return factory first, then code, with \"-\" between them.",
+          "Predict what typeof gives for code outside the function, and why."
+        ],
+        "watch": "The order of the parts changes the text."
+      }
     },
     {
       "id": "arrays",
@@ -247,7 +311,17 @@
       "expectedOutput": [
         "Apple",
         "3"
-      ]
+      ],
+      "guide": {
+        "what": "An array is an ordered list. Counting starts at 0. push adds to the end and length counts the items.",
+        "example": "const list = [\"a\"];\nlist.push(\"b\");\nlist[0]; // \"a\"",
+        "steps": [
+          "Add \"Banana\" to tray.",
+          "Print the first item.",
+          "Print the length on a new line."
+        ],
+        "watch": "The first item is at position 0, not 1."
+      }
     },
     {
       "id": "objects",
@@ -277,7 +351,16 @@
       },
       "expectedOutput": [
         "8"
-      ]
+      ],
+      "guide": {
+        "what": "An object groups named values. Assigning it to another name does not copy it: both names point to the same object.",
+        "example": "const a = { n: 1 };\nconst b = a;\nb.n = 2; // a.n is also 2",
+        "steps": [
+          "Use sameBox to set quantity to 8.",
+          "Run it and see that product changed too."
+        ],
+        "watch": "const stops reassigning the name, not changing the properties."
+      }
     },
     {
       "id": "filter-map",
@@ -307,7 +390,17 @@
       },
       "expectedOutput": [
         "[ 'Apple', 'Banana' ]"
-      ]
+      ],
+      "guide": {
+        "what": "filter keeps the items that pass a test. map turns each item into something new. Both return a new array.",
+        "example": "[1, 2, 3].filter(n => n > 1); // [2, 3]\n[1, 2].map(n => n * 10); // [10, 20]",
+        "steps": [
+          "Filter for fruit that is not damaged.",
+          "Map the result to each name.",
+          "Print the new array."
+        ],
+        "watch": "Map after filtering, or you lose the damaged property too early."
+      }
     }
   ]
 }

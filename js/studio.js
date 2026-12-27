@@ -32,6 +32,7 @@ const fruits = text => text.match(/apple|orange|banana|mango|kiwi/gi) ?? [];
 
 export function mountStudio(main, lesson, repo, lessons) {
   main.innerHTML = `<div class="studio-head"><a href="#home">← Lessons</a><h1></h1><span id="nav"></span></div><p id="task"></p>
+  <details id="guide" hidden><summary>Learn first</summary></details>
   <details><summary>Hint</summary><p>Change one function at a time: inspect filters, processFruit returns a juice name, pack returns a box.</p></details>
   <div class="guess"><label for="predict"></label><input id="predict" autocomplete="off"></div>
   <p id="verdict" role="status"></p>
@@ -54,8 +55,17 @@ export function mountStudio(main, lesson, repo, lessons) {
   for (const [other, text] of [[lessons[n - 1], 'Previous'], [lessons[n + 1], 'Next']]) {
     if (other) $('#nav').append(Object.assign(make('a', text), { href: `#lesson-${other.id}` }), ' ');
   }
-  $('details p').textContent = lesson.hint ?? lesson.hints?.join(' ') ?? lesson.objective;
+  $('#guide + details p').textContent = lesson.hint ?? lesson.hints?.join(' ') ?? lesson.objective;
   $('#task').textContent = lesson.task;
+  if (lesson.guide) {
+    const { what, example, steps: todo, watch } = lesson.guide;
+    const list = make('ol', '');
+    list.append(...todo.map(t => make('li', t)));
+    $('#guide').append(make('p', what), make('pre', example), make('strong', 'Your steps'), list, make('p', `Watch out: ${watch}`));
+    $('#guide').hidden = false;
+    // Open until the lesson has been passed, so returning learners see less.
+    repo.getProgress(lesson.id, lesson.contentVersion).then(p => { $('#guide').open = p.state !== 'passed'; });
+  }
   $('label').textContent = lesson.predictionPrompt;
   const predict = $('#predict'), canvas = $('canvas'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
