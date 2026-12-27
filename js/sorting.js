@@ -1,5 +1,12 @@
 // Works out which box each fruit is in at one step, from what the code really did.
-export function sorting(steps, at, items, batch) {
+export function sorting(steps, at, items, batch, juice) {
+  if (juice) {
+    const call = items.find(i => i.method === 'map')?.call;
+    if (!call) return null;
+    const list = items.filter(i => i.call === call);
+    const made = list.map((i, from) => ({ label: i.result, input: i.input, from, at: i.at, fresh: i.at === at })).filter(f => f.at <= at);
+    return { juice: true, belt: list.map(i => i.input), accepted: made, rejected: [], current: made.find(f => f.fresh)?.from };
+  }
   const call = items.find(i => i.method === 'filter')?.call;
   if (call) {
     const list = items.filter(i => i.call === call);
@@ -37,4 +44,11 @@ export function judgeBranch(code, logs) {
   const d = decision(logs), want = readFruit(code) === 'Apple' ? 'accept' : 'reject';
   if (!d) return 'Nothing printed "accept" or "reject", so the fruit stayed in its crate.';
   return d.text === want ? `Clean shift: ${want} was the right call.` : `This fruit should be "${want}", but your code printed "${d.text}".`;
+}
+
+export function judgeJuice(items) {
+  const list = items.filter(i => i.method === 'map');
+  if (!list.length) return 'No map ran, so the juicer got nothing. Use batch.map(...).';
+  const wrong = list.filter(i => i.result !== `${i.input.split(' (')[0]} juice`);
+  return wrong.length ? `${wrong[0].input} came out as ${wrong[0].result}, not a juice named after it.` : 'Clean shift: every fruit became its juice.';
 }

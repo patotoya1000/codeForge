@@ -88,6 +88,7 @@
     },
     {
       "id": "f-map",
+      "bolt": {"juice": true, "hello": "This is the juicer. map sends every fruit through and keeps what you return. Press Play.", "hints": ["map takes a function and builds a new list from what it returns.", "Each fruit is an object; f.name is its name.", "Join the name and \" juice\" with +."], "lines": [["map", "Runs your function on every item and collects the results."], ["juice", "Text added to the end of the name."], ["name", "The fruit's name."], ["damaged", "A label on the fruit. map does not skip damaged fruit."]]},
       "contentVersion": 1,
       "title": "Processing",
       "objective": "Transform every item with map.",

@@ -37,4 +37,8 @@ Filter group (built, filter-map):
 - [ ] Damaged fruit goes to the reject bin and names print
 - [ ] A wrong test (`f => true`) is reported by Bolt
 
+Map group (built, f-map):
+- [ ] Each fruit goes to the juicer output as juice
+- [ ] `f => f` is reported by Bolt
+
 Reviewer / date / browser:

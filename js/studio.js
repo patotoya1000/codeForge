@@ -2,7 +2,7 @@ import { run } from './runner.js';
 import { createEditor } from './editor.js';
 import { showStep } from './trace-view.js';
 import { draw, spriteFor } from './pixel.js';
-import { sorting, branch, readFruit, judgeBranch } from './sorting.js';
+import { sorting, branch, readFruit, judgeBranch, judgeJuice } from './sorting.js';
 import { mountBolt } from './bolt.js';
 import { paintRobot, robotHeight, readBatch, shuffleCode, solutionFor } from './robot.js';
 import { check, TODAY } from './inventory.js';
@@ -197,14 +197,14 @@ export function mountStudio(main, lesson, repo, lessons) {
   }
 
   function look() {
-    return lesson.bolt?.branch ? branch(ran, logs, at) : sorting(steps, at, items, batch);
+    return lesson.bolt?.branch ? branch(ran, logs, at) : sorting(steps, at, items, batch, lesson.bolt?.juice);
   }
 
   function idle() {
     const belt = lesson.bolt.branch ? [readFruit(editor.value)] : readBatch(editor.value);
     canvas.width = W * 2; canvas.height = robotHeight(belt.length) * 2; ctx.scale(2, 2);
     hits = [];
-    paintRobot(ctx, { branch: lesson.bolt.branch, belt, accepted: [], rejected: [] }, 0, 0, still, hits);
+    paintRobot(ctx, { branch: lesson.bolt.branch, juice: lesson.bolt.juice, belt, accepted: [], rejected: [] }, 0, 0, still, hits);
   }
 
   function paint(slide) {
@@ -222,14 +222,14 @@ export function mountStudio(main, lesson, repo, lessons) {
       rows.push({ title: `Machine: ${c.name}`, machine: true, active: c.at === at || c.end === at, lines: [`in:  ${input}`, `out: ${result}`],
         list: fruits(c.result ?? input).map(label => ({ label, note: `${c.name}: in ${input}; out ${result}` })) });
     }
-    for (const id of new Set(shown.filter(i => i.method !== 'filter').map(i => i.call))) {
+    for (const id of new Set(shown.filter(i => i.method !== 'filter' && !lesson.bolt?.juice).map(i => i.call))) {
       const list = shown.filter(i => i.call === id);
       const { method, name } = list[0];
       rows.push({ title: `${method}${name ? `(${name})` : ''}`, machine: true, active: list.at(-1).at === at, list: list.map(i => method === 'map'
         ? { label: i.result, note: `${i.input} became ${i.result}` }
         : { label: i.input, rejected: method === 'filter' && !i.result, note: `${i.input}: ${method === 'filter' ? (i.result ? 'accepted' : 'rejected') : 'visited'}` }) });
     }
-    if (done && output && !error && !(sort && !items.some(i => i.method === 'map'))) rows.push({ title: `Output: ${output.length}`, list: output.map(t => ({ label: t })) });
+    if (done && output && !error && !lesson.bolt?.juice && !(sort && !items.some(i => i.method === 'map'))) rows.push({ title: `Output: ${output.length}`, list: output.map(t => ({ label: t })) });
     if (!batch.length) {
       // Lessons without a fruit batch show each variable as a crate.
       for (const f of steps[at].scopes) for (const v of f.vars) {
@@ -274,7 +274,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     }
     if (error && done && lastMachine) { ctx.strokeStyle = '#ff5a52'; ctx.lineWidth = 6; ctx.strokeRect(3, lastMachine[0] + 3, W - 6, lastMachine[1] - 10); }
     const names = list => list.map(f => f.label).join(', ') || 'empty';
-    $('#text').replaceChildren(...rows.flatMap(r => r.sort ? [['Belt', r.sort.belt.join(', ')], ['Accepted box', names(r.sort.accepted)], ['Rejected box', names(r.sort.rejected)]].map(([t, v]) => make('li', `${t}: ${v}`)) : [r]).map(r => r instanceof Node ? r : make('li', `${r.title}: ${r.lines?.join('; ') ?? (r.list.map(i => i.note ?? i.label).join(', ') || 'empty')}`)));
+    $('#text').replaceChildren(...rows.flatMap(r => r.sort ? [['Belt', r.sort.belt.join(', ')], [r.sort.juice ? 'Juicer output' : 'Accepted box', names(r.sort.accepted)], ...(r.sort.juice ? [] : [['Rejected box', names(r.sort.rejected)]])].map(([t, v]) => make('li', `${t}: ${v}`)) : [r]).map(r => r instanceof Node ? r : make('li', `${r.title}: ${r.lines?.join('; ') ?? (r.list.map(i => i.note ?? i.label).join(', ') || 'empty')}`)));
   }
 
   function fruit(label, x, y, text) {
@@ -336,7 +336,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     $('#output').replaceChildren(...logs.filter(l => l.at <= at).map(l => make('p', l.text, l.cls)));
     printed_(logs.filter(l => l.at <= at));
     if (error && at === steps.length - 1) drawer(true);
-    if (at === steps.length - 1) bolt?.report(items, error, lesson.bolt?.branch && judgeBranch(ran, logs));
+    if (at === steps.length - 1) bolt?.report(items, error, lesson.bolt?.branch ? judgeBranch(ran, logs) : lesson.bolt?.juice && judgeJuice(items));
     cancelAnimationFrame(frame);
     if (still) return paint(0);
     const start = performance.now();

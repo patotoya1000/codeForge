@@ -24,3 +24,4 @@
 - UI-1 restyle: robot scene follows the developer's reference photo; tests/robot.py passed in Chromium; manual gate open.
 - Speed slider removed; robot steps are paced to the animation. UI-4 conditions group built; manual gate open. Filter/map groups and 9b not started.
 - UI-4 filter group built (filter-map); manual gate open. Map group and 9b not started.
+- UI-4 map group built (f-map juicer); manual gate open. 9b not started.

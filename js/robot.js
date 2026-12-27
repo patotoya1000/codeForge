@@ -53,7 +53,7 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
   for (let rx = 18; rx < W - 18; rx += 22) rect('#0f172a', rx, 17, 4, 2);
 
   // Wooden crate storage section
-  text(sort.branch ? 'FRUIT TO CHECK' : 'CRATE STORAGE  batch[i]', 104, TOP - 8, '#fbbf24');
+  if (!sort.juice) text(sort.branch ? 'FRUIT TO CHECK' : 'CRATE STORAGE  batch[i]', 104, TOP - 8, '#fbbf24');
   const gone = new Set([...accepted, ...rejected].map(f => f.from).filter(v => v !== undefined));
 
   belt.forEach((label, i) => {
@@ -147,6 +147,7 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
     ['ACCEPTED BOX', 'true', accepted, 214, '#34d399', drawCardboardBox],
     ['REJECT BIN', 'false', rejected, 287, '#fb7185', drawRejectBin]
   ];
+  if (sort.juice) zones.splice(0, 2, ['JUICER OUTPUT', '', accepted, 250, '#34d399', drawCardboardBox]);
   zones.forEach(([title, test, list, left, light, drawContainer]) => {
     text(title, left + 34, TOP - 10, light, 8);
     drawContainer(left, TOP, 68, zoneH);
@@ -188,8 +189,9 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
           headStatus = { text: isBad ? 'BAD' : 'GOOD', colour: isBad ? '#fb7185' : '#34d399' };
         }
         held = [x, y];
+        if (sort.juice) headStatus = { text: t < 0.6 ? 'LOAD' : 'JUICE', colour: '#fbbf24' };
       }
-      fruit(f.label, x, y, `${f.label}: ${title.toLowerCase()}`);
+      fruit(sort.juice && f.fresh && !still && clampedSlide > 0.4 ? f.input : f.label, x, y, `${f.label}: ${title.toLowerCase()}`);
     });
   });
 
