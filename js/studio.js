@@ -19,6 +19,9 @@ function machineCalls(steps, upTo, skip) {
       open.push(call);
       if (!name.startsWith('arrow on') && !skip.has(name)) calls.push(call);
     } else if (note.startsWith('Returns ')) {
+      // A function that threw never returned, so close it before matching this return.
+      const from = scopes.at(-1).label.replace('Function ', '');
+      while (open.length > 1 && open.at(-1).name !== from && open.some(c => c.name === from)) open.pop().result = 'threw an error';
       const call = open.pop();
       if (call) { call.result = note.slice(8); call.end = i; }
     }
@@ -66,8 +69,9 @@ export function mountStudio(main, lesson, repo, lessons) {
   const DUMP = '\ninventory.forEach(r => console.log(r.id, r.quantity, r.expiryDate));\nconsole.log("shipments");\nshipments.forEach(s => console.log(s.id, s.inventoryRecordId, s.quantity, s.shippedAt));';
   async function judge(code, prediction, logged, made, failed) {
     let want = lesson.expectedOutput, out = logged;
-    if (lesson.checkState) {
-      const [mine, solved] = [await printed(code + DUMP), await printed(lesson.solutionCode + DUMP)];
+    const probe = lesson.checkState ? DUMP : lesson.probe;
+    if (probe) {
+      const [mine, solved] = [await printed(`${code}\n${probe}`), await printed(`${lesson.solutionCode}\n${probe}`)];
       want = solved?.out; out = mine?.out ?? [];
     } else if (!want) {
       const solved = await printed(lesson.solutionCode);

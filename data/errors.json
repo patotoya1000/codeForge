@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "worldId": "errors",
+  "lessons": [
+    {
+      "id": "e-throw",
+      "contentVersion": 1,
+      "title": "Refuse bad orders",
+      "objective": "Refuse bad orders",
+      "task": "Make take throw new Error(\"Not enough stock\") when amount is more than stock.",
+      "predictionPrompt": "What prints for take(10, 4)?",
+      "hint": "Use throw inside an if.",
+      "starterCode": "function take(stock, amount) {\n  return stock - amount;\n}\nconsole.log(take(10, 4));",
+      "solutionCode": "function take(stock, amount) {\n  if (amount > stock) {\n    throw new Error(\"Not enough stock\");\n  }\n  return stock - amount;\n}\nconsole.log(take(10, 4));",
+      "probe": "try { console.log(take(3, 3)); take(2, 5); console.log(\"no error\"); } catch (e) { console.log(e.message); }"
+    },
+    {
+      "id": "e-catch",
+      "contentVersion": 1,
+      "title": "Catch it",
+      "objective": "Catch it",
+      "task": "Finish safeTake: print the error message and return the old stock.",
+      "predictionPrompt": "What will the last line print?",
+      "hint": "Wrap the call in try, then catch (error).",
+      "starterCode": "function take(stock, amount) {\n  if (amount > stock) {\n    throw new Error(\"Not enough stock\");\n  }\n  return stock - amount;\n}\nfunction safeTake(stock, amount) {\n  return take(stock, amount);\n}\nconsole.log(safeTake(5, 9));",
+      "solutionCode": "function take(stock, amount) {\n  if (amount > stock) {\n    throw new Error(\"Not enough stock\");\n  }\n  return stock - amount;\n}\nfunction safeTake(stock, amount) {\n  try {\n    return take(stock, amount);\n  } catch (error) {\n    console.log(error.message);\n    return stock;\n  }\n}\nconsole.log(safeTake(5, 9));",
+      "probe": "console.log(safeTake(8, 3)); console.log(safeTake(1, 2));"
+    },
+    {
+      "id": "e-finally",
+      "contentVersion": 1,
+      "title": "Always count",
+      "objective": "Always count",
+      "task": "Use finally so attempts goes up whether the order works or fails.",
+      "predictionPrompt": "What will attempts be?",
+      "hint": "finally runs after try and after catch.",
+      "starterCode": "function take(stock, amount) {\n  if (amount > stock) {\n    throw new Error(\"Not enough stock\");\n  }\n  return stock - amount;\n}\nlet attempts = 0;\nfunction order(amount) {\n  try {\n    return take(10, amount);\n  } catch (error) {\n    return 10;\n  }\n}\norder(4);\norder(20);\nconsole.log(attempts);",
+      "solutionCode": "function take(stock, amount) {\n  if (amount > stock) {\n    throw new Error(\"Not enough stock\");\n  }\n  return stock - amount;\n}\nlet attempts = 0;\nfunction order(amount) {\n  try {\n    return take(10, amount);\n  } catch (error) {\n    return 10;\n  } finally {\n    attempts++;\n  }\n}\norder(4);\norder(20);\nconsole.log(attempts);",
+      "probe": "order(1); order(99); order(2); console.log(attempts);"
+    },
+    {
+      "id": "e-batch",
+      "contentVersion": 1,
+      "title": "Keep the line running",
+      "objective": "Keep the line running",
+      "task": "One bad order must not stop the others. Catch inside the loop.",
+      "predictionPrompt": "What stock is left?",
+      "hint": "Put try and catch inside forEach.",
+      "starterCode": "function take(stock, amount) {\n  if (amount > stock) {\n    throw new Error(\"Not enough stock\");\n  }\n  return stock - amount;\n}\nlet stock = 10;\nconst orders = [3, 20, 4];\norders.forEach(amount => {\n  stock = take(stock, amount);\n});\nconsole.log(stock);",
+      "solutionCode": "function take(stock, amount) {\n  if (amount > stock) {\n    throw new Error(\"Not enough stock\");\n  }\n  return stock - amount;\n}\nlet stock = 10;\nconst orders = [3, 20, 4];\norders.forEach(amount => {\n  try {\n    stock = take(stock, amount);\n  } catch (error) {\n    console.log(error.message);\n  }\n});\nconsole.log(stock);",
+      "probe": "console.log(stock);"
+    }
+  ]
+}

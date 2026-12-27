@@ -55,6 +55,11 @@ self.instrument = (tree, code) => {
           : `(${enter.slice(0, -1)},__r(${line(n.body)},(${rw(n.body, inner, n)}),${scope(inner)}))`;
         return code.slice(n.start, n.body.start) + content + code.slice(n.body.end, n.end);
       }
+      case 'CatchClause': {
+        const params = n.param ? bound(n.param) : [];
+        const inner = [...chain, frame(`Catch (line ${line(n)})`, [...params, ...names(n.body.body)])];
+        return `${code.slice(n.start, n.body.start)}{${step(n, inner, 'Caught an error')}${statements(n.body.body, inner)}}`;
+      }
       case 'ReturnStatement':
         return `return __r(${line(n)},(${n.argument ? rw(n.argument, chain, n) : 'undefined'}),${scope(chain)});`;
       default:

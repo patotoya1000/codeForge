@@ -5,9 +5,9 @@
     'ExpressionStatement UnaryExpression UpdateExpression BinaryExpression LogicalExpression AssignmentExpression ' +
     'IfStatement ForStatement WhileStatement BreakStatement ContinueStatement BlockStatement EmptyStatement ' +
     'FunctionDeclaration ArrowFunctionExpression ReturnStatement CallExpression MemberExpression ' +
-    'ArrayExpression ObjectExpression Property SpreadElement NewExpression ChainExpression ObjectPattern ArrayPattern RestElement').split(' '));
+    'ArrayExpression ObjectExpression Property SpreadElement NewExpression ChainExpression ObjectPattern ArrayPattern RestElement TryStatement CatchClause ThrowStatement').split(' '));
   const OPS = new Set('! - + typeof ++ -- * / % === !== < > <= >= && || ?? = += -='.split(' '));
-  const GLOBALS = new Set(['console', 'Math', 'Number', 'Map', 'Set', 'undefined']);
+  const GLOBALS = new Set(['console', 'Math', 'Number', 'Map', 'Set', 'Error', 'undefined']);
   const BAD_PROPS = new Set(['constructor', '__proto__', 'prototype']);
 
   const fail = (node, what) => { throw Object.assign(new Error(`${what} is not supported yet (line ${node.loc.start.line}).`), { kind: 'unsupported' }); };
@@ -35,7 +35,7 @@
     if (node.operator && !OPS.has(node.operator)) fail(node, `The operator ${node.operator}`);
     if (node.async || node.generator) fail(node, 'async and generators');
     if (node.regex || node.bigint) fail(node, 'This kind of value');
-    if (node.type === 'NewExpression' && !['Map', 'Set'].includes(node.callee.name)) fail(node, 'new (except Map and Set)');
+    if (node.type === 'NewExpression' && !['Map', 'Set', 'Error'].includes(node.callee.name)) fail(node, 'new (except Map, Set and Error)');
     if (node.type === 'Property' && (node.kind !== 'init' || node.method)) fail(node, 'Methods, getters and setters');
     if (node.type === 'Property' && BAD_PROPS.has(node.key.name ?? node.key.value)) fail(node, 'That property name');
     if (node.type === 'MemberExpression') {
@@ -52,6 +52,7 @@
     let inner = scope;
     if (node.type === 'BlockStatement' || node.type === 'Program') inner = new Set([...scope, ...declared(node.body)]);
     if (node.type === 'ForStatement' && node.init?.type === 'VariableDeclaration') inner = new Set([...scope, ...declared([node.init])]);
+    if (node.type === 'CatchClause' && node.param) { inner = new Set(scope); patternNames(node.param, inner); }
     if (node.params) { inner = new Set(scope); node.params.forEach(p => patternNames(p, inner)); }
     for (const [k, value] of Object.entries(node)) {
       for (const child of Array.isArray(value) ? value : [value]) {
@@ -61,6 +62,7 @@
   }
 
   function show(v, seen = new Set(), top = true, tag) {
+    if (v instanceof Error) return `${v.name}: ${v.message}`;
     if (typeof v === 'string') return top ? v : `'${v.replace(/'/g, "\\'")}'`;
     if (typeof v === 'function') return `[Function ${v.name || 'anonymous'}]`;
     if (v === null || typeof v !== 'object') return String(v);
@@ -176,8 +178,8 @@
       new Function('console', ...Object.keys(extra), '"use strict";\n' + source)(Object.freeze({ log }), ...Object.values(extra));
       send({ type: 'done' });
     } catch (e) {
-      const kind = e.kind ?? (e.loc ? 'syntax' : 'runtime');
-      send({ type: 'error', kind, text: e?.name && kind === 'runtime' ? `${e.name}: ${e.message}` : String(e.message) });
+      const kind = e?.kind ?? (e?.loc ? 'syntax' : 'runtime');
+      send({ type: 'error', kind, text: e?.name && kind === 'runtime' ? `${e.name}: ${e.message}` : String(e?.message ?? `Uncaught ${show(e)}`) });
     }
   };
 })();

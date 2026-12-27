@@ -1,4 +1,4 @@
-# CodeLab (Phase 7: shipping dock)
+# CodeLab (Phase 8: error handling)
 Run in this folder: `python -m http.server 8000` (or `python3`), then open http://localhost:8000
 Opening index.html directly will not work.
 

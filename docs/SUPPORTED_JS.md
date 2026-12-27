@@ -9,10 +9,11 @@
 - Objects: literals, dot and bracket access, object spread
 - Math.floor, console.log
 
+- throw, try/catch/finally, new Error(message)
 - Also: ??, ?., destructuring, rest and spread, new Map, new Set
 
 ## Not supported
-var, ==, classes, this, prototypes, generators, async/promises, modules, try/catch (until Phase 8), regex, DOM, timers, fetch, storage, eval, Function.
+var, ==, classes, this, prototypes, generators, async/promises, modules, regex, DOM, timers, fetch, storage, eval, Function.
 
 ## Known limitations
 - Runs stop after 2 seconds or 200 log lines.
