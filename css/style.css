@@ -51,3 +51,8 @@ main.drawer-open{padding-bottom:42vh}
 #drawer{position:fixed;left:0;right:0;bottom:0;height:40vh;overflow:auto;padding:.5rem 1rem 1rem;background:var(--panel);border-top:6px solid var(--belt);z-index:3}
 main.drawer-open .controls{bottom:40vh}
 @media (max-width:900px){.studio{grid-template-columns:minmax(0,1fr)}}
+
+#printed { display: flex; flex-wrap: wrap; gap: 6px; max-height: 6.5rem; overflow-y: auto; margin-top: 8px; }
+#printed:not(:empty)::before { content: 'Printed:'; align-self: center; font-weight: bold; }
+.ticket { margin: 0; padding: 4px 10px; font-family: monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; color: #1d2b34; border: 2px dashed #1d2b34; }
+.ticket.failed { border-color: #c62828; color: #c62828; }

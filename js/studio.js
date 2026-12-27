@@ -40,6 +40,7 @@ export function mountStudio(main, lesson, repo, lessons) {
   <div class="studio" data-show="code">
     <section class="panel code" aria-label="Code"><div id="editor"></div></section>
     <section class="panel plant" aria-label="Factory"><canvas width="${W}" height="${ROW * 2}" role="img" aria-label="Pixel factory"></canvas>
+      <div id="printed" aria-label="Printed by console.log"></div>
       <p id="caption" aria-live="polite">Press Play to start the line.</p></section>
   </div>
   <div class="controls"><button id="play">▶ Play</button><button id="tools" aria-expanded="false" aria-controls="drawer">☰ Tools and console</button></div>
@@ -163,7 +164,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     $('#verdict').textContent = '';
     $('#play').disabled = false; $('#stop').disabled = true; $('#back').disabled = $('#fwd').disabled = true;
     $('#caption').textContent = 'Press Play to start the line.';
-    $('#vars').replaceChildren(); $('#text').replaceChildren(); $('#output').replaceChildren();
+    $('#printed').replaceChildren(); $('#vars').replaceChildren(); $('#text').replaceChildren(); $('#output').replaceChildren();
   }
 
   function paint(slide) {
@@ -212,7 +213,7 @@ export function mountStudio(main, lesson, repo, lessons) {
       if (row.machine) { draw(ctx, 'machine', 6, y + 16); lastMachine = [y, h]; }
       if (row.crate) {
         draw(ctx, 'box', 8, y + 16);
-        ctx.fillStyle = '#fff'; ctx.fillText(clip(row.lines[0]), 48, y + 36);
+        ctx.fillStyle = '#fff'; ctx.fillText(row.lines[0].length > 42 ? `${row.lines[0].slice(0, 41)}…` : row.lines[0], 48, y + 36);
         hits.push({ x: 8, y: y + 16, text: row.lines[0] });
       }
       const gap = Math.min(40, (W - 90) / Math.max(1, row.list.length));
@@ -263,6 +264,18 @@ export function mountStudio(main, lesson, repo, lessons) {
     });
   }
 
+  // One ticket per printed line. Only new tickets animate, so stepping back is calm.
+  function printed_(shown) {
+    const tray = $('#printed');
+    while (tray.children.length > shown.length) tray.lastChild.remove();
+    for (const l of shown.slice(tray.children.length)) {
+      const ticket = make('p', l.text, `ticket ${l.cls}`);
+      tray.append(ticket);
+      if (!still) ticket.animate([{ opacity: 0, transform: 'translateY(-28px) scale(1.15)', background: '#ffd62e' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: 'ease-out' });
+    }
+    tray.scrollTop = tray.scrollHeight;
+  }
+
   function go(i) {
     at = Math.max(0, Math.min(i, steps.length - 1));
     const s = steps[at];
@@ -276,6 +289,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     $('#caption').textContent = `${at + 1}/${steps.length}. ${error && at === steps.length - 1 ? error : what}${cut ? ' (recording stopped at 500 steps)' : ''}`;
     showStep($('#vars'), steps, at, ran);
     $('#output').replaceChildren(...logs.filter(l => l.at <= at).map(l => make('p', l.text, l.cls)));
+    printed_(logs.filter(l => l.at <= at));
     if (error && at === steps.length - 1) drawer(true);
     cancelAnimationFrame(frame);
     if (still) return paint(0);

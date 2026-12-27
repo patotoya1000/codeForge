@@ -15,3 +15,4 @@
 - Phase 8: built (throw, try/catch/finally, four lessons); manual test pending. Phase 7 manual test unrecorded.
 - Learn-first guides added to the 10 Basics lessons (pilot); manual review pending.
 - Learn-first guides added to the other 24 lessons; manual review pending.
+- console.log results animate as tickets under the factory view; long crate text no longer cut off at the edge. Manual check pending.
