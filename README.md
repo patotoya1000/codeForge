@@ -1,4 +1,4 @@
-# CodeLab (Phase 8: error handling)
+# CodeLab (Phase 9a: async lab)
 Run in this folder: `python -m http.server 8000` (or `python3`), then open http://localhost:8000
 Opening index.html directly will not work.
 

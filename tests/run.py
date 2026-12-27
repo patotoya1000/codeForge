@@ -8,7 +8,7 @@ cases += [
   ('values', 'console.log("a", 2, true, [1,"b"], {n: 1})', ["a 2 true [ 1, 'b' ] { n: 1 }"]),
   ('syntax', 'const = 1', 'Syntax error'), ('runtime', 'const x = null; x.name;', 'Runtime error'),
   ('loop', 'while (true) {}', 'Time limit'), ('flood', 'while (true) { console.log(1) }', 'Too much output'),
-  ('fetch', 'fetch("/")', 'Not supported'), ('window', 'self.close()', 'Not supported'),
+  ('network', 'new XMLHttpRequest()', 'Not supported'), ('window', 'self.close()', 'Not supported'),
   ('eval', 'eval("1")', 'Not supported'), ('escape', 'const f = () => 1; f.constructor("return 1")', 'Not supported'),
   ('dynamic escape', 'const f = () => 1; const k = "construct" + "or"; f[k]("return 1")();', 'Runtime error'),
   ('leak 1', 'const a = 1; console.log(a)', ['1']), ('leak 2', 'console.log(typeof a)', ['undefined']),

@@ -196,6 +196,7 @@ export function mountStudio(main, lesson, repo, lessons) {
         if (v.value !== 'not set yet' && v.type !== 'function') rows.push({ title: f.label, crate: true, lines: [`${v.name} = ${v.value}`], list: [] });
       }
     }
+    for (const due of steps[at].queue ?? []) rows.push({ title: 'Timer queue', crate: true, lines: [`waiting, due at ${due} ms`], list: [] });
     if (!rows.length) rows.push({ title: 'No values yet', list: [] });
     const bins = sort ? 40 + Math.max(1, Math.ceil(Math.max(sort.accepted.length, sort.rejected.length) / 4)) * 36 : 0;
     const height = r => r.sort ? 58 + bins : r.lines && !r.crate ? 92 : 58;

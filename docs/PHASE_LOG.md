@@ -16,3 +16,4 @@
 - Learn-first guides added to the 10 Basics lessons (pilot); manual review pending.
 - Learn-first guides added to the other 24 lessons; manual review pending.
 - console.log results animate as tickets under the factory view; long crate text no longer cut off at the edge. Manual check pending.
+- Phase 9a: built (timers, promises, async/await, practice fetch; timer queue shown, promise queue not shown); manual test pending. 9b (DOM, events, forms) not started.

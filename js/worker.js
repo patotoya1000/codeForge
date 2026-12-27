@@ -5,9 +5,9 @@
     'ExpressionStatement UnaryExpression UpdateExpression BinaryExpression LogicalExpression AssignmentExpression ' +
     'IfStatement ForStatement WhileStatement BreakStatement ContinueStatement BlockStatement EmptyStatement ' +
     'FunctionDeclaration ArrowFunctionExpression ReturnStatement CallExpression MemberExpression ' +
-    'ArrayExpression ObjectExpression Property SpreadElement NewExpression ChainExpression ObjectPattern ArrayPattern RestElement TryStatement CatchClause ThrowStatement').split(' '));
+    'ArrayExpression ObjectExpression Property SpreadElement NewExpression ChainExpression ObjectPattern ArrayPattern RestElement TryStatement CatchClause ThrowStatement AwaitExpression').split(' '));
   const OPS = new Set('! - + typeof ++ -- * / % === !== < > <= >= && || ?? = += -='.split(' '));
-  const GLOBALS = new Set(['console', 'Math', 'Number', 'Map', 'Set', 'Error', 'undefined']);
+  const GLOBALS = new Set(['console', 'Math', 'Number', 'Map', 'Set', 'Error', 'Promise', 'setTimeout', 'fetch', 'undefined']);
   const BAD_PROPS = new Set(['constructor', '__proto__', 'prototype']);
 
   const fail = (node, what) => { throw Object.assign(new Error(`${what} is not supported yet (line ${node.loc.start.line}).`), { kind: 'unsupported' }); };
@@ -33,9 +33,9 @@
     if (!OK.has(node.type)) fail(node, node.type);
     if (node.type === 'VariableDeclaration' && node.kind === 'var') fail(node, 'var');
     if (node.operator && !OPS.has(node.operator)) fail(node, `The operator ${node.operator}`);
-    if (node.async || node.generator) fail(node, 'async and generators');
+    if (node.generator) fail(node, 'Generators');
     if (node.regex || node.bigint) fail(node, 'This kind of value');
-    if (node.type === 'NewExpression' && !['Map', 'Set', 'Error'].includes(node.callee.name)) fail(node, 'new (except Map, Set and Error)');
+    if (node.type === 'NewExpression' && !['Map', 'Set', 'Error', 'Promise'].includes(node.callee.name)) fail(node, 'new (except Map, Set, Error and Promise)');
     if (node.type === 'Property' && (node.kind !== 'init' || node.method)) fail(node, 'Methods, getters and setters');
     if (node.type === 'Property' && BAD_PROPS.has(node.key.name ?? node.key.value)) fail(node, 'That property name');
     if (node.type === 'MemberExpression') {
@@ -62,6 +62,7 @@
   }
 
   function show(v, seen = new Set(), top = true, tag) {
+    if (v instanceof Promise) return 'Promise';
     if (v instanceof Error) return `${v.name}: ${v.message}`;
     if (typeof v === 'string') return top ? v : `'${v.replace(/'/g, "\\'")}'`;
     if (typeof v === 'function') return `[Function ${v.name || 'anonymous'}]`;
@@ -115,15 +116,37 @@
     }
     let shipped;
     try { shipped = plain(scopes[0][1].shipments?.()); } catch { /* not set yet */ }
-    send({ type: 'step', step: { line, note, scopes: frames, hidden, stock, shipped, out, idx } });
+    const queue = timers.map(t => t.at);
+    if (line === 0 && waits) { last = scopes; note = timers.length || !drained ? 'Main code done. Waiting tasks run next' : 'Finished'; }
+    send({ type: 'step', step: { line, note, queue, scopes: frames, hidden, stock, shipped, out, idx } });
   }
+  // Timers run on a virtual clock: a long delay plays at once but keeps its order.
+  const realTimeout = self.setTimeout.bind(self);
+  const tick = () => new Promise(r => realTimeout(r, 0));
+  const timers = [];
+  let clock = 0, made = 0, rejected;
+  const later = (fn, delay = 0) => {
+    if (typeof fn !== 'function') throw new TypeError('setTimeout needs a function.');
+    if (++made > 100) throw new Error('Too many timers (more than 100).');
+    timers.push({ at: clock + Math.max(0, Number(delay) || 0), id: made, fn });
+    timers.sort((a, b) => a.at - b.at || a.id - b.id);
+    return made;
+  };
+  // A practice server. Nothing leaves the browser.
+  const PAGES = { '/fruits': ['Apple', 'Banana'], '/stock': { Apple: 4, Banana: 0 } };
+  const fakeFetch = url => new Promise((done, fail) => later(() => {
+    if (url === '/offline') return fail(new TypeError('Failed to fetch'));
+    const found = Object.hasOwn(PAGES, url);
+    done({ ok: found, status: found ? 200 : 404, json: () => Promise.resolve(found ? JSON.parse(JSON.stringify(PAGES[url])) : null) });
+  }, 100));
+  self.addEventListener('unhandledrejection', e => { e.preventDefault(); rejected ??= { error: e.reason }; });
   const tracers = {
     __s: record,
     __c: (line, value, scopes) => { record(line, `Condition is ${Boolean(value)}`, scopes); return value; },
     __r: (line, value, scopes) => { record(line, `Returns ${show(value, new Set(), false).slice(0, 200)}`, scopes); return value; },
   };
 
-  let quiet = 0, opCount = 0;
+  let quiet = 0, opCount = 0, waits = false, drained = false, last;
   const hush = fn => (...args) => { quiet++; try { return fn(...args); } finally { quiet--; } };
   const label = v => v && typeof v === 'object' && typeof v.name === 'string' && Object.keys(v).every(k => k === 'name' || k === 'damaged')
     ? v.name + (v.damaged ? ' (damaged)' : '') : show(v).slice(0, 80);
@@ -155,7 +178,7 @@
     } });
   });
 
-  self.onmessage = ({ data: { code, trace } }) => {
+  self.onmessage = async ({ data: { code, trace } }) => {
     self.onmessage = null;
     let lines = 0;
     const log = hush((...args) => {
@@ -165,7 +188,9 @@
     try {
       const tree = acorn.parse(code, { ecmaVersion: 2022, locations: true });
       check(tree, new Set(), tree, '');
-      Object.defineProperty(Function.prototype, 'constructor', { value: undefined });
+      // Async functions have their own constructor, which must be closed too.
+      for (const proto of [Function.prototype, Object.getPrototypeOf(async () => {})]) Object.defineProperty(proto, 'constructor', { value: undefined });
+      waits = /\b(async|setTimeout|fetch|Promise)\b|\.then\b/.test(code);
       let source = code, extra = {};
       if (trace) {
         const result = self.instrument(tree, code);
@@ -173,9 +198,20 @@
         extra = Object.fromEntries(Object.entries(tracers).map(([k, f]) => [k, hush(f)]));
       }
       extra.__f = report;
+      Object.assign(extra, { setTimeout: later, fetch: fakeFetch });
       source += "\n;__f(typeof batch === 'undefined' ? undefined : batch, typeof output === 'undefined' ? undefined : output);";
       ['filter', 'map', 'forEach'].forEach(watch);
       new Function('console', ...Object.keys(extra), '"use strict";\n' + source)(Object.freeze({ log }), ...Object.values(extra));
+      for (;;) {
+        await tick(); await tick(); // promise callbacks run, then unhandled errors are reported
+        if (rejected) throw rejected.error;
+        const next = timers.shift();
+        if (!next) break;
+        clock = next.at;
+        next.fn();
+      }
+      drained = true;
+      if (last) record(0, 'Finished', last);
       send({ type: 'done' });
     } catch (e) {
       const kind = e?.kind ?? (e?.loc ? 'syntax' : 'runtime');

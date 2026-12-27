@@ -10,10 +10,11 @@
 - Math.floor, console.log
 
 - throw, try/catch/finally, new Error(message)
+- setTimeout (virtual clock), Promise, async/await, a practice fetch (/fruits, /stock, /offline)
 - Also: ??, ?., destructuring, rest and spread, new Map, new Set
 
 ## Not supported
-var, ==, classes, this, prototypes, generators, async/promises, modules, regex, DOM, timers, fetch, storage, eval, Function.
+var, ==, classes, this, prototypes, generators, modules, regex, DOM, setInterval, top-level await, storage, eval, Function.
 
 ## Known limitations
 - Runs stop after 2 seconds or 200 log lines.
