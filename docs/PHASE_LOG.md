@@ -27,3 +27,5 @@
 - UI-4 map group built (f-map juicer); manual gate open. 9b not started.
 - Phase 9b: built (practice screen shown as console lines, four DOM/events/forms lessons); manual test pending.
 - Phase 10a: classes (constructor, this, methods, extends) with three lessons; manual test pending. Rest of Phase 10 not started.
+- Next phase: V-1 concept visuals pilot on f-foreach. Planned, not started. See VISUALS_PHASE.md.
+- V-1 built (forEach machine, five-part text); manual gate open.

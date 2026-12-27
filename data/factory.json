@@ -1,154 +1,203 @@
 {
-  "schemaVersion": 1,
-  "worldId": "fruit-factory",
-  "lessons": [
-    {
-      "id": "f-conditions",
-      "contentVersion": 1,
-      "title": "Sorting by hand",
-      "objective": "Use a condition inside a loop.",
-      "task": "Push every undamaged fruit into output.",
-      "predictionPrompt": "How many fruit reach output?",
-      "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = [];\nfor (let i = 0; i < batch.length; i++) {\n  // add batch[i] to output only if it is not damaged\n}",
-      "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = [];\nfor (let i = 0; i < batch.length; i++) {\n  if (!batch[i].damaged) {\n    output.push(batch[i]);\n  }\n}",
-      "guide": {
-        "what": "A loop visits items one by one, and if decides which to keep. ! means not.",
-        "example": "if (!box.closed) {\n  open.push(box);\n}",
-        "steps": [
-          "Inside the loop, check batch[i].damaged",
-          "Push batch[i] only when it is not damaged"
-        ],
-        "watch": "Push the whole fruit, not just its name.",
-        "how": "The condition goes after if; the code in braces runs only when it is true.",
-        "why": "Programs need to treat items differently, such as keeping open boxes only."
-      }
-    },
-    {
-      "id": "f-functions",
-      "contentVersion": 1,
-      "title": "One machine, two batches",
-      "objective": "Use parameters and return values.",
-      "task": "Return the names in any list, then call the machine on both batches.",
-      "predictionPrompt": "What will the two lines be?",
-      "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst small = [{ name: \"Kiwi\" }];\nfunction names(list) {\n  // return the name of each item\n}\nconst output = names(batch);\nconsole.log(output);\nconsole.log(names(small));",
-      "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst small = [{ name: \"Kiwi\" }];\nfunction names(list) {\n  return list.map(f => f.name);\n}\nconst output = names(batch);\nconsole.log(output);\nconsole.log(names(small));",
-      "guide": {
-        "what": "One function can serve many lists because the list comes in as a parameter.",
-        "example": "function sizes(list) {\n  return list.map(x => x.length);\n}",
-        "steps": [
-          "Return the names from list",
-          "Call the function with batch, then small, and print each result"
-        ],
-        "watch": "Use the parameter list inside, not batch.",
-        "how": "Name the parameter, use it inside, and pass a different list on each call.",
-        "why": "You write and fix the logic once, then reuse it."
-      }
-    },
-    {
-      "id": "f-filter",
-      "contentVersion": 1,
-      "title": "Quality inspection",
-      "objective": "Accept fruit with filter.",
-      "task": "Keep only undamaged fruit. Then try keeping only damaged fruit.",
-      "predictionPrompt": "Which fruit are accepted?",
-      "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = batch.filter(f => true);",
-      "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = batch.filter(f => !f.damaged);",
-      "guide": {
-        "what": "filter keeps an item when your test returns true.",
-        "example": "[5, 12, 8].filter(n => n > 6); // [12, 8]",
-        "steps": [
-          "Replace true with a test for undamaged fruit",
-          "Run, then experiment with damaged fruit"
-        ],
-        "watch": "Only the undamaged version passes the lesson.",
-        "how": "Give filter a test; each item is passed in, and true keeps it.",
-        "why": "Programs often need only some items, such as the fruit that is safe to ship."
-      },
-      "bolt": {
-        "hints": [
-          "The test keeps a fruit when it returns true. Right now, which fruit does it keep?",
-          "Look at the filter line. Each fruit f has a damaged value that is true or false. The ! sign flips it.",
-          "Similar example: tools.filter(t => !t.broken) keeps only the tools that are not broken."
-        ],
-        "lines": [
-          [
-            "filter",
-            "filter checks each fruit. It keeps the ones where your test returns true, in a new array."
-          ],
-          [
-            "const batch",
-            "This makes the crate: a list of fruit, called batch."
-          ],
-          [
-            "damaged:",
-            "This is one fruit. It has a name, and damaged says whether it is bruised."
-          ]
-        ]
-      }
-    },
-    {
-      "id": "f-map",
-      "bolt": {"juice": true, "hello": "This is the juicer. map sends every fruit through and keeps what you return. Press Play.", "hints": ["map takes a function and builds a new list from what it returns.", "Each fruit is an object; f.name is its name.", "Join the name and \" juice\" with +."], "lines": [["map", "Runs your function on every item and collects the results."], ["juice", "Text added to the end of the name."], ["name", "The fruit's name."], ["damaged", "A label on the fruit. map does not skip damaged fruit."]]},
-      "contentVersion": 1,
-      "title": "Processing",
-      "objective": "Transform every item with map.",
-      "task": "Turn each fruit into its name followed by \" juice\".",
-      "predictionPrompt": "What is the first product?",
-      "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = batch.map(f => f);",
-      "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = batch.map(f => f.name + \" juice\");",
-      "guide": {
-        "what": "map builds a new list with one result for every item.",
-        "example": "[\"a\", \"b\"].map(x => x + \"!\"); // [\"a!\", \"b!\"]",
-        "steps": [
-          "Return each fruit's name followed by \" juice\""
-        ],
-        "watch": "Keep the space before juice.",
-        "how": "Give map a function; what it returns becomes the new item.",
-        "why": "It changes every item without altering the original list."
-      }
-    },
-    {
-      "id": "f-foreach",
-      "contentVersion": 1,
-      "title": "Inspection log",
-      "objective": "Visit every item with forEach.",
-      "task": "Print each fruit name. Check what forEach returns.",
-      "predictionPrompt": "What will the last line print?",
-      "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst returned = batch.forEach(f => {\n  // print the name\n});\nconsole.log(returned);",
-      "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst returned = batch.forEach(f => {\n  console.log(f.name);\n});\nconsole.log(returned);",
-      "guide": {
-        "what": "forEach runs code for each item but returns nothing.",
-        "example": "const r = [1, 2].forEach(n => console.log(n));\n// r is undefined",
-        "steps": [
-          "Print each fruit's name",
-          "Look at what forEach gave back"
-        ],
-        "watch": "Use map, not forEach, when you need a new list.",
-        "how": "Give forEach a function to run once per item.",
-        "why": "It suits actions such as printing or saving, where no new list is needed."
-      }
-    },
-    {
-      "id": "f-line",
-      "contentVersion": 1,
-      "title": "The full production line",
-      "objective": "Join inspection, processing and packaging.",
-      "task": "Filter the good fruit, make juice, then box each juice.",
-      "predictionPrompt": "How many boxes come out?",
-      "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nfunction inspect(list) {\n  return list;\n}\nfunction processFruit(fruit) {\n  return fruit.name;\n}\nfunction pack(product) {\n  return product;\n}\nconst output = inspect(batch).map(processFruit).map(pack);\nconsole.log(output);",
-      "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nfunction inspect(list) {\n  return list.filter(f => !f.damaged);\n}\nfunction processFruit(fruit) {\n  return fruit.name + \" juice\";\n}\nfunction pack(product) {\n  return \"Box of \" + product;\n}\nconst output = inspect(batch).map(processFruit).map(pack);\nconsole.log(output);",
-      "guide": {
-        "what": "A pipeline passes the result of one function into the next.",
-        "example": "const tidy = s => \"[\" + s + \"]\";\nconst shout = s => s + \"!\";\nshout(tidy(\"hi\")); // \"[hi]!\"",
-        "steps": [
-          "Finish the filter step",
-          "Finish the juice step",
-          "Finish the boxing step"
-        ],
-        "watch": "Every function must return its result.",
-        "how": "Call one function and pass its result into the next; the inner call runs first.",
-        "why": "Small steps are easier to test and change than one large one."
-      }
-    }
-  ]
+ "schemaVersion": 1,
+ "worldId": "fruit-factory",
+ "lessons": [
+  {
+   "id": "f-conditions",
+   "contentVersion": 1,
+   "title": "Sorting by hand",
+   "objective": "Use a condition inside a loop.",
+   "task": "Push every undamaged fruit into output.",
+   "predictionPrompt": "How many fruit reach output?",
+   "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = [];\nfor (let i = 0; i < batch.length; i++) {\n  // add batch[i] to output only if it is not damaged\n}",
+   "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = [];\nfor (let i = 0; i < batch.length; i++) {\n  if (!batch[i].damaged) {\n    output.push(batch[i]);\n  }\n}",
+   "guide": {
+    "what": "A loop visits items one by one, and if decides which to keep. ! means not.",
+    "example": "if (!box.closed) {\n  open.push(box);\n}",
+    "steps": [
+     "Inside the loop, check batch[i].damaged",
+     "Push batch[i] only when it is not damaged"
+    ],
+    "watch": "Push the whole fruit, not just its name.",
+    "how": "The condition goes after if; the code in braces runs only when it is true.",
+    "why": "Programs need to treat items differently, such as keeping open boxes only."
+   }
+  },
+  {
+   "id": "f-functions",
+   "contentVersion": 1,
+   "title": "One machine, two batches",
+   "objective": "Use parameters and return values.",
+   "task": "Return the names in any list, then call the machine on both batches.",
+   "predictionPrompt": "What will the two lines be?",
+   "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst small = [{ name: \"Kiwi\" }];\nfunction names(list) {\n  // return the name of each item\n}\nconst output = names(batch);\nconsole.log(output);\nconsole.log(names(small));",
+   "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst small = [{ name: \"Kiwi\" }];\nfunction names(list) {\n  return list.map(f => f.name);\n}\nconst output = names(batch);\nconsole.log(output);\nconsole.log(names(small));",
+   "guide": {
+    "what": "One function can serve many lists because the list comes in as a parameter.",
+    "example": "function sizes(list) {\n  return list.map(x => x.length);\n}",
+    "steps": [
+     "Return the names from list",
+     "Call the function with batch, then small, and print each result"
+    ],
+    "watch": "Use the parameter list inside, not batch.",
+    "how": "Name the parameter, use it inside, and pass a different list on each call.",
+    "why": "You write and fix the logic once, then reuse it."
+   }
+  },
+  {
+   "id": "f-filter",
+   "contentVersion": 1,
+   "title": "Quality inspection",
+   "objective": "Accept fruit with filter.",
+   "task": "Keep only undamaged fruit. Then try keeping only damaged fruit.",
+   "predictionPrompt": "Which fruit are accepted?",
+   "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = batch.filter(f => true);",
+   "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = batch.filter(f => !f.damaged);",
+   "guide": {
+    "what": "filter keeps an item when your test returns true.",
+    "example": "[5, 12, 8].filter(n => n > 6); // [12, 8]",
+    "steps": [
+     "Replace true with a test for undamaged fruit",
+     "Run, then experiment with damaged fruit"
+    ],
+    "watch": "Only the undamaged version passes the lesson.",
+    "how": "Give filter a test; each item is passed in, and true keeps it.",
+    "why": "Programs often need only some items, such as the fruit that is safe to ship."
+   },
+   "bolt": {
+    "hints": [
+     "The test keeps a fruit when it returns true. Right now, which fruit does it keep?",
+     "Look at the filter line. Each fruit f has a damaged value that is true or false. The ! sign flips it.",
+     "Similar example: tools.filter(t => !t.broken) keeps only the tools that are not broken."
+    ],
+    "lines": [
+     [
+      "filter",
+      "filter checks each fruit. It keeps the ones where your test returns true, in a new array."
+     ],
+     [
+      "const batch",
+      "This makes the crate: a list of fruit, called batch."
+     ],
+     [
+      "damaged:",
+      "This is one fruit. It has a name, and damaged says whether it is bruised."
+     ]
+    ]
+   }
+  },
+  {
+   "id": "f-map",
+   "bolt": {
+    "juice": true,
+    "hello": "This is the juicer. map sends every fruit through and keeps what you return. Press Play.",
+    "hints": [
+     "map takes a function and builds a new list from what it returns.",
+     "Each fruit is an object; f.name is its name.",
+     "Join the name and \" juice\" with +."
+    ],
+    "lines": [
+     [
+      "map",
+      "Runs your function on every item and collects the results."
+     ],
+     [
+      "juice",
+      "Text added to the end of the name."
+     ],
+     [
+      "name",
+      "The fruit's name."
+     ],
+     [
+      "damaged",
+      "A label on the fruit. map does not skip damaged fruit."
+     ]
+    ]
+   },
+   "contentVersion": 1,
+   "title": "Processing",
+   "objective": "Transform every item with map.",
+   "task": "Turn each fruit into its name followed by \" juice\".",
+   "predictionPrompt": "What is the first product?",
+   "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = batch.map(f => f);",
+   "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst output = batch.map(f => f.name + \" juice\");",
+   "guide": {
+    "what": "map builds a new list with one result for every item.",
+    "example": "[\"a\", \"b\"].map(x => x + \"!\"); // [\"a!\", \"b!\"]",
+    "steps": [
+     "Return each fruit's name followed by \" juice\""
+    ],
+    "watch": "Keep the space before juice.",
+    "how": "Give map a function; what it returns becomes the new item.",
+    "why": "It changes every item without altering the original list."
+   }
+  },
+  {
+   "id": "f-foreach",
+   "contentVersion": 1,
+   "title": "Inspection log",
+   "objective": "Visit every item with forEach.",
+   "task": "Print each fruit name. Check what forEach returns.",
+   "predictionPrompt": "What will the last line print?",
+   "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst returned = batch.forEach(f => {\n  // print the name\n});\nconsole.log(returned);",
+   "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconst returned = batch.forEach(f => {\n  console.log(f.name);\n});\nconsole.log(returned);",
+   "guide": {
+    "what": "forEach runs code for each item but returns nothing.",
+    "example": "const r = [1, 2].forEach(n => console.log(n));\n// r is undefined",
+    "steps": [
+     "Print each fruit's name",
+     "Look at what forEach gave back"
+    ],
+    "watch": "Use map, not forEach, when you need a new list.",
+    "how": "Give forEach a function to run once per item.",
+    "why": "It suits actions such as printing or saving, where no new list is needed.",
+    "parts": [
+     [
+      "What",
+      "forEach runs your function once for each item, in order. Use it to do something with every item, such as printing it."
+     ],
+     [
+      "Gives back",
+      "forEach always returns undefined, even if your function returns a value. It is designed for actions, not for building a result, so JavaScript throws each return value away. That is why console.log(returned) prints undefined. It is not an error."
+     ],
+     [
+      "Line by line",
+      "const returned = batch.forEach(f => {   // run this for each fruit, f is the current one\n  console.log(f.name);                 // the action: print its name\n});                                    // forEach ends and gives back undefined\nconsole.log(returned);                 // prints undefined"
+     ],
+     [
+      "Mistake",
+      "Expecting a new list from forEach. Use map when you need one: const names = batch.map(f => f.name);"
+     ],
+     [
+      "Try",
+      "Add return f.name; inside the function. Predict what console.log(returned) will print, then press Play."
+     ]
+    ]
+   },
+   "visual": "machine"
+  },
+  {
+   "id": "f-line",
+   "contentVersion": 1,
+   "title": "The full production line",
+   "objective": "Join inspection, processing and packaging.",
+   "task": "Filter the good fruit, make juice, then box each juice.",
+   "predictionPrompt": "How many boxes come out?",
+   "starterCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nfunction inspect(list) {\n  return list;\n}\nfunction processFruit(fruit) {\n  return fruit.name;\n}\nfunction pack(product) {\n  return product;\n}\nconst output = inspect(batch).map(processFruit).map(pack);\nconsole.log(output);",
+   "solutionCode": "const batch = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nfunction inspect(list) {\n  return list.filter(f => !f.damaged);\n}\nfunction processFruit(fruit) {\n  return fruit.name + \" juice\";\n}\nfunction pack(product) {\n  return \"Box of \" + product;\n}\nconst output = inspect(batch).map(processFruit).map(pack);\nconsole.log(output);",
+   "guide": {
+    "what": "A pipeline passes the result of one function into the next.",
+    "example": "const tidy = s => \"[\" + s + \"]\";\nconst shout = s => s + \"!\";\nshout(tidy(\"hi\")); // \"[hi]!\"",
+    "steps": [
+     "Finish the filter step",
+     "Finish the juice step",
+     "Finish the boxing step"
+    ],
+    "watch": "Every function must return its result.",
+    "how": "Call one function and pass its result into the next; the inner call runs first.",
+    "why": "Small steps are easier to test and change than one large one."
+   }
+  }
+ ]
 }

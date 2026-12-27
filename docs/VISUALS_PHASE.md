@@ -1,0 +1,35 @@
+# Next phase: concept visuals and richer lesson text (planned)
+One visual per idea, reused by every lesson that teaches it.
+
+| Idea | Visual |
+|---|---|
+| Variables | Labelled boxes; `const` has a lock |
+| Conditions | Track switch sending fruit left or right |
+| Loops | Carousel with a visible counter `i` |
+| Functions, forEach | Machine with input slot and output tray; forEach leaves it empty (`undefined`) |
+| filter, map | Existing robot sorter and juicer |
+| Scope | Rooms with one-way windows |
+| Objects, references | Name tags tied by string to a crate |
+| Async | Waiting area and queue beside the worker |
+| Classes | Blueprint stamping out machines |
+
+## Every lesson explains
+1. What it does, in plain words.
+2. What it gives back, and why it was designed that way.
+3. Line by line, linked to the animation.
+4. A common mistake.
+5. "Try changing this", with a prediction first.
+
+## Order and gates
+Start the next step only after the developer passes the one before.
+
+### V-1: pilot on `f-foreach` (built, manual gate open)
+- [ ] Machine runs once per fruit and the output tray stays empty, showing `undefined`
+- [ ] Text has all five parts and says `forEach` always returns `undefined`, even if the callback returns a value
+- [ ] Reduced motion and text view work
+- [ ] The developer confirms the idea is clearer than with the conveyor belt
+
+### V-2 onward: one idea at a time, in the table's order
+- [ ] Each passes a manual check with correct and wrong code
+
+Reviewer / date / browser:

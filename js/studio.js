@@ -66,6 +66,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     const parts = [['What', [make('p', what)]],
       ['How', [...(how ? [make('p', how)] : []), make('pre', example), make('p', `Watch out: ${watch}`)]],
       ...(why ? [['Why', [make('p', why)]]] : [])];
+    if (lesson.guide.parts) parts.splice(0, parts.length, ...lesson.guide.parts.map(([t, v]) => [t, [make(t === 'Line by line' ? 'pre' : 'p', v)]]));
     const bar = make('div', '', 'parts'), panels = [];
     bar.setAttribute('aria-label', 'Lesson parts');
     bar.setAttribute('role', 'group');
@@ -207,8 +208,38 @@ export function mountStudio(main, lesson, repo, lessons) {
     paintRobot(ctx, { branch: lesson.bolt.branch, juice: lesson.bolt.juice, belt, accepted: [], rejected: [] }, 0, 0, still, hits);
   }
 
+  // forEach as a machine: items go in one at a time and the output tray stays empty.
+  function paintMachine(slide) {
+    const list = items.filter(i => i.method === 'forEach'), seen = list.filter(i => i.at <= at);
+    const now = seen.at(-1), moving = now && now.at === at;
+    const done = list.length > 0 && at === steps.length - 1;
+    canvas.width = W * 2; canvas.height = 440; ctx.scale(2, 2); ctx.imageSmoothingEnabled = false;
+    hits = [];
+    const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+    const say = (t, x, y, c = '#fff') => { ctx.fillStyle = c; ctx.font = 'bold 11px monospace'; ctx.fillText(t, x, y); };
+    const fruit = (label, x, y) => { draw(ctx, spriteFor(label), x, y); hits.push({ x, y, text: label }); };
+    box('#14202b', 0, 0, W, 220);
+    say('Waiting to go in', 8, 18);
+    batch.slice(seen.length, seen.length + 8).forEach((label, i) => fruit(label, 8 + i * 34, 26));
+    box('#5b7083', 110, 68, 140, 78); box('#2b3a48', 120, 78, 120, 46);
+    say('forEach', 156, 140);
+    if (now) {
+      const k = moving ? 1 - slide : 1;
+      fruit(now.input, Math.round(8 + 156 * k), Math.round(26 + 58 * k));
+      say(`run ${seen.length} of ${list.length}`, 260, 90);
+      say('result thrown away', 118, 162, '#ff8a80');
+      say(`callback gave: ${now.result}`.slice(0, 48), 8, 176, '#9fb3c8');
+    } else say('No item yet', 140, 104, '#9fb3c8');
+    say('Output tray', 8, 200);
+    box('#7a5a32', 100, 204, 244, 6);
+    say(done ? 'forEach returned: undefined' : 'empty', 110, 196, done ? '#ffd62e' : '#9fb3c8');
+    $('#text').replaceChildren(...[['Ran', `${seen.length} of ${list.length} times`], ['Current item', now?.input ?? 'none'], ['Output tray', done ? 'empty; forEach returned undefined' : 'empty']]
+      .map(([t, v]) => make('li', `${t}: ${v}`)));
+  }
+
   function paint(slide) {
     if (stock) return paintStock();
+    if (lesson.visual === 'machine') return paintMachine(slide);
     const shown = items.filter(i => i.at <= at);
     const done = at === steps.length - 1;
     const calls = machineCalls(steps, at, new Set(items.map(i => i.name)));

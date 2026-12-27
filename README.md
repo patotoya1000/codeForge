@@ -10,6 +10,7 @@ Opening index.html directly will not work.
 - [Generated lesson reference](docs/LESSONS.md)
 - [Manual test plan](docs/TEST_PLAN.md)
 - [Robot tutor and full view (planned)](docs/ROBOT_TUTOR.md)
+- [Next phase: concept visuals and lesson text](docs/VISUALS_PHASE.md)
 - [UI phases and acceptance gates](docs/UI_PHASES_TESTS.md)
 
 The Lesson Context Standard describes recommended educational improvements. Its proposed metadata fields are not yet implemented in the lesson runtime.
