@@ -31,6 +31,7 @@ export function mountStudio(main, lesson, repo, lessons) {
   main.innerHTML = `<div class="studio-head"><a href="#home">← Lessons</a><h1></h1><span id="nav"></span></div><p id="task"></p>
   <details><summary>Hint</summary><p>Change one function at a time: inspect filters, processFruit returns a juice name, pack returns a box.</p></details>
   <div class="guess"><label for="predict"></label><input id="predict" autocomplete="off"></div>
+  <p id="verdict" role="status"></p>
   <div class="tabs"><button data-tab="code">Code</button><button data-tab="factory">Factory</button></div>
   <div class="studio" data-show="code">
     <section class="panel code" aria-label="Code"><div id="editor"></div></section>
@@ -56,7 +57,28 @@ export function mountStudio(main, lesson, repo, lessons) {
   const predict = $('#predict'), canvas = $('canvas'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let job, timer, frame, steps = [], items = [], logs = [], batch = [], output, error, cut, at = 0, hits = [], ran = '';
-  const save = () => repo.saveDraft(lesson.id, { code: editor.value, prediction: predict.value });
+  const version = lesson.contentVersion;
+  const save = () => { repo.saveDraft(lesson.id, { code: editor.value, prediction: predict.value }); repo.saveProgress(lesson.id, version, 'in_progress'); };
+  // Lessons without a stored expected output are compared with what their solution prints.
+  const printed = code => new Promise(done => { const out = []; let made; run(code, e => {
+    if (e.type === 'log') out.push(e.text); else if (e.type === 'factory') made = e.result.output;
+    else if (!['op', 'item', 'step', 'limit'].includes(e.type)) done(e.type === 'done' ? { out, made } : null); }, true); });
+  async function judge(code, prediction, logged, made, failed) {
+    let want = lesson.expectedOutput, out = logged;
+    if (!want) {
+      const solved = await printed(lesson.solutionCode);
+      // Some production line solutions print nothing, so their output list is compared.
+      want = solved?.out.length ? solved.out : solved?.made;
+      if (!solved?.out.length) out = made ?? [];
+    }
+    const same = w => w?.length && w.length === out.length && w.every((line, i) => line === out[i]);
+    const passed = !failed && same(want);
+    await repo.addAttempt({ lessonId: lesson.id, contentVersion: version, prediction, code, passed });
+    await repo.saveProgress(lesson.id, version, passed ? 'passed' : 'failed');
+    if (stock && !failed && steps.at(-1)?.stock) await repo.saveWarehouse(steps.at(-1).stock);
+    $('#verdict').textContent = `${passed ? '✓ Passed.' : 'Not passed yet.'} You predicted: ${prediction || '(nothing)'}. Output: ${out.join(' | ') || '(nothing)'}`;
+    if (!repo.isSaving()) $('#verdict').textContent += ' Progress could not be saved in this browser.';
+  }
   const editor = createEditor($('#editor'), lesson.starterCode, () => { save(); if (ran) stale(); });
   repo.getDraft(lesson.id).then(d => { if (d) { editor.value = d.code; predict.value = d.prediction; } });
   predict.addEventListener('input', save);
@@ -104,6 +126,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     ran = ''; steps = []; items = []; logs = []; batch = []; output = error = undefined; hits = [];
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     editor.mark(0);
+    $('#verdict').textContent = '';
     $('#play').disabled = false; $('#stop').disabled = true; $('#back').disabled = $('#fwd').disabled = true;
     $('#caption').textContent = 'Press Play to start the line.';
     $('#vars').replaceChildren(); $('#text').replaceChildren(); $('#output').replaceChildren();
@@ -253,10 +276,12 @@ export function mountStudio(main, lesson, repo, lessons) {
       if (e.type === 'stopped') { $('#caption').textContent = 'Stopped.'; return; }
       if (e.type === 'error') error = `${e.kind === 'syntax' ? 'Syntax error' : 'Stopped with an error'}: ${e.text}`;
       if (!steps.length) {
+        if (error) judge(code, predict.value, [], undefined, true);
         $('#caption').textContent = error ?? 'Nothing was recorded.';
         if (error) { $('#output').replaceChildren(make('p', error, 'failed')); drawer(true); }
         return;
       }
+      judge(code, predict.value, logs.map(l => l.text), output, e.type === 'error');
       // The batch is reported at the end of a run, so read it from the recording if the run failed.
       if (!batch.length) batch = [...new Set(items.filter(i => i.call === 1).map(i => i.input))];
       if (error) logs.push({ text: error, cls: 'failed', at: steps.length - 1 });

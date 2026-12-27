@@ -4,21 +4,28 @@ import { mountStudio } from './studio.js';
 const main = document.getElementById('main');
 const LABELS = { not_started: 'Not started', in_progress: 'In progress', passed: 'Passed', failed: 'Failed', locked: 'Locked' };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-const badge = state => `<span class="state ${state}">${LABELS[state]} (sample)</span>`;
+const badge = state => `<span class="state ${state}">${LABELS[state]}</span>`;
 let lessons = [];
 let turn = 0;
 let active;
 
 async function home() {
+  const states = [];
   const items = await Promise.all(lessons.map(async (l, i) => {
-    const { state } = await repo.getProgress(l.id);
+    const { state } = await repo.getProgress(l.id, l.contentVersion);
+    states[i] = state;
     const name = l.factory || l.warehouse ? esc(l.title) : `${i + 1}. ${esc(l.title)}`;
     return `<li>${state === 'locked' ? name : `<a href="#lesson-${l.id}">${name}</a>`}${badge(state)}</li>`;
   }));
   const basics = items.filter((_, i) => !lessons[i].factory && !lessons[i].warehouse);
   const shelves = items.filter((_, i) => lessons[i].warehouse);
   const line = items.filter((_, i) => lessons[i].factory);
+  const passed = states.filter(s => s === 'passed').length;
+  const shelf = await repo.getWarehouse();
   return `<h1>Fruit Factory</h1><p>Predict what the code will do, then change it. </p>
+  <p><label>Passed ${passed} of ${lessons.length} <progress max="${lessons.length}" value="${passed}"></progress></label></p>
+  ${shelf ? `<p>Saved shelves: ${shelf.records.length} products.</p>` : ''}
+  ${repo.isSaving() ? '' : '<p role="alert">This browser is not saving progress.</p>'}
   <h2>Basics</h2><ol class="line">${basics.join('')}</ol>
   <h2>Production line</h2><ul class="line">${line.join('')}</ul>
   <h2>Warehouse</h2><ul class="line">${shelves.join('')}</ul>
@@ -34,8 +41,30 @@ const coverage = () => `<h1>Curriculum</h1><div class="panel"><table>
 <tr><td>Closures, this, classes, modules</td><td>Later</td></tr></table></div>`;
 
 const limits = () => `<h1>Known limitations</h1><div class="panel"><ul>
-<li>Only a small part of JavaScript runs. Runs stop after 2 seconds or 200 lines of output.</li><li>Running code does not change lesson states yet.</li><li>Trace records up to 500 steps. It marks shared objects only between variables, not objects nested inside other values.</li><li>Very large memory use can still slow or crash the tab.</li><li>Lesson states are sample data.</li>
-<li>Refreshing the page discards your edits and prediction.</li><li>There are no accounts.</li></ul></div>`;
+<li>Only a small part of JavaScript runs. Runs stop after 2 seconds or 200 lines of output.</li><li>Passing compares printed output only, so typing the answers directly would also pass.</li><li>Trace records up to 500 steps. It marks shared objects only between variables, not objects nested inside other values.</li><li>Very large memory use can still slow or crash the tab.</li><li>Progress is saved in this browser only. Clearing site data removes it, so export a backup.</li><li>There are no accounts.</li></ul></div>`;
+
+const saved = () => `<h1>Saved data</h1><div class="panel">
+<p><button id="export">Export backup</button></p>
+<p><label>Import backup (replaces current data) <input id="import" type="file" accept=".json"></label></p>
+<p><button id="wipe">Erase all progress</button></p><p id="note" role="status"></p></div>`;
+
+function wireSaved() {
+  const $ = s => main.querySelector(s);
+  $('#export').addEventListener('click', async () => {
+    const url = URL.createObjectURL(new Blob([await repo.exportData()], { type: 'application/json' }));
+    Object.assign(document.createElement('a'), { href: url, download: 'codelab-backup.json' }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+  $('#import').addEventListener('change', async e => {
+    const file = e.target.files[0];
+    if (file) $('#note').textContent = await repo.importData(await file.text()) ? 'Backup imported.' : 'That file is not a CodeLab backup. Nothing changed.';
+  });
+  // A second click confirms, so one slip does not erase anything.
+  $('#wipe').addEventListener('click', async e => {
+    if (e.target.dataset.sure) { await repo.reset(); delete e.target.dataset.sure; e.target.textContent = 'Erase all progress'; $('#note').textContent = 'Erased.'; }
+    else { e.target.dataset.sure = '1'; e.target.textContent = 'Click again to erase'; }
+  });
+}
 
 async function lesson(l) {
   const { state } = await repo.getProgress(l.id);
@@ -46,7 +75,7 @@ async function render() {
   const mine = ++turn;
   const route = location.hash.slice(1) || 'home';
   const current = lessons.find(l => `lesson-${l.id}` === route);
-  const pages = { home, coverage, limits };
+  const pages = { home, coverage, limits, saved };
   const html = current ? await lesson(current) : await (pages[route] ?? home)();
   if (mine !== turn) return;
   active?.discard();
@@ -54,6 +83,7 @@ async function render() {
   main.innerHTML = html;
   document.querySelectorAll('nav a').forEach(a =>
     a.toggleAttribute('aria-current', false) || (a.hash === `#${route}` && a.setAttribute('aria-current', 'page')));
+  if (route === 'saved') wireSaved();
   document.title = `${main.querySelector('h1').textContent} | CodeLab`;
   if (current && main.querySelector('p') === null) active = mountStudio(main, current, repo, lessons);
 }
