@@ -5,7 +5,7 @@
     'ExpressionStatement UnaryExpression UpdateExpression BinaryExpression LogicalExpression AssignmentExpression ' +
     'IfStatement ForStatement WhileStatement BreakStatement ContinueStatement BlockStatement EmptyStatement ' +
     'FunctionDeclaration ArrowFunctionExpression ReturnStatement CallExpression MemberExpression ' +
-    'ArrayExpression ObjectExpression Property SpreadElement NewExpression ChainExpression ObjectPattern ArrayPattern RestElement TryStatement CatchClause ThrowStatement AwaitExpression').split(' '));
+    'ArrayExpression ObjectExpression Property SpreadElement NewExpression ChainExpression ObjectPattern ArrayPattern RestElement TryStatement CatchClause ThrowStatement AwaitExpression ClassDeclaration ClassBody MethodDefinition FunctionExpression ThisExpression Super').split(' '));
   const OPS = new Set('! - + typeof ++ -- * / % === !== < > <= >= && || ?? = += -='.split(' '));
   const GLOBALS = new Set(['console', 'Math', 'Number', 'Map', 'Set', 'Error', 'Promise', 'setTimeout', 'fetch', 'undefined']);
   const BAD_PROPS = new Set(['constructor', '__proto__', 'prototype']);
@@ -22,20 +22,24 @@
   function declared(statements) {
     const out = new Set();
     for (const s of statements) {
-      if (s.type === 'FunctionDeclaration') out.add(s.id.name);
+      if (s.type === 'FunctionDeclaration' || s.type === 'ClassDeclaration') out.add(s.id.name);
       if (s.type === 'VariableDeclaration') s.declarations.forEach(d => patternNames(d.id, out));
     }
     return out;
   }
 
+  const classes = new Set();
   function check(node, scope, parent, key) {
     if (node.type === 'AssignmentPattern') { check(node.right, scope, node, 'right'); return; }
     if (!OK.has(node.type)) fail(node, node.type);
     if (node.type === 'VariableDeclaration' && node.kind === 'var') fail(node, 'var');
     if (node.operator && !OPS.has(node.operator)) fail(node, `The operator ${node.operator}`);
+    if (node.type === 'FunctionExpression' && parent.type !== 'MethodDefinition') fail(node, 'function expressions');
+    if (node.type === 'ClassDeclaration') classes.add(node.id.name);
+    if (node.type === 'MethodDefinition' && (node.static || node.computed || !['method', 'constructor'].includes(node.kind) || ['__proto__', 'prototype'].includes(node.key.name))) fail(node, 'This kind of class member');
     if (node.generator) fail(node, 'Generators');
     if (node.regex || node.bigint) fail(node, 'This kind of value');
-    if (node.type === 'NewExpression' && !['Map', 'Set', 'Error', 'Promise'].includes(node.callee.name)) fail(node, 'new (except Map, Set, Error and Promise)');
+    if (node.type === 'NewExpression' && !['Map', 'Set', 'Error', 'Promise'].includes(node.callee.name) && !classes.has(node.callee.name)) fail(node, 'new (except Map, Set, Error and Promise)');
     if (node.type === 'Property' && (node.kind !== 'init' || node.method)) fail(node, 'Methods, getters and setters');
     if (node.type === 'Property' && BAD_PROPS.has(node.key.name ?? node.key.value)) fail(node, 'That property name');
     if (node.type === 'MemberExpression') {
@@ -44,7 +48,7 @@
     }
     if (node.type === 'Identifier') {
       if (node.name.startsWith('__')) fail(node, 'A name starting with __');
-      const isName = (parent.type === 'MemberExpression' && key === 'property' && !parent.computed) ||
+      const isName = (parent.type === 'MethodDefinition' && key === 'key') || (parent.type === 'MemberExpression' && key === 'property' && !parent.computed) ||
         (parent.type === 'Property' && key === 'key' && !parent.computed && !parent.shorthand);
       if (!isName && !scope.has(node.name) && !GLOBALS.has(node.name) && node.name in self) fail(node, `The name ${node.name}`);
       return;

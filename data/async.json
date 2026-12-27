@@ -221,6 +221,78 @@
     "how": "preventDefault stops the reload so your code handles the data.",
     "why": "Sign-up and order forms rely on this."
    }
+  },
+  {
+   "id": "c-class",
+   "contentVersion": 1,
+   "title": "Build a blueprint",
+   "objective": "Build a blueprint",
+   "task": "Give Fruit a constructor that stores name, then print the name of a new Apple.",
+   "predictionPrompt": "What will be printed?",
+   "hint": "Inside constructor, set this.name.",
+   "starterCode": "class Fruit {\n}\nconst apple = new Fruit(\"Apple\");\n",
+   "solutionCode": "class Fruit {\n  constructor(name) {\n    this.name = name;\n  }\n}\nconst apple = new Fruit(\"Apple\");\nconsole.log(apple.name);",
+   "expectedOutput": [
+    "Apple"
+   ],
+   "guide": {
+    "what": "A class is a blueprint for objects.",
+    "example": "class Box {\n  constructor(size) { this.size = size; }\n}",
+    "steps": [
+     "Give Fruit a constructor that stores name, then print the name of a new Apple."
+    ],
+    "watch": "Create objects with new.",
+    "how": "new runs the constructor; this is the object being built.",
+    "why": "One blueprint makes many matching objects."
+   }
+  },
+  {
+   "id": "c-method",
+   "contentVersion": 1,
+   "title": "Teach it a task",
+   "objective": "Teach it a task",
+   "task": "Add an add() method that raises count. Call it twice and print count.",
+   "predictionPrompt": "What will be printed?",
+   "hint": "Use this.count inside add().",
+   "starterCode": "class Counter {\n  constructor() {\n    this.count = 0;\n  }\n}\n",
+   "solutionCode": "class Counter {\n  constructor() {\n    this.count = 0;\n  }\n  add() {\n    this.count += 1;\n  }\n}\nconst c = new Counter();\nc.add();\nc.add();\nconsole.log(c.count);",
+   "expectedOutput": [
+    "2"
+   ],
+   "guide": {
+    "what": "A method is a function that belongs to a class.",
+    "example": "class Box {\n  constructor(size) { this.size = size; }\n}",
+    "steps": [
+     "Add an add() method that raises count. Call it twice and print count."
+    ],
+    "watch": "Create objects with new.",
+    "how": "this points to the object the method was called on.",
+    "why": "Data and the actions on it stay together."
+   }
+  },
+  {
+   "id": "c-extends",
+   "contentVersion": 1,
+   "title": "Upgrade a machine",
+   "objective": "Upgrade a machine",
+   "task": "Make Juicer extend Machine and print run() from a Juicer.",
+   "predictionPrompt": "What will be printed?",
+   "hint": "Write class Juicer extends Machine.",
+   "starterCode": "class Machine {\n  run() {\n    return \"Running\";\n  }\n}\n",
+   "solutionCode": "class Machine {\n  run() {\n    return \"Running\";\n  }\n}\nclass Juicer extends Machine {\n}\nconsole.log(new Juicer().run());",
+   "expectedOutput": [
+    "Running"
+   ],
+   "guide": {
+    "what": "extends lets one class reuse another.",
+    "example": "class Box {\n  constructor(size) { this.size = size; }\n}",
+    "steps": [
+     "Make Juicer extend Machine and print run() from a Juicer."
+    ],
+    "watch": "Create objects with new.",
+    "how": "The child gets the parent's methods.",
+    "why": "You avoid writing the same code twice."
+   }
   }
  ]
 }

@@ -3,7 +3,7 @@ self.instrument = (tree, code) => {
   const bound = p => !p ? [] : p.type === 'Identifier' ? [p.name] : p.type === 'AssignmentPattern' ? bound(p.left)
     : p.type === 'RestElement' ? bound(p.argument) : p.type === 'ArrayPattern' ? p.elements.flatMap(bound)
     : p.properties.flatMap(q => bound(q.value ?? q.argument));
-  const names = list => list.flatMap(s => s.type === 'FunctionDeclaration' ? [s.id.name]
+  const names = list => list.flatMap(s => s.type === 'FunctionDeclaration' || s.type === 'ClassDeclaration' ? [s.id.name]
     : s?.type === 'VariableDeclaration' ? s.declarations.flatMap(d => bound(d.id)) : []);
   const all = [];
   const frame = (label, vars) => { vars.forEach(v => all.push([v, label])); return { label, vars }; };
@@ -54,6 +54,11 @@ self.instrument = (tree, code) => {
           ? `{${enter}${statements(n.body.body, inner)}__r(${n.body.loc.end.line},undefined,${scope(inner)});}`
           : `(${enter.slice(0, -1)},__r(${line(n.body)},(${rw(n.body, inner, n)}),${scope(inner)}))`;
         return code.slice(n.start, n.body.start) + content + code.slice(n.body.end, n.end);
+      }
+      case 'MethodDefinition': {
+        const fn = n.value;
+        const inner = [...chain, frame(`Method ${n.key.name}`, [...fn.params.flatMap(bound), ...names(fn.body.body)])];
+        return `${code.slice(n.start, fn.body.start)}{${step(n, inner, `Called ${n.key.name}`)}${statements(fn.body.body, inner)}}`;
       }
       case 'CatchClause': {
         const params = n.param ? bound(n.param) : [];
