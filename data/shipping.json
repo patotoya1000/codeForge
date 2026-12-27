@@ -20,7 +20,9 @@
           "Set picked to the product with id P3",
           "Print its name"
         ],
-        "watch": "find gives one object; filter gives an array."
+        "watch": "find gives one object; filter gives an array.",
+        "how": "Call find with a test that matches the id you want.",
+        "why": "Shipping the wrong record causes wrong stock and wrong deliveries."
       }
     },
     {
@@ -42,7 +44,9 @@
           "Refuse if unknown, expired, amount is 0 or less, or above stock",
           "Otherwise return true"
         ],
-        "watch": "Test unknown first, or reading its fields will crash."
+        "watch": "Test unknown first, or reading its fields will crash.",
+        "how": "Return the result of a comparison that covers every rule.",
+        "why": "Checking first prevents half-finished changes."
       }
     },
     {
@@ -64,7 +68,9 @@
           "Subtract amount from the product",
           "Push the shipment record and return true"
         ],
-        "watch": "Check before changing anything."
+        "watch": "Check before changing anything.",
+        "how": "Subtract the amount, then push a record of it.",
+        "why": "The history explains why the stock number changed."
       }
     },
     {
@@ -85,7 +91,9 @@
           "Call ship for every order, in order",
           "Print how many shipments exist"
         ],
-        "watch": "Refused orders should leave no record."
+        "watch": "Refused orders should leave no record.",
+        "how": "Name both parts in [ ] in the parameter list.",
+        "why": "Real work arrives as many orders, each with several values."
       }
     }
   ]

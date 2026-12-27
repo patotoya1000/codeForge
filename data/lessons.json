@@ -39,7 +39,9 @@
           "Add 2 to it before the console.log line.",
           "Press Play and check the printed count."
         ],
-        "watch": "Writing count + 2 alone works out a number but does not save it."
+        "watch": "Writing count + 2 alone works out a number but does not save it.",
+        "how": "Declare with const or let, then use = to store a value.",
+        "why": "Names let you reuse and update information instead of retyping it."
       }
     },
     {
@@ -82,7 +84,9 @@
           "Turn weight into a number with Number().",
           "Add 50 and print the result."
         ],
-        "watch": "+ joins strings instead of adding them."
+        "watch": "+ joins strings instead of adding them.",
+        "how": "Use typeof to check a type, and Number() to turn numeric text into a number.",
+        "why": "The type decides what an operator does, so \"7\" + 1 can surprise you."
       }
     },
     {
@@ -123,7 +127,9 @@
           "Print the number of full boxes.",
           "On a new line, print the leftover apples."
         ],
-        "watch": "Division alone can give a fraction, but a box must be full."
+        "watch": "Division alone can give a fraction, but a box must be full.",
+        "how": "Use / to divide, % for the remainder and Math.floor to round down.",
+        "why": "Prices, packing and change all depend on correct arithmetic."
       }
     },
     {
@@ -161,7 +167,9 @@
           "Check that the fruit is ripe and not damaged.",
           "Print \"accept\" if so, otherwise \"reject\"."
         ],
-        "watch": "Do not add quotes around true or false."
+        "watch": "Do not add quotes around true or false.",
+        "how": "Write the test in if (...), join tests with && and use else for the other case.",
+        "why": "Without decisions, a program would do the same thing every time."
       }
     },
     {
@@ -199,7 +207,9 @@
           "Start a loop at 1 and stop after 4.",
           "Inside it, add i to total."
         ],
-        "watch": "Using < 4 instead of <= 4 misses the last crate."
+        "watch": "Using < 4 instead of <= 4 misses the last crate.",
+        "how": "Set a start, a stop condition and a step inside for (...).",
+        "why": "Repeating by code is shorter and safer than copying lines."
       }
     },
     {
@@ -238,7 +248,9 @@
         "steps": [
           "Inside label, return \"Fresh \" followed by name."
         ],
-        "watch": "Printing inside the function is not the same as returning."
+        "watch": "Printing inside the function is not the same as returning.",
+        "how": "Define it with a name and parameters, return the result, then call it.",
+        "why": "Functions break a program into parts you can name, test and reuse."
       }
     },
     {
@@ -278,7 +290,9 @@
           "Return factory first, then code, with \"-\" between them.",
           "Predict what typeof gives for code outside the function, and why."
         ],
-        "watch": "The order of the parts changes the text."
+        "watch": "The order of the parts changes the text.",
+        "how": "Declare a name where it is needed; pass values in and return results out.",
+        "why": "Keeping names local stops one part from changing another by accident."
       }
     },
     {
@@ -320,7 +334,9 @@
           "Print the first item.",
           "Print the length on a new line."
         ],
-        "watch": "The first item is at position 0, not 1."
+        "watch": "The first item is at position 0, not 1.",
+        "how": "Write values in [ ], read by position and add with push.",
+        "why": "Most data comes in lists, such as orders or products."
       }
     },
     {
@@ -359,7 +375,9 @@
           "Use sameBox to set quantity to 8.",
           "Run it and see that product changed too."
         ],
-        "watch": "const stops reassigning the name, not changing the properties."
+        "watch": "const stops reassigning the name, not changing the properties.",
+        "how": "Write name: value pairs in { } and read them with a dot.",
+        "why": "Related facts stay together, so a product's name and price don't get mixed up."
       }
     },
     {
@@ -399,7 +417,9 @@
           "Map the result to each name.",
           "Print the new array."
         ],
-        "watch": "Map after filtering, or you lose the damaged property too early."
+        "watch": "Map after filtering, or you lose the damaged property too early.",
+        "how": "Filter first, then call map on the result.",
+        "why": "Choosing and then changing items is one of the most common data tasks."
       }
     }
   ]

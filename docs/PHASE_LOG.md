@@ -17,3 +17,8 @@
 - Learn-first guides added to the other 24 lessons; manual review pending.
 - console.log results animate as tickets under the factory view; long crate text no longer cut off at the edge. Manual check pending.
 - Phase 9a: built (timers, promises, async/await, practice fetch; timer queue shown, promise queue not shown); manual test pending. 9b (DOM, events, forms) not started.
+- UI-1 to UI-4 (sorting robot, Bolt tutor, full view, What/How/Why): planned, not started. See ROBOT_TUTOR.md and UI_PHASES_TESTS.md.
+- UI-1: built on f-filter (robot arm, Bolt); automated checks (tests/bolt.py) passed in Chromium; manual gate open.
+- UI-2: built (full view, left drawer, stage-first phone layout, Bolt icon); tests/layout.py passed in Chromium; manual gate open.
+- UI-3: built (What/How/Why on all 38 lessons); tests/guide.py passed in Chromium; content accuracy review open. LESSONS.md unchanged: it does not list guide text.
+- UI-1 restyle: robot scene follows the developer's reference photo; tests/robot.py passed in Chromium; manual gate open.

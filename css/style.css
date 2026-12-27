@@ -36,8 +36,6 @@ caption{text-align:left;font-weight:700;margin-top:.75rem}td{overflow-wrap:anywh
 .studio{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;margin-top:1rem}
 .studio canvas{display:block;width:100%;image-rendering:pixelated;cursor:pointer}
 .controls{position:sticky;bottom:0;background:var(--bg);padding:.25rem 0 .5rem}
-.tabs{display:none}
-@media (max-width:900px){.tabs{display:block}.studio{grid-template-columns:minmax(0,1fr)}.studio[data-show=code] .plant,.studio[data-show=factory] .code{display:none}}
 .studio-head{display:flex;gap:1rem;align-items:baseline}.studio-head h1{font-size:1.25rem;margin:0}
 #task{margin:.25rem 0}.guess{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}.guess input{width:8rem}
 .studio .editor textarea,.studio .editor pre{height:55vh;max-height:55vh}
@@ -56,3 +54,35 @@ main.drawer-open .controls{bottom:40vh}
 #printed:not(:empty)::before { content: 'Printed:'; align-self: center; font-weight: bold; }
 .ticket { margin: 0; padding: 4px 10px; font-family: monospace; white-space: pre-wrap; overflow-wrap: anywhere; background: #fff; color: #1d2b34; border: 2px dashed #1d2b34; }
 .ticket.failed { border-color: #c62828; color: #c62828; }
+
+.bolt { border: 2px solid var(--belt); border-radius: 8px; padding: .5rem .75rem; margin-top: .5rem; }
+.bolt p { margin: 0 0 .25rem; }
+.bolt .who { font-weight: 700; }
+
+header{justify-content:flex-start;align-items:center}
+header button{margin:0}
+#navdrawer{margin:0 auto 0 0;height:100dvh;max-height:100dvh;width:16rem;border:0;border-right:6px solid var(--belt);background:var(--panel);color:var(--ink)}
+#navdrawer::backdrop{background:rgba(0,0,0,.45)}
+#navdrawer nav{flex-direction:column}
+.bolt-toggle{display:none}
+body.full header,body.full .studio-head,body.full #task,body.full main details:not(#drawer details),body.full .guess,body.full #verdict{display:none}
+body.full main{padding:.5rem}
+body.full .studio{margin:0}
+body.full .studio .editor textarea,body.full .studio .editor pre{height:calc(100dvh - 8rem);max-height:none}
+body.full .plant{height:calc(100dvh - 5.5rem);overflow:auto}
+body.full main.drawer-open .editor textarea,body.full main.drawer-open .editor pre,body.full main.drawer-open .plant{height:calc(60dvh - 6rem)}
+@media (max-width:900px){
+  .studio .plant{order:-1}
+  .studio .editor textarea,.studio .editor pre,body.full .studio .editor textarea,body.full .studio .editor pre{height:40vh;max-height:40vh}
+  body.full .plant{height:45dvh}
+  .bolt-toggle{display:block;margin:0}
+  .bolt:has(.bolt-toggle):not(.open){border:0;padding:0}
+  .bolt:not(.open)>:not(.bolt-toggle){display:none}
+}
+.parts button[aria-pressed=true]{background:var(--belt);color:#17262e;border-color:var(--belt)}
+#guide pre{white-space:pre-wrap;overflow-wrap:anywhere}
+.controls.robot{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;background:#0f1d46;color:#fff;padding:.5rem;border-radius:8px}
+.controls.robot button{margin:0;background:#1d3370;color:#fff;border:1px solid #3c5590;border-radius:8px}
+.controls.robot #play{background:#ffd62e;border-color:#ffd62e;color:#17262e}
+.speed{display:flex;align-items:center;gap:.4rem}.speed input{width:7rem;accent-color:#ffd62e;padding:0;background:none;border:0}
+body.full .plant:has(.bolt) canvas{width:auto;max-width:100%;max-height:calc(100dvh - 19rem)}

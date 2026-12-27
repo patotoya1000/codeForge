@@ -20,7 +20,9 @@
           "Before subtracting, check amount against stock",
           "Throw new Error(\"Not enough stock\") if it is too big"
         ],
-        "watch": "Taking exactly all the stock is allowed."
+        "watch": "Taking exactly all the stock is allowed.",
+        "how": "Test for the bad case, then throw an Error with a clear message.",
+        "why": "Stopping early keeps bad data from spreading through the program."
       }
     },
     {
@@ -41,7 +43,9 @@
           "Put the take call inside try",
           "In catch, print the message and return stock"
         ],
-        "watch": "Return from both paths."
+        "watch": "Return from both paths.",
+        "how": "Put the risky call inside try; read error.message inside catch.",
+        "why": "One failure can be reported instead of stopping the whole program."
       }
     },
     {
@@ -62,7 +66,9 @@
           "Add a finally block to order",
           "Increase attempts there"
         ],
-        "watch": "Do not count in both try and catch."
+        "watch": "Do not count in both try and catch.",
+        "how": "Add finally after try or catch for work that must always happen.",
+        "why": "Counting, closing and cleaning up should not be skipped when something fails."
       }
     },
     {
@@ -84,7 +90,9 @@
           "Print the error message and carry on",
           "Print the final stock"
         ],
-        "watch": "A try around the whole loop stops at the first error."
+        "watch": "A try around the whole loop stops at the first error.",
+        "how": "Put try and catch inside the loop, around one item's work.",
+        "why": "One bad item should not block all the good ones."
       }
     }
   ]

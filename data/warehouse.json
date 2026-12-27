@@ -20,7 +20,9 @@
           "Use quantity 6, type drink, status stored, location A3",
           "Use dates 2026-06-10 and 2026-07-10"
         ],
-        "watch": "Quantity is a number, so no quotes."
+        "watch": "Quantity is a number, so no quotes.",
+        "how": "Call push on the array with an object in { }.",
+        "why": "Stock only counts once it is recorded."
       }
     },
     {
@@ -41,7 +43,9 @@
           "Print the name for P2, then for P9",
           "Print \"Not found\" when there is no match"
         ],
-        "watch": "Use === to compare."
+        "watch": "Use === to compare.",
+        "how": "Pass find a test, then use ?. and ?? for the missing case.",
+        "why": "A missing ID is normal and should not crash the program."
       }
     },
     {
@@ -61,7 +65,9 @@
           "Find P2",
           "Set its quantity to 20 and print it"
         ],
-        "watch": "Assign with =, compare with ===."
+        "watch": "Assign with =, compare with ===.",
+        "how": "Find the record, then assign a new value to its field.",
+        "why": "Stock must change in the stored record, not in a separate copy."
       }
     },
     {
@@ -81,7 +87,9 @@
           "Keep products whose expiry is before 2026-06-15",
           "Map them to ids and print the list"
         ],
-        "watch": "A product is still good on its expiry date."
+        "watch": "A product is still good on its expiry date.",
+        "how": "Compare each date text with today's, then map the matches.",
+        "why": "Expired goods must be found before they are shipped."
       }
     },
     {
@@ -101,7 +109,9 @@
           "Add each product's quantity to the sum",
           "Start at 0 and print the total"
         ],
-        "watch": "Return the new sum each time."
+        "watch": "Return the new sum each time.",
+        "how": "Give reduce a function and a starting value; return the new total each time.",
+        "why": "Totals answer questions such as how much stock you have."
       }
     },
     {
@@ -122,7 +132,9 @@
           "Save the result back into inventory",
           "Print how many remain"
         ],
-        "watch": "filter does not change the original array."
+        "watch": "filter does not change the original array.",
+        "how": "Keep every id except the shipped one and assign the result back.",
+        "why": "Shipped items must leave the list, or they could be sold twice."
       }
     },
     {
@@ -142,7 +154,9 @@
           "Map products to their types",
           "Remove repeats with a Set and print the array"
         ],
-        "watch": "Print an array, not the Set itself."
+        "watch": "Print an array, not the Set itself.",
+        "how": "Build a Set from a list, then spread it into an array.",
+        "why": "It removes repeats without writing your own check."
       }
     },
     {
@@ -163,7 +177,9 @@
           "Print the name for P3",
           "Print P9, or \"Not found\""
         ],
-        "watch": "Each entry is a [key, value] pair."
+        "watch": "Each entry is a [key, value] pair.",
+        "how": "Create a Map from pairs and use get with a key.",
+        "why": "Looking up by key is direct, without searching a whole list yourself."
       }
     },
     {
@@ -171,7 +187,7 @@
       "contentVersion": 1,
       "title": "Copies and nested objects",
       "objective": "Copies and nested objects",
-      "task": "Copy box, change the copy\u2019s name and shelf, then print the original.",
+      "task": "Copy box, change the copy’s name and shelf, then print the original.",
       "predictionPrompt": "Which change reaches the original?",
       "hint": "Spread copies one level. Check the #numbers in Variables.",
       "starterCode": "let inventory = [\n  { id: \"P1\", name: \"Apple juice\", type: \"drink\", quantity: 12, productionDate: \"2026-06-01\",\n    expiryDate: \"2026-06-30\", status: \"stored\", location: \"A1\" },\n  { id: \"P2\", name: \"Banana chips\", type: \"snack\", quantity: 5, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-15\", status: \"stored\", location: \"B1\" },\n  { id: \"P3\", name: \"Mango juice\", type: \"drink\", quantity: 8, productionDate: \"2026-05-01\",\n    expiryDate: \"2026-06-14\", status: \"stored\", location: \"A2\" }\n];\nconst box = { name: \"Apple juice\", place: { shelf: 1 } };\nconst copy = box;\nconsole.log(box.name, box.place.shelf);",
@@ -184,7 +200,9 @@
           "Change the copy's name to \"Mango juice\" and its shelf to 9",
           "Print the original name and shelf"
         ],
-        "watch": "Changing copy.place also changes box.place."
+        "watch": "Changing copy.place also changes box.place.",
+        "how": "Spread into a new object; copy inner objects separately if you will change them.",
+        "why": "A shared inner object can change the original by surprise."
       }
     },
     {
@@ -205,7 +223,9 @@
           "Print name",
           "Print rest.name, or \"no name in rest\""
         ],
-        "watch": "name is not inside rest."
+        "watch": "name is not inside rest.",
+        "how": "Name the fields in { } on the left; add ...name for the rest.",
+        "why": "It takes what you need from a record with less repetition."
       }
     }
   ]

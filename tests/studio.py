@@ -17,5 +17,5 @@ with sync_playwright() as p:
     while page.is_enabled('#fwd'): page.click('#fwd')
     print('error:', page.inner_text('#caption'))
     page.click('#reset'); print('reset:', page.inner_text('#caption'))
-    page.set_viewport_size({'width': 390, 'height': 800}); page.click('[data-tab=factory]')
+    page.set_viewport_size({'width': 390, 'height': 800})
     print('phone code hidden:', not page.is_visible('textarea'), 'errors:', errors); b.close()

@@ -1,6 +1,8 @@
 # CodeLab — UI Sketch, Layout & Design Spec
 
 This document captures the UI redesign spec for the next revision of CodeLab, combining an **educator's learning loop**, **game-feel transport & animation**, and a **clean full-viewport split workbench** built on the existing 8×8 2D-array pixel art engine (`js/pixel.js`).
+> Layout, drawers and mobile tabs are superseded by [ROBOT_TUTOR.md](ROBOT_TUTOR.md) for the planned UI phases.
+
 
 ## 1. Core Design Principles
 

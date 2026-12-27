@@ -20,3 +20,9 @@ Rules from Phase 1 onward:
 - Desktop first (1366x768); panels stack on phones.
 - Screens: Home, Lesson, Curriculum Coverage, Known Limitations; Warehouse and Shipping locked.
 - Run button disabled until Phase 2.
+
+## D2. Robot tutor and full view
+- Bolt is scripted first. Real AI is a possible later step, through a server so no API key is in the browser.
+- The learner's code, not the fruit's state, drives the robot.
+- Full view keeps the code visible.
+- Confirmed: UI phases start before Phase 9b.

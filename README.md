@@ -9,5 +9,7 @@ Opening index.html directly will not work.
 - [Lesson context standard and recommended quality checklist](docs/LESSON_CONTEXT_STANDARD.md)
 - [Generated lesson reference](docs/LESSONS.md)
 - [Manual test plan](docs/TEST_PLAN.md)
+- [Robot tutor and full view (planned)](docs/ROBOT_TUTOR.md)
+- [UI phases and acceptance gates](docs/UI_PHASES_TESTS.md)
 
 The Lesson Context Standard describes recommended educational improvements. Its proposed metadata fields are not yet implemented in the lesson runtime.

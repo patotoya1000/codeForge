@@ -18,7 +18,9 @@
           "Inside the loop, check batch[i].damaged",
           "Push batch[i] only when it is not damaged"
         ],
-        "watch": "Push the whole fruit, not just its name."
+        "watch": "Push the whole fruit, not just its name.",
+        "how": "The condition goes after if; the code in braces runs only when it is true.",
+        "why": "Programs need to treat items differently, such as keeping open boxes only."
       }
     },
     {
@@ -37,7 +39,9 @@
           "Return the names from list",
           "Call the function with batch, then small, and print each result"
         ],
-        "watch": "Use the parameter list inside, not batch."
+        "watch": "Use the parameter list inside, not batch.",
+        "how": "Name the parameter, use it inside, and pass a different list on each call.",
+        "why": "You write and fix the logic once, then reuse it."
       }
     },
     {
@@ -56,7 +60,30 @@
           "Replace true with a test for undamaged fruit",
           "Run, then experiment with damaged fruit"
         ],
-        "watch": "Only the undamaged version passes the lesson."
+        "watch": "Only the undamaged version passes the lesson.",
+        "how": "Give filter a test; each item is passed in, and true keeps it.",
+        "why": "Programs often need only some items, such as the fruit that is safe to ship."
+      },
+      "bolt": {
+        "hints": [
+          "The test keeps a fruit when it returns true. Right now, which fruit does it keep?",
+          "Look at the filter line. Each fruit f has a damaged value that is true or false. The ! sign flips it.",
+          "Similar example: tools.filter(t => !t.broken) keeps only the tools that are not broken."
+        ],
+        "lines": [
+          [
+            "filter",
+            "filter checks each fruit. It keeps the ones where your test returns true, in a new array."
+          ],
+          [
+            "const batch",
+            "This makes the crate: a list of fruit, called batch."
+          ],
+          [
+            "damaged:",
+            "This is one fruit. It has a name, and damaged says whether it is bruised."
+          ]
+        ]
       }
     },
     {
@@ -74,7 +101,9 @@
         "steps": [
           "Return each fruit's name followed by \" juice\""
         ],
-        "watch": "Keep the space before juice."
+        "watch": "Keep the space before juice.",
+        "how": "Give map a function; what it returns becomes the new item.",
+        "why": "It changes every item without altering the original list."
       }
     },
     {
@@ -93,7 +122,9 @@
           "Print each fruit's name",
           "Look at what forEach gave back"
         ],
-        "watch": "Use map, not forEach, when you need a new list."
+        "watch": "Use map, not forEach, when you need a new list.",
+        "how": "Give forEach a function to run once per item.",
+        "why": "It suits actions such as printing or saving, where no new list is needed."
       }
     },
     {
@@ -113,7 +144,9 @@
           "Finish the juice step",
           "Finish the boxing step"
         ],
-        "watch": "Every function must return its result."
+        "watch": "Every function must return its result.",
+        "how": "Call one function and pass its result into the next; the inner call runs first.",
+        "why": "Small steps are easier to test and change than one large one."
       }
     }
   ]

@@ -3,6 +3,8 @@ import { createEditor } from './editor.js';
 import { showStep } from './trace-view.js';
 import { draw, spriteFor } from './pixel.js';
 import { sorting } from './sorting.js';
+import { mountBolt } from './bolt.js';
+import { paintRobot, robotHeight, readBatch, shuffleCode, solutionFor } from './robot.js';
 import { check, TODAY } from './inventory.js';
 
 const W = 360, ROW = 58;
@@ -36,14 +38,13 @@ export function mountStudio(main, lesson, repo, lessons) {
   <details><summary>Hint</summary><p>Change one function at a time: inspect filters, processFruit returns a juice name, pack returns a box.</p></details>
   <div class="guess"><label for="predict"></label><input id="predict" autocomplete="off"></div>
   <p id="verdict" role="status"></p>
-  <div class="tabs"><button data-tab="code">Code</button><button data-tab="factory">Factory</button></div>
-  <div class="studio" data-show="code">
+  <div class="studio">
     <section class="panel code" aria-label="Code"><div id="editor"></div></section>
     <section class="panel plant" aria-label="Factory"><canvas width="${W}" height="${ROW * 2}" role="img" aria-label="Pixel factory"></canvas>
       <div id="printed" aria-label="Printed by console.log"></div>
       <p id="caption" aria-live="polite">Press Play to start the line.</p></section>
   </div>
-  <div class="controls"><button id="play">▶ Play</button><button id="tools" aria-expanded="false" aria-controls="drawer">☰ Tools and console</button></div>
+  <div class="controls"><button id="play">▶ Play</button><button id="full" aria-pressed="false">⛶ Full view</button><button id="tools" aria-expanded="false" aria-controls="drawer">☰ Tools and console</button></div>
   <aside id="drawer" aria-label="Tools and console" hidden>
     <div><button id="back" disabled>◀ Step</button><button id="fwd" disabled>Step ▶</button><button id="stop" disabled>Stop</button><button id="reset">Reset</button></div>
     <details id="console" open><summary>Console</summary><div id="output" role="log"></div></details>
@@ -59,10 +60,24 @@ export function mountStudio(main, lesson, repo, lessons) {
   $('#guide + details p').textContent = lesson.hint ?? lesson.hints?.join(' ') ?? lesson.objective;
   $('#task').textContent = lesson.task;
   if (lesson.guide) {
-    const { what, example, steps: todo, watch } = lesson.guide;
+    const { what, how, why, example, steps: todo, watch } = lesson.guide;
     const list = make('ol', '');
     list.append(...todo.map(t => make('li', t)));
-    $('#guide').append(make('p', what), make('pre', example), make('strong', 'Your steps'), list, make('p', `Watch out: ${watch}`));
+    const parts = [['What', [make('p', what)]],
+      ['How', [...(how ? [make('p', how)] : []), make('pre', example), make('p', `Watch out: ${watch}`)]],
+      ...(why ? [['Why', [make('p', why)]]] : [])];
+    const bar = make('div', '', 'parts'), panels = [];
+    bar.setAttribute('aria-label', 'Lesson parts');
+    bar.setAttribute('role', 'group');
+    const pick = n => { panels.forEach((p, i) => { p.hidden = i !== n; }); [...bar.children].forEach((t, i) => t.setAttribute('aria-pressed', i === n)); };
+    parts.forEach(([title, content], i) => {
+      const tab = make('button', title), panel = make('div', '');
+      tab.addEventListener('click', () => pick(i));
+      panel.append(...content);
+      bar.append(tab); panels.push(panel);
+    });
+    pick(0);
+    $('#guide').append(bar, ...panels, make('strong', 'Your steps'), list);
     $('#guide').hidden = false;
     // Open until the lesson has been passed, so returning learners see less.
     repo.getProgress(lesson.id, lesson.contentVersion).then(p => { $('#guide').open = p.state !== 'passed'; });
@@ -70,7 +85,7 @@ export function mountStudio(main, lesson, repo, lessons) {
   $('label').textContent = lesson.predictionPrompt;
   const predict = $('#predict'), canvas = $('canvas'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let job, timer, frame, steps = [], items = [], logs = [], batch = [], output, error, cut, at = 0, hits = [], ran = '';
+  let delay = 600, job, timer, frame, steps = [], items = [], logs = [], batch = [], output, error, cut, at = 0, hits = [], ran = '';
   const version = lesson.contentVersion;
   const save = () => { repo.saveDraft(lesson.id, { code: editor.value, prediction: predict.value }); repo.saveProgress(lesson.id, version, 'in_progress'); };
   // Lessons without a stored expected output are compared with what their solution prints.
@@ -85,7 +100,7 @@ export function mountStudio(main, lesson, repo, lessons) {
       const [mine, solved] = [await printed(`${code}\n${probe}`), await printed(`${lesson.solutionCode}\n${probe}`)];
       want = solved?.out; out = mine?.out ?? [];
     } else if (!want) {
-      const solved = await printed(lesson.solutionCode);
+      const solved = await printed(lesson.bolt ? solutionFor(code, lesson.solutionCode) : lesson.solutionCode);
       // Some production line solutions print nothing, so their output list is compared.
       want = solved?.out.length ? solved.out : solved?.made;
       if (!solved?.out.length) out = made ?? [];
@@ -99,11 +114,15 @@ export function mountStudio(main, lesson, repo, lessons) {
     if (!repo.isSaving()) $('#verdict').textContent += ' Progress could not be saved in this browser.';
   }
   const editor = createEditor($('#editor'), lesson.starterCode, () => { save(); if (ran) stale(); });
-  repo.getDraft(lesson.id).then(d => { if (d) { editor.value = d.code; predict.value = d.prediction; } });
+  repo.getDraft(lesson.id).then(d => { if (d) { editor.value = d.code; predict.value = d.prediction; if (lesson.bolt) idle(); } });
   predict.addEventListener('input', save);
   const stock = Boolean(lesson.warehouse);
+  if (lesson.bolt) $('#guide + details').hidden = true;
+  const bolt = lesson.bolt && mountBolt($('.plant'), lesson.bolt, {
+    line: () => { const a = $('textarea'); return a.value.split('\n')[a.value.slice(0, a.selectionStart).split('\n').length - 1] ?? ''; },
+    replay: () => { if (!ran) return false; pause(); go(0); play(); return true; },
+  });
   if (stock) {
-    $('[data-tab=factory]').textContent = 'Warehouse';
     $('.plant').setAttribute('aria-label', 'Warehouse');
     canvas.setAttribute('aria-label', 'Pixel warehouse shelves');
     $('#text').previousElementSibling.textContent = 'Warehouse as text';
@@ -155,16 +174,32 @@ export function mountStudio(main, lesson, repo, lessons) {
   };
   drawer(false);
   $('#tools').addEventListener('click', () => drawer($('#drawer').hidden));
-  const show = tab => { $('.studio').dataset.show = tab; };
+  const full = on => {
+    document.body.classList.toggle('full', on);
+    $('#full').setAttribute('aria-pressed', on);
+    $('#full').textContent = on ? '✕ Exit full view' : '⛶ Full view';
+  };
+  $('#full').addEventListener('click', () => full(!document.body.classList.contains('full')));
+  const escape = e => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) full(false); };
+  document.addEventListener('keydown', escape);
   function stale() {
     job?.discard(); pause(); cancelAnimationFrame(frame);
     ran = ''; steps = []; items = []; logs = []; batch = []; output = error = undefined; hits = [];
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     editor.mark(0);
     $('#verdict').textContent = '';
+    bolt?.clear();
     $('#play').disabled = false; $('#stop').disabled = true; $('#back').disabled = $('#fwd').disabled = true;
     $('#caption').textContent = 'Press Play to start the line.';
     $('#printed').replaceChildren(); $('#vars').replaceChildren(); $('#text').replaceChildren(); $('#output').replaceChildren();
+    if (lesson.bolt && editor) idle();
+  }
+
+  function idle() {
+    const belt = readBatch(editor.value);
+    canvas.width = W * 2; canvas.height = robotHeight(belt.length) * 2; ctx.scale(2, 2);
+    hits = [];
+    paintRobot(ctx, { belt, accepted: [], rejected: [] }, 0, 0, still, hits);
   }
 
   function paint(slide) {
@@ -199,7 +234,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     for (const due of steps[at].queue ?? []) rows.push({ title: 'Timer queue', crate: true, lines: [`waiting, due at ${due} ms`], list: [] });
     if (!rows.length) rows.push({ title: 'No values yet', list: [] });
     const bins = sort ? 40 + Math.max(1, Math.ceil(Math.max(sort.accepted.length, sort.rejected.length) / 4)) * 36 : 0;
-    const height = r => r.sort ? 58 + bins : r.lines && !r.crate ? 92 : 58;
+    const height = r => r.sort ? (lesson.bolt ? robotHeight(r.sort.belt.length) + 4 : 58 + bins) : r.lines && !r.crate ? 92 : 58;
     canvas.width = W * 2; canvas.height = rows.reduce((sum, r) => sum + height(r), 4) * 2; ctx.scale(2, 2);
     hits = [];
     ctx.font = '12px monospace';
@@ -207,7 +242,11 @@ export function mountStudio(main, lesson, repo, lessons) {
     let y = 0, lastMachine;
     for (const row of rows) {
       const h = height(row);
-      if (row.sort) { paintSort(row.sort, y, bins, slide); y += h; continue; }
+      if (row.sort) {
+        if (lesson.bolt) { paintRobot(ctx, row.sort, y, slide, still, hits); ctx.font = '12px monospace'; }
+        else paintSort(row.sort, y, bins, slide);
+        y += h; continue;
+      }
       ctx.fillStyle = '#1d2b34'; ctx.fillRect(0, y, W, h - 4);
       ctx.fillStyle = '#8fa3ad'; for (let x = 0; x < W; x += 16) ctx.fillRect(x, y + h - 10, 10, 4);
       ctx.fillStyle = row.active ? '#ffd62e' : '#fff'; ctx.fillText(row.title, 6, y + 12);
@@ -243,7 +282,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     const slot = i => 12 + i * Math.min(44, (W - 40) / Math.max(1, sort.belt.length));
     ctx.fillStyle = '#1d2b34'; ctx.fillRect(0, y, W, 54);
     ctx.fillStyle = '#8fa3ad'; for (let x = 0; x < W; x += 16) ctx.fillRect(x, y + 48, 10, 4);
-    ctx.fillStyle = '#fff'; ctx.fillText('Belt', 6, y + 12);
+    ctx.fillStyle = '#fff'; ctx.fillText('Belt', 6, y + 15);
     const gone = new Set([...sort.accepted, ...sort.rejected].map(f => f.from));
     sort.belt.forEach((label, i) => {
       if (i === sort.current) { ctx.strokeStyle = '#ffd62e'; ctx.lineWidth = 3; ctx.strokeRect(slot(i) - 3, y + 14, 38, 38); }
@@ -292,10 +331,12 @@ export function mountStudio(main, lesson, repo, lessons) {
     $('#output').replaceChildren(...logs.filter(l => l.at <= at).map(l => make('p', l.text, l.cls)));
     printed_(logs.filter(l => l.at <= at));
     if (error && at === steps.length - 1) drawer(true);
+    if (at === steps.length - 1) bolt?.report(items, error);
     cancelAnimationFrame(frame);
     if (still) return paint(0);
     const start = performance.now();
-    const tick = now => { const k = Math.min(1, (now - start) / 450); paint(1 - k); if (k < 1) frame = requestAnimationFrame(tick); };
+    const duration = lesson.bolt ? Math.max(1200, delay * 0.92) : Math.min(450, delay * .75);
+    const tick = now => { const k = Math.min(1, (now - start) / duration); paint(1 - k); if (k < 1) frame = requestAnimationFrame(tick); };
     frame = requestAnimationFrame(tick);
   }
 
@@ -304,11 +345,16 @@ export function mountStudio(main, lesson, repo, lessons) {
     if (!ran) return record();
     if (at === steps.length - 1) go(0);
     $('#play').textContent = '⏸ Pause';
-    timer = setInterval(() => { if (at >= steps.length - 1) pause(); else go(at + 1); }, 600);
+    tick_();
+  }
+  function tick_() {
+    clearInterval(timer);
+    timer = setInterval(() => { if (at >= steps.length - 1) pause(); else go(at + 1); }, delay);
   }
 
-  function record() {
-    stale(); show('factory');
+  function record(auto = true) {
+    stale();
+    if (matchMedia('(max-width: 900px)').matches) $('.plant').scrollIntoView();
     $('#play').disabled = true;
     $('#stop').disabled = false;
     $('#caption').textContent = 'Running your code…';
@@ -325,7 +371,7 @@ export function mountStudio(main, lesson, repo, lessons) {
       if (e.type === 'stopped') { $('#caption').textContent = 'Stopped.'; return; }
       if (e.type === 'error') error = `${e.kind === 'syntax' ? 'Syntax error' : 'Stopped with an error'}: ${e.text}`;
       if (!steps.length) {
-        if (error) judge(code, predict.value, [], undefined, true);
+        if (error) { judge(code, predict.value, [], undefined, true); bolt?.report(items, error); }
         $('#caption').textContent = error ?? 'Nothing was recorded.';
         if (error) { $('#output').replaceChildren(make('p', error, 'failed')); drawer(true); }
         return;
@@ -336,22 +382,32 @@ export function mountStudio(main, lesson, repo, lessons) {
       if (error) logs.push({ text: error, cls: 'failed', at: steps.length - 1 });
       if (cut) logs.forEach(l => { l.at = Math.min(l.at, steps.length - 1); });
       ran = code; cut = Boolean(cut);
-      go(0); play();
+      go(0); if (auto) play();
     }, true);
     cut = false;
   }
 
-  $('#play').addEventListener('click', play);
+  $('#play').addEventListener('click', () => play());
   $('#stop').addEventListener('click', () => job?.stop());
   $('#back').addEventListener('click', () => { pause(); go(at - 1); });
   $('#fwd').addEventListener('click', () => { pause(); go(at + 1); });
-  $('#reset').addEventListener('click', async () => { stale(); await repo.clearDraft(lesson.id); editor.value = lesson.starterCode; predict.value = ''; show('code'); });
-  main.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => show(b.dataset.tab)));
+  $('#reset').addEventListener('click', async () => { stale(); await repo.clearDraft(lesson.id); editor.value = lesson.starterCode; predict.value = ''; if (lesson.bolt) idle(); });
   canvas.addEventListener('click', e => {
     const box = canvas.getBoundingClientRect(), k = W / box.width;
     const x = (e.clientX - box.left) * k, y = (e.clientY - box.top) * k;
     const hit = hits.findLast(h => x >= h.x && x < h.x + 32 && y >= h.y && y < h.y + 32);
     if (hit) { pause(); $('#caption').textContent = hit.text; }
   });
-  return { discard: () => { stale(); main.classList.remove('drawer-open'); } };
+  if (lesson.bolt) {
+    const bar = $('.controls'), step = make('button', 'Step'), mix = make('button', 'Shuffle'), label = make('label', 'Speed ', 'speed');
+    const speed = Object.assign(document.createElement('input'), { type: 'range', min: 1, max: 5, value: 3 });
+    label.append(speed);
+    bar.classList.add('robot');
+    $('#play').after(step, $('#reset'), mix, label);
+    step.addEventListener('click', () => { if (!ran) return record(false); pause(); go(at + 1); });
+    mix.addEventListener('click', () => { editor.value = shuffleCode(editor.value); stale(); save(); });
+    speed.addEventListener('input', () => { delay = [1200, 900, 600, 400, 250][speed.value - 1]; if (timer) tick_(); });
+    idle();
+  }
+  return { discard: () => { stale(); full(false); document.removeEventListener('keydown', escape); main.classList.remove('drawer-open'); } };
 }
