@@ -53,12 +53,12 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
   for (let rx = 18; rx < W - 18; rx += 22) rect('#0f172a', rx, 17, 4, 2);
 
   // Wooden crate storage section
-  text('CRATE STORAGE  batch[i]', 104, TOP - 8, '#fbbf24');
+  text(sort.branch ? 'FRUIT TO CHECK' : 'CRATE STORAGE  batch[i]', 104, TOP - 8, '#fbbf24');
   const gone = new Set([...accepted, ...rejected].map(f => f.from).filter(v => v !== undefined));
 
   belt.forEach((label, i) => {
     const [x, y] = crate(i);
-    const bad = String(label).includes('(damaged)');
+    const bad = /\((damaged|unripe)\)/.test(label);
     const active = i === sort.current;
 
     rect('#020617', x + 2, y + 2, 62, 64);
@@ -85,7 +85,7 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
       ctx.strokeRect(x, y0 + y, 62, 64);
     }
 
-    text(`[${i}]`, x + 16, y + 11, active ? '#7dd3fc' : '#fde68a', 8);
+    text(sort.branch ? '' : `[${i}]`, x + 16, y + 11, active ? '#7dd3fc' : '#fde68a', 8);
     if (!gone.has(i)) fruit(label, x + 15, y + 16, label);
   });
 
@@ -150,7 +150,7 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
   zones.forEach(([title, test, list, left, light, drawContainer]) => {
     text(title, left + 34, TOP - 10, light, 8);
     drawContainer(left, TOP, 68, zoneH);
-    text(`test: ${test}`, left + 34, TOP + 12, '#f8fafc', 7);
+    text(sort.branch ? (test === 'true' ? 'accept' : 'reject') : `test: ${test}`, left + 34, TOP + 12, '#f8fafc', 7);
     list.forEach((f, i) => {
       let x = left + 2 + (i % 2) * 32;
       let y = TOP + 20 + Math.floor(i / 2) * 32;
@@ -159,7 +159,7 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
         const startX = cx + 15, startY = cy + 16;
         const endX = x, endY = y;
         const liftY = 46;
-        const isBad = String(f.label).includes('(damaged)');
+        const isBad = /\((damaged|unripe)\)/.test(f.label);
         const t = 1 - clampedSlide;
         const ease = v => v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2;
         if (t < 0.25) {

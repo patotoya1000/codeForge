@@ -134,6 +134,7 @@
     },
     {
       "id": "conditions",
+      "bolt": {"branch": true, "hello": "This gate checks one apple. Print accept or reject, then press Play.", "hints": ["An if needs a condition in parentheses.", "ripe && !damaged means ripe and also not damaged.", "Put one console.log in the if block and the other in the else block."], "lines": [["if", "Runs the next block only when the condition is true."], ["else", "Runs when the condition was false."], ["console.log", "Prints the word. The arm follows that word."], ["damaged", "A true or false label saying whether the apple is damaged."], ["ripe", "A true or false label saying whether the apple is ripe."]]},
       "contentVersion": 1,
       "title": "Quality Gate",
       "concepts": [

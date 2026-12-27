@@ -23,7 +23,7 @@ export function mountBolt(host, content, { line, replay }) {
   host.append(box);
   const say = text => { box.querySelector('.say').textContent = text; };
   let hint = 0, muted = false, last = null;
-  const hello = () => say('Welcome to your shift. filter is our inspector: true keeps a fruit. Press Play.');
+  const hello = () => say(content.hello ?? 'Welcome to your shift. filter is our inspector: true keeps a fruit. Press Play.');
   const toggle = box.querySelector('.bolt-toggle');
   const actions = {
     toggle() { toggle.setAttribute('aria-expanded', box.classList.toggle('open')); toggle.textContent = '🤖 Bolt'; },
@@ -36,8 +36,8 @@ export function mountBolt(host, content, { line, replay }) {
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) actions[b.dataset.a](b); });
   hello();
   return {
-    report(items, error) {
-      last = error ? `${error} The arm stops at an error. Check that line's brackets and names.` : judgeSort(items);
+    report(items, error, verdict) {
+      last = error ? `${error} The arm stops at an error. Check that line's brackets and names.` : verdict || judgeSort(items);
       if (error || !muted) { say(last); if (!box.classList.contains('open')) toggle.textContent = '🤖 Bolt •'; }
     },
     clear() { last = null; if (!muted) hello(); },

@@ -2,7 +2,7 @@ import { run } from './runner.js';
 import { createEditor } from './editor.js';
 import { showStep } from './trace-view.js';
 import { draw, spriteFor } from './pixel.js';
-import { sorting } from './sorting.js';
+import { sorting, branch, readFruit, judgeBranch } from './sorting.js';
 import { mountBolt } from './bolt.js';
 import { paintRobot, robotHeight, readBatch, shuffleCode, solutionFor } from './robot.js';
 import { check, TODAY } from './inventory.js';
@@ -85,7 +85,8 @@ export function mountStudio(main, lesson, repo, lessons) {
   $('label').textContent = lesson.predictionPrompt;
   const predict = $('#predict'), canvas = $('canvas'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let delay = 600, job, timer, frame, steps = [], items = [], logs = [], batch = [], output, error, cut, at = 0, hits = [], ran = '';
+  const delay = lesson.bolt ? 1500 : 600; // robot steps must outlast the arm animation
+  let busy = 0, job, timer, frame, steps = [], items = [], logs = [], batch = [], output, error, cut, at = 0, hits = [], ran = '';
   const version = lesson.contentVersion;
   const save = () => { repo.saveDraft(lesson.id, { code: editor.value, prediction: predict.value }); repo.saveProgress(lesson.id, version, 'in_progress'); };
   // Lessons without a stored expected output are compared with what their solution prints.
@@ -195,11 +196,15 @@ export function mountStudio(main, lesson, repo, lessons) {
     if (lesson.bolt && editor) idle();
   }
 
+  function look() {
+    return lesson.bolt?.branch ? branch(ran, logs, at) : sorting(steps, at, items, batch);
+  }
+
   function idle() {
-    const belt = readBatch(editor.value);
+    const belt = lesson.bolt.branch ? [readFruit(editor.value)] : readBatch(editor.value);
     canvas.width = W * 2; canvas.height = robotHeight(belt.length) * 2; ctx.scale(2, 2);
     hits = [];
-    paintRobot(ctx, { belt, accepted: [], rejected: [] }, 0, 0, still, hits);
+    paintRobot(ctx, { branch: lesson.bolt.branch, belt, accepted: [], rejected: [] }, 0, 0, still, hits);
   }
 
   function paint(slide) {
@@ -208,7 +213,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     const done = at === steps.length - 1;
     const calls = machineCalls(steps, at, new Set(items.map(i => i.name)));
     const rows = [];
-    const sort = sorting(steps, at, items, batch);
+    const sort = look();
     if (sort) rows.push({ sort });
     else if (batch.length) rows.push({ title: 'Receiving', list: batch.map(t => ({ label: t })) });
     for (const c of calls) {
@@ -322,7 +327,7 @@ export function mountStudio(main, lesson, repo, lessons) {
     editor.mark(s.line);
     $('#back').disabled = at === 0; $('#fwd').disabled = at === steps.length - 1;
     const item = stock ? undefined : items.filter(x => x.at === at).at(-1);
-    const sort = !stock && sorting(steps, at, items, batch);
+    const sort = !stock && look();
     const moved = sort && [...sort.accepted.map(f => [f, 'accepted']), ...sort.rejected.map(f => [f, 'rejected'])].find(([f]) => f.fresh);
     const what = moved ? `${moved[0].label} goes into the ${moved[1]} box` : item ? (item.method === 'filter' ? `${item.input} ${item.result ? 'accepted' : 'rejected'}` : item.method === 'map' ? `${item.input} became ${item.result}` : `${item.input} visited`)
       : s.note || `Next: line ${s.line}`;
@@ -331,11 +336,12 @@ export function mountStudio(main, lesson, repo, lessons) {
     $('#output').replaceChildren(...logs.filter(l => l.at <= at).map(l => make('p', l.text, l.cls)));
     printed_(logs.filter(l => l.at <= at));
     if (error && at === steps.length - 1) drawer(true);
-    if (at === steps.length - 1) bolt?.report(items, error);
+    if (at === steps.length - 1) bolt?.report(items, error, lesson.bolt?.branch && judgeBranch(ran, logs));
     cancelAnimationFrame(frame);
     if (still) return paint(0);
     const start = performance.now();
-    const duration = lesson.bolt ? Math.max(1200, delay * 0.92) : Math.min(450, delay * .75);
+    const duration = lesson.bolt ? delay - 150 : Math.min(450, delay * .75);
+    busy = lesson.bolt ? start + duration : 0;
     const tick = now => { const k = Math.min(1, (now - start) / duration); paint(1 - k); if (k < 1) frame = requestAnimationFrame(tick); };
     frame = requestAnimationFrame(tick);
   }
@@ -399,14 +405,11 @@ export function mountStudio(main, lesson, repo, lessons) {
     if (hit) { pause(); $('#caption').textContent = hit.text; }
   });
   if (lesson.bolt) {
-    const bar = $('.controls'), step = make('button', 'Step'), mix = make('button', 'Shuffle'), label = make('label', 'Speed ', 'speed');
-    const speed = Object.assign(document.createElement('input'), { type: 'range', min: 1, max: 5, value: 3 });
-    label.append(speed);
+    const bar = $('.controls'), step = make('button', 'Step'), mix = make('button', 'Shuffle');
     bar.classList.add('robot');
-    $('#play').after(step, $('#reset'), mix, label);
-    step.addEventListener('click', () => { if (!ran) return record(false); pause(); go(at + 1); });
+    $('#play').after(step, $('#reset'), ...(lesson.bolt.branch ? [] : [mix]));
+    step.addEventListener('click', () => { if (!ran) return record(false); if (performance.now() < busy) return; pause(); go(at + 1); });
     mix.addEventListener('click', () => { editor.value = shuffleCode(editor.value); stale(); save(); });
-    speed.addEventListener('input', () => { delay = [1200, 900, 600, 400, 250][speed.value - 1]; if (timer) tick_(); });
     idle();
   }
   return { discard: () => { stale(); full(false); document.removeEventListener('keydown', escape); main.classList.remove('drawer-open'); } };

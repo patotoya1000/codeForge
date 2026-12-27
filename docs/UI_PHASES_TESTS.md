@@ -28,4 +28,9 @@ Build: arm animation, line highlight, Bolt (output, three hints, help buttons, m
 One lesson group at a time: conditions, filter, then map (juicer). Define actions for loops and variables before building them. Warehouse keeps its shelves.
 - [ ] Each group passes a manual check with correct and wrong code
 
+Conditions group (built):
+- [ ] Solution sends the apple to the accepted box
+- [ ] `damaged = true` or `ripe = false` sends it to the reject bin
+- [ ] Step and Play never cut the arm animation
+
 Reviewer / date / browser:

@@ -22,3 +22,4 @@
 - UI-2: built (full view, left drawer, stage-first phone layout, Bolt icon); tests/layout.py passed in Chromium; manual gate open.
 - UI-3: built (What/How/Why on all 38 lessons); tests/guide.py passed in Chromium; content accuracy review open. LESSONS.md unchanged: it does not list guide text.
 - UI-1 restyle: robot scene follows the developer's reference photo; tests/robot.py passed in Chromium; manual gate open.
+- Speed slider removed; robot steps are paced to the animation. UI-4 conditions group built; manual gate open. Filter/map groups and 9b not started.

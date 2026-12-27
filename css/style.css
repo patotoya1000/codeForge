@@ -84,5 +84,5 @@ body.full main.drawer-open .editor textarea,body.full main.drawer-open .editor p
 .controls.robot{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;background:#0f1d46;color:#fff;padding:.5rem;border-radius:8px}
 .controls.robot button{margin:0;background:#1d3370;color:#fff;border:1px solid #3c5590;border-radius:8px}
 .controls.robot #play{background:#ffd62e;border-color:#ffd62e;color:#17262e}
-.speed{display:flex;align-items:center;gap:.4rem}.speed input{width:7rem;accent-color:#ffd62e;padding:0;background:none;border:0}
+
 body.full .plant:has(.bolt) canvas{width:auto;max-width:100%;max-height:calc(100dvh - 19rem)}
