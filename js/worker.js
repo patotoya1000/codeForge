@@ -111,7 +111,9 @@
     if (!scopes.some(([name]) => name.startsWith('Function'))) {
       try { const i = [...scopes].reverse().find(([, vars]) => vars.i)?.[1].i(); if (Number.isInteger(i)) idx = i; } catch { /* not set yet */ }
     }
-    send({ type: 'step', step: { line, note, scopes: frames, hidden, stock, out, idx } });
+    let shipped;
+    try { shipped = plain(scopes[0][1].shipments?.()); } catch { /* not set yet */ }
+    send({ type: 'step', step: { line, note, scopes: frames, hidden, stock, shipped, out, idx } });
   }
   const tracers = {
     __s: record,

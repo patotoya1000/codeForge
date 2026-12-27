@@ -6,7 +6,7 @@ with sync_playwright() as p:
     b = p.chromium.launch(); page = b.new_page(); errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(U)
-    lessons = [l for f in ['lessons', 'factory', 'warehouse'] for l in json.load(open(f'data/{f}.json'))['lessons']]
+    lessons = [l for f in ['lessons', 'factory', 'warehouse', 'shipping'] for l in json.load(open(f'data/{f}.json'))['lessons']]
     def go(l, code):
         page.goto(U + '#lesson-' + l['id']); page.wait_for_selector('canvas'); page.fill('textarea', code); page.click('#play')
         page.wait_for_function("document.querySelector('#verdict').textContent !== ''"); return page.inner_text('#verdict')

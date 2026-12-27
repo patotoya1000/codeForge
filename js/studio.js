@@ -63,9 +63,13 @@ export function mountStudio(main, lesson, repo, lessons) {
   const printed = code => new Promise(done => { const out = []; let made; run(code, e => {
     if (e.type === 'log') out.push(e.text); else if (e.type === 'factory') made = e.result.output;
     else if (!['op', 'item', 'step', 'limit'].includes(e.type)) done(e.type === 'done' ? { out, made } : null); }, true); });
+  const DUMP = '\ninventory.forEach(r => console.log(r.id, r.quantity, r.expiryDate));\nconsole.log("shipments");\nshipments.forEach(s => console.log(s.id, s.inventoryRecordId, s.quantity, s.shippedAt));';
   async function judge(code, prediction, logged, made, failed) {
     let want = lesson.expectedOutput, out = logged;
-    if (!want) {
+    if (lesson.checkState) {
+      const [mine, solved] = [await printed(code + DUMP), await printed(lesson.solutionCode + DUMP)];
+      want = solved?.out; out = mine?.out ?? [];
+    } else if (!want) {
       const solved = await printed(lesson.solutionCode);
       // Some production line solutions print nothing, so their output list is compared.
       want = solved?.out.length ? solved.out : solved?.made;
@@ -75,8 +79,8 @@ export function mountStudio(main, lesson, repo, lessons) {
     const passed = !failed && same(want);
     await repo.addAttempt({ lessonId: lesson.id, contentVersion: version, prediction, code, passed });
     await repo.saveProgress(lesson.id, version, passed ? 'passed' : 'failed');
-    if (stock && !failed && steps.at(-1)?.stock) await repo.saveWarehouse(steps.at(-1).stock);
-    $('#verdict').textContent = `${passed ? '✓ Passed.' : 'Not passed yet.'} You predicted: ${prediction || '(nothing)'}. Output: ${out.join(' | ') || '(nothing)'}`;
+    if (stock && !lesson.shipping && !failed && steps.at(-1)?.stock) await repo.saveWarehouse(steps.at(-1).stock);
+    $('#verdict').textContent = `${passed ? '✓ Passed.' : 'Not passed yet.'} You predicted: ${prediction || '(nothing)'}. Output: ${logged.join(' | ') || '(nothing)'}`;
     if (!repo.isSaving()) $('#verdict').textContent += ' Progress could not be saved in this browser.';
   }
   const editor = createEditor($('#editor'), lesson.starterCode, () => { save(); if (ran) stale(); });
@@ -93,7 +97,8 @@ export function mountStudio(main, lesson, repo, lessons) {
 
   function paintStock() {
     const list = check(steps[at].stock ?? []);
-    canvas.width = W * 2; canvas.height = (list.length + 1) * 80; ctx.scale(2, 2);
+    canvas.width = W * 2; const sent = lesson.shipping ? steps[at].shipped ?? [] : [];
+    canvas.height = (list.length + 1) * 80 + (lesson.shipping ? (sent.length + 1) * 80 : 0); ctx.scale(2, 2);
     hits = [];
     ctx.font = '12px monospace';
     ctx.fillStyle = '#1d2b34'; ctx.fillRect(0, 0, W, canvas.height / 2);
@@ -109,6 +114,21 @@ export function mountStudio(main, lesson, repo, lessons) {
       hits.push({ x: 8, y, text });
       return make('li', text);
     });
+    if (lesson.shipping) {
+      const top = 28 + list.length * 40;
+      ctx.fillStyle = '#ffd62e'; ctx.fillText(`Loading truck (${sent.length})`, 6, top + 16);
+      // cargo bed, cab and wheels
+      ctx.fillRect(4, top + 24 + sent.length * 40, W - 60, 6); ctx.fillRect(W - 52, top + 4 + sent.length * 40, 44, 26);
+      ctx.fillStyle = '#8fa3ad'; for (const x of [30, 90, W - 40]) ctx.fillRect(x, top + 30 + sent.length * 40, 12, 8);
+      sent.forEach((t, i) => {
+        const y = top + 22 + i * 40, name = list.find(c => c.record.id === t.inventoryRecordId)?.record.name ?? 'other';
+        draw(ctx, spriteFor(String(name)), 8, y);
+        const text = `${t.id}: ${t.quantity} of ${t.inventoryRecordId}, ${t.shippedAt}`;
+        ctx.fillStyle = '#fff'; ctx.fillText(text, 48, y + 20);
+        hits.push({ x: 8, y, text });
+        lines.push(make('li', `Shipment ${text}`));
+      });
+    }
     $('#text').replaceChildren(...(lines.length ? lines : [make('li', 'The shelves are empty.')]));
   }
 

@@ -14,12 +14,13 @@ async function home() {
   const items = await Promise.all(lessons.map(async (l, i) => {
     const { state } = await repo.getProgress(l.id, l.contentVersion);
     states[i] = state;
-    const name = l.factory || l.warehouse ? esc(l.title) : `${i + 1}. ${esc(l.title)}`;
+    const name = l.factory || l.warehouse || l.shipping ? esc(l.title) : `${i + 1}. ${esc(l.title)}`;
     return `<li>${state === 'locked' ? name : `<a href="#lesson-${l.id}">${name}</a>`}${badge(state)}</li>`;
   }));
-  const basics = items.filter((_, i) => !lessons[i].factory && !lessons[i].warehouse);
-  const shelves = items.filter((_, i) => lessons[i].warehouse);
+  const basics = items.filter((_, i) => !lessons[i].factory && !lessons[i].warehouse && !lessons[i].shipping);
+  const shelves = items.filter((_, i) => lessons[i].warehouse && !lessons[i].shipping);
   const line = items.filter((_, i) => lessons[i].factory);
+  const dock = items.filter((_, i) => lessons[i].shipping);
   const passed = states.filter(s => s === 'passed').length;
   const shelf = await repo.getWarehouse();
   return `<h1>Fruit Factory</h1><p>Predict what the code will do, then change it. </p>
@@ -29,7 +30,7 @@ async function home() {
   <h2>Basics</h2><ol class="line">${basics.join('')}</ol>
   <h2>Production line</h2><ul class="line">${line.join('')}</ul>
   <h2>Warehouse</h2><ul class="line">${shelves.join('')}</ul>
-  <h2>Later worlds</h2><ul class="line"><li>Shipping<span class="state">Locked: not built yet</span></li></ul>`;
+  <h2>Shipping dock</h2><ul class="line">${dock.join('')}</ul>`;
 }
 
 const coverage = () => `<h1>Curriculum</h1><div class="panel"><table>
@@ -100,6 +101,9 @@ try {
   const stock = await fetch('data/warehouse.json');
   if (!stock.ok) throw new Error(stock.status);
   lessons = [...lessons, ...(await stock.json()).lessons.map(l => ({ ...l, warehouse: true }))];
+  const dock = await fetch('data/shipping.json');
+  if (!dock.ok) throw new Error(dock.status);
+  lessons = [...lessons, ...(await dock.json()).lessons.map(l => ({ ...l, warehouse: true, shipping: true }))];
   await render();
 } catch {
   main.innerHTML = '<p>Lessons could not load. Start a local server in the project folder, then reload.</p>';

@@ -11,3 +11,4 @@
 - Phase 4 fix: all lessons use the two-panel screen; named function calls appear as machines. Manual retest pending.
 - Screen: larger layout, sorting boxes with movement, tools drawer (console, step, stop, reset, variables, text). Manual retest pending.
 - Phase 6: built (local saving, pass states, attempts, backup); manual test pending. JSON/localStorage lesson not built. Phase 5 manual test still unrecorded.
+- Phase 7: built (four shipping lessons, loading truck, graded on final inventory and shipments); manual test pending. Phase 6 manual test unrecorded.
