@@ -33,4 +33,8 @@ Conditions group (built):
 - [ ] `damaged = true` or `ripe = false` sends it to the reject bin
 - [ ] Step and Play never cut the arm animation
 
+Filter group (built, filter-map):
+- [ ] Damaged fruit goes to the reject bin and names print
+- [ ] A wrong test (`f => true`) is reported by Bolt
+
 Reviewer / date / browser:

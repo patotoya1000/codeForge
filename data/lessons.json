@@ -383,6 +383,7 @@
     },
     {
       "id": "filter-map",
+      "bolt": {"hello": "Use filter to keep the undamaged fruit, then print their names. Press Play.", "hints": ["filter takes a function that returns true to keep a fruit.", "!f.damaged is true for fruit that is not damaged.", "After filtering, map each kept fruit to its name."], "lines": [["filter", "Tests each fruit and keeps the ones that return true."], ["map", "Makes a new list by changing each item."], ["console.log", "Prints the result."], ["damaged", "Says whether this fruit is damaged."]]},
       "contentVersion": 1,
       "title": "Inspection Line",
       "concepts": [

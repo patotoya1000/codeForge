@@ -407,7 +407,7 @@ export function mountStudio(main, lesson, repo, lessons) {
   if (lesson.bolt) {
     const bar = $('.controls'), step = make('button', 'Step'), mix = make('button', 'Shuffle');
     bar.classList.add('robot');
-    $('#play').after(step, $('#reset'), ...(lesson.bolt.branch ? [] : [mix]));
+    $('#play').after(step, $('#reset'), ...(lesson.bolt.branch || lesson.expectedOutput ? [] : [mix]));
     step.addEventListener('click', () => { if (!ran) return record(false); if (performance.now() < busy) return; pause(); go(at + 1); });
     mix.addEventListener('click', () => { editor.value = shuffleCode(editor.value); stale(); save(); });
     idle();
