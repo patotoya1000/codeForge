@@ -14,7 +14,7 @@
 - Also: ??, ?., destructuring, rest and spread, new Map, new Set
 
 ## Not supported
-var, ==, classes, this, prototypes, generators, modules, regex, DOM, setInterval, top-level await, storage, eval, Function.
+var, ==, classes, this, prototypes, generators, modules, regex, real DOM (practice screen only: querySelector for #title #count #list #fruit #add #form, createElement, textContent, value, append, addEventListener), setInterval, top-level await, storage, eval, Function.
 
 ## Known limitations
 - Runs stop after 2 seconds or 200 log lines.

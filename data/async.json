@@ -1,96 +1,226 @@
 {
-  "schemaVersion": 1,
-  "worldId": "async",
-  "lessons": [
+ "schemaVersion": 1,
+ "worldId": "async",
+ "lessons": [
+  {
+   "id": "a-timer",
+   "contentVersion": 1,
+   "title": "Wait your turn",
+   "objective": "Wait your turn",
+   "task": "Print \"Start\", \"End\", then \"Juice ready\" after a 1000 ms timer.",
+   "predictionPrompt": "Which line prints first?",
+   "hint": "Only the juice message goes inside setTimeout.",
+   "starterCode": "console.log(\"Start\");\nconsole.log(\"Juice ready\");\nconsole.log(\"End\");",
+   "solutionCode": "console.log(\"Start\");\nsetTimeout(() => console.log(\"Juice ready\"), 1000);\nconsole.log(\"End\");",
+   "guide": {
+    "what": "setTimeout schedules a function for later. The rest of your code keeps running first.",
+    "example": "setTimeout(() => console.log(\"later\"), 500);",
+    "steps": [
+     "Keep Start and End as they are",
+     "Delay only the juice message by 1000 ms"
+    ],
+    "watch": "Pass a function. Do not call it yourself.",
+    "how": "The first value is the function to run later; the second is the delay in milliseconds.",
+    "why": "Apps must stay usable while they wait, for reminders, animations and delays."
+   }
+  },
+  {
+   "id": "a-promise",
+   "contentVersion": 1,
+   "title": "A promise",
+   "objective": "A promise",
+   "task": "Use then to print the juice that pressing returns.",
+   "predictionPrompt": "What prints before the juice?",
+   "hint": "press(\"Apple\").then(juice => ...)",
+   "starterCode": "const press = fruit => new Promise(done => setTimeout(() => done(fruit + \" juice\"), 500));\nconsole.log(press(\"Apple\"));\nconsole.log(\"Waiting\");",
+   "solutionCode": "const press = fruit => new Promise(done => setTimeout(() => done(fruit + \" juice\"), 500));\npress(\"Apple\").then(juice => console.log(juice));\nconsole.log(\"Waiting\");",
+   "guide": {
+    "what": "A promise is a value that arrives later. then runs a function when it arrives.",
+    "example": "new Promise(done => done(1)).then(n => console.log(n));",
+    "steps": [
+     "Call then on press(\"Apple\")",
+     "Print the value it receives",
+     "Leave Waiting at the end"
+    ],
+    "watch": "Logging the promise itself does not show the juice.",
+    "how": "new Promise receives done; calling done(value) hands that value to then.",
+    "why": "Slow work such as loading data finishes later, and you need a way to continue from there."
+   }
+  },
+  {
+   "id": "a-await",
+   "contentVersion": 1,
+   "title": "Await in order",
+   "objective": "Await in order",
+   "task": "Inside run, await Apple and then Mango, printing each.",
+   "predictionPrompt": "In what order will they print?",
+   "hint": "Put await before each press call.",
+   "starterCode": "const press = (fruit, ms) => new Promise(done => setTimeout(() => done(fruit), ms));\nasync function run() {\n  console.log(press(\"Apple\", 900));\n  console.log(press(\"Mango\", 100));\n}\nrun();",
+   "solutionCode": "const press = (fruit, ms) => new Promise(done => setTimeout(() => done(fruit), ms));\nasync function run() {\n  console.log(await press(\"Apple\", 900));\n  console.log(await press(\"Mango\", 100));\n}\nrun();",
+   "guide": {
+    "what": "Inside an async function, await pauses that function until the promise has a value.",
+    "example": "async function go() {\n  const n = await Promise.resolve(2);\n  console.log(n);\n}",
+    "steps": [
+     "Add await to the Apple call",
+     "Add await to the Mango call"
+    ],
+    "watch": "await works only inside an async function here.",
+    "how": "Mark the function async, then put await before the promise you need.",
+    "why": "It lets waiting code read top to bottom, so the order is easy to follow."
+   }
+  },
+  {
+   "id": "a-fetch",
+   "contentVersion": 1,
+   "title": "Ask the server",
+   "objective": "Ask the server",
+   "task": "Print each name from /fruits. If the response is not ok, print the status.",
+   "predictionPrompt": "What will load print?",
+   "hint": "Check response.ok before reading json.",
+   "starterCode": "async function load(url) {\n  const response = await fetch(url);\n  // print the names, or the status\n}\nload(\"/fruits\").then(() => load(\"/missing\"));",
+   "solutionCode": "async function load(url) {\n  const response = await fetch(url);\n  if (!response.ok) {\n    console.log(response.status);\n    return;\n  }\n  const names = await response.json();\n  names.forEach(n => console.log(n));\n}\nload(\"/fruits\").then(() => load(\"/missing\"));",
+   "guide": {
+    "what": "fetch asks a server for data. Here it is a practice server inside CodeLab, so nothing goes online.",
+    "example": "const r = await fetch(\"/stock\"); // inside async\nconst data = await r.json();",
+    "steps": [
+     "Check response.ok",
+     "If false, print response.status and stop",
+     "Otherwise await response.json() and print each name"
+    ],
+    "watch": "fetch does not throw on a 404, so you must check ok.",
+    "how": "await fetch for the response, then await json() to read its data.",
+    "why": "Most apps get stock, users and messages from a server."
+   }
+  },
+  {
+   "id": "d-text",
+   "contentVersion": 1,
+   "title": "Change the sign",
+   "objective": "Change the sign",
+   "task": "Set the #title text to \"Open\".",
+   "predictionPrompt": "What will the screen show?",
+   "hint": "Find #title, then set textContent.",
+   "starterCode": "// #title says \"Closed\"\n",
+   "solutionCode": "document.querySelector(\"#title\").textContent = \"Open\";",
+   "actions": [],
+   "guide": {
+    "what": "The DOM is the page as objects your code can change.",
+    "example": "document.querySelector(\"#title\").textContent = \"Open\";",
+    "steps": [
+     "Set the #title text to \"Open\"."
+    ],
+    "watch": "Selectors start with #.",
+    "how": "querySelector finds an element; textContent sets its text.",
+    "why": "This is how pages update without reloading."
+   }
+  },
+  {
+   "id": "d-click",
+   "contentVersion": 1,
+   "title": "Count the clicks",
+   "objective": "Count the clicks",
+   "task": "Each click on #add raises the number in #count by 1.",
+   "predictionPrompt": "What will the screen show?",
+   "hint": "Listen for click on the button.",
+   "starterCode": "const button = document.querySelector(\"#add\");\nconst count = document.querySelector(\"#count\");\n",
+   "solutionCode": "const button = document.querySelector(\"#add\");\nconst count = document.querySelector(\"#count\");\nbutton.addEventListener(\"click\", () => {\n  count.textContent = Number(count.textContent) + 1;\n});",
+   "actions": [
     {
-      "id": "a-timer",
-      "contentVersion": 1,
-      "title": "Wait your turn",
-      "objective": "Wait your turn",
-      "task": "Print \"Start\", \"End\", then \"Juice ready\" after a 1000 ms timer.",
-      "predictionPrompt": "Which line prints first?",
-      "hint": "Only the juice message goes inside setTimeout.",
-      "starterCode": "console.log(\"Start\");\nconsole.log(\"Juice ready\");\nconsole.log(\"End\");",
-      "solutionCode": "console.log(\"Start\");\nsetTimeout(() => console.log(\"Juice ready\"), 1000);\nconsole.log(\"End\");",
-      "guide": {
-        "what": "setTimeout schedules a function for later. The rest of your code keeps running first.",
-        "example": "setTimeout(() => console.log(\"later\"), 500);",
-        "steps": [
-          "Keep Start and End as they are",
-          "Delay only the juice message by 1000 ms"
-        ],
-        "watch": "Pass a function. Do not call it yourself.",
-        "how": "The first value is the function to run later; the second is the delay in milliseconds.",
-        "why": "Apps must stay usable while they wait, for reminders, animations and delays."
-      }
+     "type": "click",
+     "target": "#add"
     },
     {
-      "id": "a-promise",
-      "contentVersion": 1,
-      "title": "A promise",
-      "objective": "A promise",
-      "task": "Use then to print the juice that pressing returns.",
-      "predictionPrompt": "What prints before the juice?",
-      "hint": "press(\"Apple\").then(juice => ...)",
-      "starterCode": "const press = fruit => new Promise(done => setTimeout(() => done(fruit + \" juice\"), 500));\nconsole.log(press(\"Apple\"));\nconsole.log(\"Waiting\");",
-      "solutionCode": "const press = fruit => new Promise(done => setTimeout(() => done(fruit + \" juice\"), 500));\npress(\"Apple\").then(juice => console.log(juice));\nconsole.log(\"Waiting\");",
-      "guide": {
-        "what": "A promise is a value that arrives later. then runs a function when it arrives.",
-        "example": "new Promise(done => done(1)).then(n => console.log(n));",
-        "steps": [
-          "Call then on press(\"Apple\")",
-          "Print the value it receives",
-          "Leave Waiting at the end"
-        ],
-        "watch": "Logging the promise itself does not show the juice.",
-        "how": "new Promise receives done; calling done(value) hands that value to then.",
-        "why": "Slow work such as loading data finishes later, and you need a way to continue from there."
-      }
+     "type": "click",
+     "target": "#add"
     },
     {
-      "id": "a-await",
-      "contentVersion": 1,
-      "title": "Await in order",
-      "objective": "Await in order",
-      "task": "Inside run, await Apple and then Mango, printing each.",
-      "predictionPrompt": "In what order will they print?",
-      "hint": "Put await before each press call.",
-      "starterCode": "const press = (fruit, ms) => new Promise(done => setTimeout(() => done(fruit), ms));\nasync function run() {\n  console.log(press(\"Apple\", 900));\n  console.log(press(\"Mango\", 100));\n}\nrun();",
-      "solutionCode": "const press = (fruit, ms) => new Promise(done => setTimeout(() => done(fruit), ms));\nasync function run() {\n  console.log(await press(\"Apple\", 900));\n  console.log(await press(\"Mango\", 100));\n}\nrun();",
-      "guide": {
-        "what": "Inside an async function, await pauses that function until the promise has a value.",
-        "example": "async function go() {\n  const n = await Promise.resolve(2);\n  console.log(n);\n}",
-        "steps": [
-          "Add await to the Apple call",
-          "Add await to the Mango call"
-        ],
-        "watch": "await works only inside an async function here.",
-        "how": "Mark the function async, then put await before the promise you need.",
-        "why": "It lets waiting code read top to bottom, so the order is easy to follow."
-      }
-    },
-    {
-      "id": "a-fetch",
-      "contentVersion": 1,
-      "title": "Ask the server",
-      "objective": "Ask the server",
-      "task": "Print each name from /fruits. If the response is not ok, print the status.",
-      "predictionPrompt": "What will load print?",
-      "hint": "Check response.ok before reading json.",
-      "starterCode": "async function load(url) {\n  const response = await fetch(url);\n  // print the names, or the status\n}\nload(\"/fruits\").then(() => load(\"/missing\"));",
-      "solutionCode": "async function load(url) {\n  const response = await fetch(url);\n  if (!response.ok) {\n    console.log(response.status);\n    return;\n  }\n  const names = await response.json();\n  names.forEach(n => console.log(n));\n}\nload(\"/fruits\").then(() => load(\"/missing\"));",
-      "guide": {
-        "what": "fetch asks a server for data. Here it is a practice server inside CodeLab, so nothing goes online.",
-        "example": "const r = await fetch(\"/stock\"); // inside async\nconst data = await r.json();",
-        "steps": [
-          "Check response.ok",
-          "If false, print response.status and stop",
-          "Otherwise await response.json() and print each name"
-        ],
-        "watch": "fetch does not throw on a 404, so you must check ok.",
-        "how": "await fetch for the response, then await json() to read its data.",
-        "why": "Most apps get stock, users and messages from a server."
-      }
+     "type": "click",
+     "target": "#add"
     }
-  ]
+   ],
+   "guide": {
+    "what": "An event tells your code that something happened.",
+    "example": "const button = document.querySelector(\"#add\");",
+    "steps": [
+     "Each click on #add raises the number in #count by 1."
+    ],
+    "watch": "Selectors start with #.",
+    "how": "addEventListener stores a function and runs it on every click.",
+    "why": "Buttons do nothing until code listens."
+   }
+  },
+  {
+   "id": "d-list",
+   "contentVersion": 1,
+   "title": "Fill the shelf",
+   "objective": "Fill the shelf",
+   "task": "On each click, add the #fruit input's value to #list as an li.",
+   "predictionPrompt": "What will the screen show?",
+   "hint": "Create an li, set its text, append it.",
+   "starterCode": "const input = document.querySelector(\"#fruit\");\nconst list = document.querySelector(\"#list\");\nconst button = document.querySelector(\"#add\");\n",
+   "solutionCode": "const input = document.querySelector(\"#fruit\");\nconst list = document.querySelector(\"#list\");\nconst button = document.querySelector(\"#add\");\nbutton.addEventListener(\"click\", () => {\n  const item = document.createElement(\"li\");\n  item.textContent = input.value;\n  list.append(item);\n});",
+   "actions": [
+    {
+     "type": "input",
+     "target": "#fruit",
+     "value": "Apple"
+    },
+    {
+     "type": "click",
+     "target": "#add"
+    },
+    {
+     "type": "input",
+     "target": "#fruit",
+     "value": "Mango"
+    },
+    {
+     "type": "click",
+     "target": "#add"
+    }
+   ],
+   "guide": {
+    "what": "You can create new elements from code.",
+    "example": "const input = document.querySelector(\"#fruit\");",
+    "steps": [
+     "On each click, add the #fruit input's value to #list as an li."
+    ],
+    "watch": "Selectors start with #.",
+    "how": "createElement makes it; append puts it on the page.",
+    "why": "Lists, carts and chats are built this way."
+   }
+  },
+  {
+   "id": "d-form",
+   "contentVersion": 1,
+   "title": "Send the order",
+   "objective": "Send the order",
+   "task": "On submit, stop the reload and put the #fruit value in #title.",
+   "predictionPrompt": "What will the screen show?",
+   "hint": "Listen on the form and call event.preventDefault().",
+   "starterCode": "const form = document.querySelector(\"#form\");\nconst input = document.querySelector(\"#fruit\");\nconst title = document.querySelector(\"#title\");\n",
+   "solutionCode": "const form = document.querySelector(\"#form\");\nconst input = document.querySelector(\"#fruit\");\nconst title = document.querySelector(\"#title\");\nform.addEventListener(\"submit\", event => {\n  event.preventDefault();\n  title.textContent = input.value;\n});",
+   "actions": [
+    {
+     "type": "input",
+     "target": "#fruit",
+     "value": "Banana"
+    },
+    {
+     "type": "submit",
+     "target": "#form"
+    }
+   ],
+   "guide": {
+    "what": "Submitting a form normally reloads the page.",
+    "example": "const form = document.querySelector(\"#form\");",
+    "steps": [
+     "On submit, stop the reload and put the #fruit value in #title."
+    ],
+    "watch": "Selectors start with #.",
+    "how": "preventDefault stops the reload so your code handles the data.",
+    "why": "Sign-up and order forms rely on this."
+   }
+  }
+ ]
 }

@@ -178,7 +178,28 @@
     } });
   });
 
-  self.onmessage = async ({ data: { code, trace } }) => {
+  // A practice screen. It is plain data, not a real page, and the "user" follows the lesson's script.
+  function screen() {
+    let items = 0;
+    const element = tag => {
+      let text = '';
+      const on = {}, children = [];
+      return Object.preventExtensions({
+        get textContent() { return tag === 'ul' ? children.map(c => c.textContent).join(', ') : text; },
+        set textContent(v) { text = String(v).slice(0, 200); if (tag === 'ul') children.length = 0; },
+        value: '',
+        addEventListener(type, fn) { (on[type] ??= []).push(fn); },
+        append(child) { if (++items > 50) throw new Error('Too many items on the screen.'); children.push(child); },
+        fire(type, event) { (on[type] ?? []).forEach(fn => fn(event)); return Boolean(on[type]); },
+      });
+    };
+    const parts = { '#title': element('h1'), '#count': element('p'), '#list': element('ul'), '#fruit': element('input'), '#add': element('button'), '#form': element('form') };
+    parts['#title'].textContent = 'Closed';
+    parts['#count'].textContent = '0';
+    return { parts, document: Object.freeze({ querySelector: s => parts[s] ?? null, createElement: tag => element(String(tag)) }) };
+  }
+
+  self.onmessage = async ({ data: { code, trace, actions } }) => {
     self.onmessage = null;
     let lines = 0;
     const log = hush((...args) => {
@@ -199,6 +220,8 @@
       }
       extra.__f = report;
       Object.assign(extra, { setTimeout: later, fetch: fakeFetch });
+      const page = actions && screen();
+      if (page) { extra.document = page.document; waits = true; }
       source += "\n;__f(typeof batch === 'undefined' ? undefined : batch, typeof output === 'undefined' ? undefined : output);";
       ['filter', 'map', 'forEach'].forEach(watch);
       new Function('console', ...Object.keys(extra), '"use strict";\n' + source)(Object.freeze({ log }), ...Object.values(extra));
@@ -209,6 +232,19 @@
         if (!next) break;
         clock = next.at;
         next.fn();
+      }
+      if (page) {
+        for (const a of actions) {
+          const target = page.parts[a.target];
+          if (a.type === 'input') { target.value = a.value; continue; }
+          let stopped = false;
+          const heard = target.fire(a.type, Object.freeze({ type: a.type, target, preventDefault() { stopped = true; } }));
+          log(`User: ${a.type} on ${a.target}${heard ? '' : ' (nothing was listening)'}`);
+          if (a.type === 'submit' && !stopped) log('The page reloaded and lost its changes. Call event.preventDefault().');
+          await tick();
+          if (rejected) throw rejected.error;
+        }
+        for (const id of ['#title', '#count', '#list']) log(`Screen ${id}: ${page.parts[id].textContent || '(empty)'}`);
       }
       drained = true;
       if (last) record(0, 'Finished', last);

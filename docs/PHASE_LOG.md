@@ -25,3 +25,4 @@
 - Speed slider removed; robot steps are paced to the animation. UI-4 conditions group built; manual gate open. Filter/map groups and 9b not started.
 - UI-4 filter group built (filter-map); manual gate open. Map group and 9b not started.
 - UI-4 map group built (f-map juicer); manual gate open. 9b not started.
+- Phase 9b: built (practice screen shown as console lines, four DOM/events/forms lessons); manual test pending.

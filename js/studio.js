@@ -92,7 +92,7 @@ export function mountStudio(main, lesson, repo, lessons) {
   // Lessons without a stored expected output are compared with what their solution prints.
   const printed = code => new Promise(done => { const out = []; let made; run(code, e => {
     if (e.type === 'log') out.push(e.text); else if (e.type === 'factory') made = e.result.output;
-    else if (!['op', 'item', 'step', 'limit'].includes(e.type)) done(e.type === 'done' ? { out, made } : null); }, true); });
+    else if (!['op', 'item', 'step', 'limit'].includes(e.type)) done(e.type === 'done' ? { out, made } : null); }, true, lesson.actions); });
   const DUMP = '\ninventory.forEach(r => console.log(r.id, r.quantity, r.expiryDate));\nconsole.log("shipments");\nshipments.forEach(s => console.log(s.id, s.inventoryRecordId, s.quantity, s.shippedAt));';
   async function judge(code, prediction, logged, made, failed) {
     let want = lesson.expectedOutput, out = logged;
@@ -389,7 +389,7 @@ export function mountStudio(main, lesson, repo, lessons) {
       if (cut) logs.forEach(l => { l.at = Math.min(l.at, steps.length - 1); });
       ran = code; cut = Boolean(cut);
       go(0); if (auto) play();
-    }, true);
+    }, true, lesson.actions);
     cut = false;
   }
 

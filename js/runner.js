@@ -7,7 +7,7 @@ onmessage = e => {
   const worker = new Worker(URL.createObjectURL(new Blob([e.data.source], { type: 'text/javascript' })));
   worker.onmessage = m => parent.postMessage(m.data, '*');
   worker.onerror = () => parent.postMessage({ type: 'error', kind: 'runtime', text: 'The run could not continue.' }, '*');
-  worker.postMessage({ code: e.data.code, trace: e.data.trace });
+  worker.postMessage({ code: e.data.code, trace: e.data.trace, actions: e.data.actions });
 };
 <\/script>`;
 
@@ -19,7 +19,7 @@ const loadSource = () => sourcePromise ??= Promise.all(['js/vendor/acorn.js', 'j
 })).then(parts => parts.join('\n;\n')).catch(e => { sourcePromise = undefined; throw e; });
 
 // Every run gets a new frame and worker, so nothing carries over.
-export function run(code, onEvent, trace = false) {
+export function run(code, onEvent, trace = false, actions) {
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts');
   frame.hidden = true;
@@ -43,7 +43,7 @@ export function run(code, onEvent, trace = false) {
     addEventListener('message', receive);
     frame.onload = () => {
       timer = setTimeout(() => finish({ type: 'error', kind: 'timeout', text: `Stopped after ${TIME_LIMIT_MS / 1000} seconds. Check your loop condition.` }), TIME_LIMIT_MS);
-      frame.contentWindow.postMessage({ source, code, trace }, '*');
+      frame.contentWindow.postMessage({ source, code, trace, actions }, '*');
     };
     frame.srcdoc = FRAME;
     document.body.append(frame);

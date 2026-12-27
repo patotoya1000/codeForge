@@ -53,7 +53,7 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
   for (let rx = 18; rx < W - 18; rx += 22) rect('#0f172a', rx, 17, 4, 2);
 
   // Wooden crate storage section
-  if (!sort.juice) text(sort.branch ? 'FRUIT TO CHECK' : 'CRATE STORAGE  batch[i]', 104, TOP - 8, '#fbbf24');
+  text(sort.branch ? 'FRUIT TO CHECK' : 'CRATE STORAGE  batch[i]', 104, TOP - 8, '#fbbf24');
   const gone = new Set([...accepted, ...rejected].map(f => f.from).filter(v => v !== undefined));
 
   belt.forEach((label, i) => {
@@ -151,7 +151,7 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
   zones.forEach(([title, test, list, left, light, drawContainer]) => {
     text(title, left + 34, TOP - 10, light, 8);
     drawContainer(left, TOP, 68, zoneH);
-    text(sort.branch ? (test === 'true' ? 'accept' : 'reject') : `test: ${test}`, left + 34, TOP + 12, '#f8fafc', 7);
+    if (!sort.juice) text(sort.branch ? (test === 'true' ? 'accept' : 'reject') : `test: ${test}`, left + 34, TOP + 12, '#f8fafc', 7);
     list.forEach((f, i) => {
       let x = left + 2 + (i % 2) * 32;
       let y = TOP + 20 + Math.floor(i / 2) * 32;
