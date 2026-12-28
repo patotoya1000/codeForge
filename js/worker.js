@@ -121,28 +121,42 @@
     let shipped;
     try { shipped = plain(scopes[0][1].shipments?.()); } catch { /* not set yet */ }
     const queue = timers.map(t => t.at);
-    if (line === 0 && waits) { last = scopes; note = timers.length || !drained ? 'Main code done. Waiting tasks run next' : 'Finished'; }
-    send({ type: 'step', step: { line, note, queue, scopes: frames, hidden, stock, shipped, out, idx } });
+    const timerList = timers.map(t => ({ id: t.id, due: t.at, label: t.label }));
+    const fetchList = fetches.map(f => ({ ...f }));
+    const dom = page ? page.snapshot(lastAction) : undefined;
+    if (line === 0 && waits && !note) { last = scopes; note = timers.length || !drained ? 'Main code done. Waiting tasks run next' : 'Finished'; }
+    else if (line === 0 && waits) { last = scopes; }
+    send({ type: 'step', step: { line, note, queue, clock, timers: timerList, fetches: fetchList, dom, scopes: frames, hidden, stock, shipped, out, idx } });
   }
   // Timers run on a virtual clock: a long delay plays at once but keeps its order.
   const realTimeout = self.setTimeout.bind(self);
   const tick = () => new Promise(r => realTimeout(r, 0));
-  const timers = [];
-  let clock = 0, made = 0, rejected;
-  const later = (fn, delay = 0) => {
+  const timers = [], fetches = [];
+  let clock = 0, made = 0, rejected, page = null, lastAction = null;
+  const later = (fn, delay = 0, label = '') => {
     if (typeof fn !== 'function') throw new TypeError('setTimeout needs a function.');
     if (++made > 100) throw new Error('Too many timers (more than 100).');
-    timers.push({ at: clock + Math.max(0, Number(delay) || 0), id: made, fn });
+    timers.push({ at: clock + Math.max(0, Number(delay) || 0), id: made, fn, label });
     timers.sort((a, b) => a.at - b.at || a.id - b.id);
     return made;
   };
   // A practice server. Nothing leaves the browser.
   const PAGES = { '/fruits': ['Apple', 'Banana'], '/stock': { Apple: 4, Banana: 0 } };
-  const fakeFetch = url => new Promise((done, fail) => later(() => {
-    if (url === '/offline') return fail(new TypeError('Failed to fetch'));
-    const found = Object.hasOwn(PAGES, url);
-    done({ ok: found, status: found ? 200 : 404, json: () => Promise.resolve(found ? JSON.parse(JSON.stringify(PAGES[url])) : null) });
-  }, 100));
+  const fakeFetch = url => {
+    const req = { id: fetches.length + 1, url: String(url), status: 'pending', ok: null };
+    fetches.push(req);
+    return new Promise((done, fail) => later(() => {
+      if (url === '/offline') {
+        req.status = 'ERR'; req.ok = false;
+        if (last) record(0, `fetch(${url}) failed`, last);
+        return fail(new TypeError('Failed to fetch'));
+      }
+      const found = Object.hasOwn(PAGES, url);
+      req.status = found ? 200 : 404; req.ok = found;
+      if (last) record(0, `fetch(${url}) -> ${req.status}`, last);
+      done({ ok: found, status: req.status, json: () => Promise.resolve(found ? JSON.parse(JSON.stringify(PAGES[url])) : null) });
+    }, 100, `fetch ${url}`));
+  };
   self.addEventListener('unhandledrejection', e => { e.preventDefault(); rejected ??= { error: e.reason }; });
   const tracers = {
     __s: record,
@@ -200,7 +214,14 @@
     const parts = { '#title': element('h1'), '#count': element('p'), '#list': element('ul'), '#fruit': element('input'), '#add': element('button'), '#form': element('form') };
     parts['#title'].textContent = 'Closed';
     parts['#count'].textContent = '0';
-    return { parts, document: Object.freeze({ querySelector: s => parts[s] ?? null, createElement: tag => element(String(tag)) }) };
+    const snapshot = action => ({
+      title: parts['#title'].textContent,
+      count: parts['#count'].textContent,
+      list: parts['#list'].textContent ? parts['#list'].textContent.split(', ') : [],
+      input: parts['#fruit'].value,
+      action: action ? { ...action } : null,
+    });
+    return { parts, snapshot, document: Object.freeze({ querySelector: s => parts[s] ?? null, createElement: tag => element(String(tag)) }) };
   }
 
   self.onmessage = async ({ data: { code, trace, actions } }) => {
@@ -224,7 +245,7 @@
       }
       extra.__f = report;
       Object.assign(extra, { setTimeout: later, fetch: fakeFetch });
-      const page = actions && screen();
+      page = actions && screen();
       if (page) { extra.document = page.document; waits = true; }
       source += "\n;__f(typeof batch === 'undefined' ? undefined : batch, typeof output === 'undefined' ? undefined : output);";
       ['filter', 'map', 'forEach'].forEach(watch);
@@ -240,16 +261,26 @@
       if (page) {
         for (const a of actions) {
           const target = page.parts[a.target];
-          if (a.type === 'input') { target.value = a.value; continue; }
+          if (a.type === 'input') {
+            target.value = a.value;
+            lastAction = { type: 'input', target: a.target, value: a.value };
+            if (trace && last) record(0, `User typed "${a.value}" into ${a.target}`, last);
+            continue;
+          }
           let stopped = false;
+          lastAction = { type: a.type, target: a.target, heard: null, reloaded: false };
           const heard = target.fire(a.type, Object.freeze({ type: a.type, target, preventDefault() { stopped = true; } }));
+          lastAction.heard = heard;
+          lastAction.reloaded = a.type === 'submit' && !stopped;
           log(`User: ${a.type} on ${a.target}${heard ? '' : ' (nothing was listening)'}`);
           if (a.type === 'submit' && !stopped) log('The page reloaded and lost its changes. Call event.preventDefault().');
+          if (trace && last) record(0, `User: ${a.type} on ${a.target}${heard ? '' : ' (no listener)'}`, last);
           await tick();
           if (rejected) throw rejected.error;
         }
         for (const id of ['#title', '#count', '#list']) log(`Screen ${id}: ${page.parts[id].textContent || '(empty)'}`);
       }
+      lastAction = null;
       drained = true;
       if (last) record(0, 'Finished', last);
       send({ type: 'done' });

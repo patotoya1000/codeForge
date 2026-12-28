@@ -4,6 +4,7 @@
  "lessons": [
   {
    "id": "a-timer",
+   "visual": "async",
    "contentVersion": 1,
    "title": "Wait your turn",
    "objective": "Wait your turn",
@@ -26,6 +27,7 @@
   },
   {
    "id": "a-promise",
+   "visual": "async",
    "contentVersion": 1,
    "title": "A promise",
    "objective": "A promise",
@@ -49,6 +51,7 @@
   },
   {
    "id": "a-await",
+   "visual": "async",
    "contentVersion": 1,
    "title": "Await in order",
    "objective": "Await in order",
@@ -71,6 +74,7 @@
   },
   {
    "id": "a-fetch",
+   "visual": "async",
    "contentVersion": 1,
    "title": "Ask the server",
    "objective": "Ask the server",
@@ -94,6 +98,7 @@
   },
   {
    "id": "d-text",
+   "visual": "dom",
    "contentVersion": 1,
    "title": "Change the sign",
    "objective": "Change the sign",
@@ -116,6 +121,7 @@
   },
   {
    "id": "d-click",
+   "visual": "dom",
    "contentVersion": 1,
    "title": "Count the clicks",
    "objective": "Count the clicks",
@@ -151,6 +157,7 @@
   },
   {
    "id": "d-list",
+   "visual": "dom",
    "contentVersion": 1,
    "title": "Fill the shelf",
    "objective": "Fill the shelf",
@@ -192,6 +199,7 @@
   },
   {
    "id": "d-form",
+   "visual": "dom",
    "contentVersion": 1,
    "title": "Send the order",
    "objective": "Send the order",

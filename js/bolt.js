@@ -3,7 +3,7 @@ const names = list => list.join(' and ');
 
 export function judgeSort(items) {
   const call = items.find(i => i.method === 'filter')?.call;
-  if (!call) return 'No filter ran, so I had nothing to sort. Use batch.filter(...).';
+  if (!call) return 'No filter ran, so I had nothing to sort. Use .filter(...).';
   const list = items.filter(i => i.call === call);
   const bad = list.filter(i => i.result && i.input.includes('(damaged)')).map(i => i.input.split(' (')[0]);
   const lost = list.filter(i => !i.result && !i.input.includes('(damaged)')).map(i => i.input);

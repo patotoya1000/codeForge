@@ -1,12 +1,15 @@
-// Sorting-robot scene: overhead gantry rail, smoothly gliding claw arm, wooden crates batch[i], cardboard box and reject bin.
+// Sorting-robot scene: overhead gantry rail, smoothly gliding claw arm, wooden crates, cardboard box and reject bin.
 import { draw, spriteFor } from './pixel.js';
 
 const W = 360, TOP = 82;
 const crate = i => [6 + (i % 3) * 68, TOP + Math.floor(i / 3) * 68];
 export const robotHeight = n => TOP + Math.max(2, Math.ceil((n || 0) / 3)) * 68 + 20;
 
+const JUICE_COLORS = { apple: '#d93a32', orange: '#f28c18', banana: '#ffd62e', mango: '#fb923c', kiwi: '#3f9b4b' };
+
 // Persistent arm position so the carriage glides gracefully between crates and boxes without teleporting.
 let armPos = { x: 30, y: 50 };
+export function resetRobot() { armPos = { x: 30, y: 50 }; }
 
 export function paintRobot(ctx, sort, y0, slide, still, hits) {
   const belt = Array.isArray(sort?.belt) ? sort.belt : [];
@@ -30,7 +33,12 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
   };
   const fruit = (label, x, y, note) => {
     const rx = Math.round(x), ry = Math.round(y);
-    draw(ctx, spriteFor(label), rx, y0 + ry);
+    const key = spriteFor(label);
+    draw(ctx, key, rx, y0 + ry);
+    if (key === 'juice') {
+      const flavor = Object.keys(JUICE_COLORS).find(k => String(label).toLowerCase().includes(k));
+      if (flavor) { ctx.fillStyle = JUICE_COLORS[flavor]; ctx.fillRect(rx + 8, y0 + ry + 12, 16, 16); }
+    }
     if (String(label).includes('(damaged)')) {
       rect('#1e1b4b', rx + 16, ry + 16, 8, 8);
       rect('#f43f5e', rx + 18, ry + 18, 4, 4);
@@ -53,12 +61,12 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
   for (let rx = 18; rx < W - 18; rx += 22) rect('#0f172a', rx, 17, 4, 2);
 
   // Wooden crate storage section
-  text(sort.branch ? 'FRUIT TO CHECK' : 'CRATE STORAGE  batch[i]', 104, TOP - 8, '#fbbf24');
+  const storageTitle = sort.branch ? 'FRUIT TO CHECK' : `CRATE STORAGE  ${sort.varName || 'batch'}[i]`;
+  text(storageTitle, 104, TOP - 8, '#fbbf24');
   const gone = new Set([...accepted, ...rejected].map(f => f.from).filter(v => v !== undefined));
 
   belt.forEach((label, i) => {
     const [x, y] = crate(i);
-    const bad = /\((damaged|unripe)\)/.test(label);
     const active = i === sort.current;
 
     rect('#020617', x + 2, y + 2, 62, 64);
@@ -91,26 +99,20 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
 
   // Helper: Open-top corrugated cardboard shipping box
   const drawCardboardBox = (left, top, w, bh) => {
-    // Wooden pallet underneath
     rect('#451a03', left - 2, top + bh, w + 4, 5);
     rect('#78350f', left, top + bh + 1, 12, 3);
     rect('#78350f', left + w / 2 - 6, top + bh + 1, 12, 3);
     rect('#78350f', left + w - 12, top + bh + 1, 12, 3);
-    // Open angled flaps at top
     rect('#b45309', left - 4, top - 6, 16, 7);
     rect('#d97706', left - 3, top - 5, 14, 5);
     rect('#b45309', left + w - 12, top - 6, 16, 7);
     rect('#d97706', left + w - 11, top - 5, 14, 5);
-    // Dark box interior behind front lip
     rect('#451a03', left, top, w, bh);
     rect('#78350f', left + 2, top + 2, w - 4, 14);
-    // Front cardboard panel
     rect('#d97706', left + 2, top + 14, w - 4, bh - 16);
-    rect('#b45309', left + 2, top + 14, w - 4, 2); // fold shadow
-    // Packing tape strip down center
+    rect('#b45309', left + 2, top + 14, w - 4, 2);
     rect('#fef3c7', left + w / 2 - 5, top + 14, 10, bh - 16);
     rect('#fde68a', left + w / 2 - 4, top + 14, 8, bh - 16);
-    // Small green shipping sticker
     rect('#059669', left + 6, top + bh - 18, 14, 10);
     rect('#ecfdf5', left + 9, top + bh - 13, 3, 2);
     rect('#ecfdf5', left + 12, top + bh - 15, 3, 4);
@@ -118,30 +120,24 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
 
   // Helper: Industrial ribbed metal reject bin
   const drawRejectBin = (left, top, w, bh) => {
-    // Ground shadow
     rect('#020617', left + 2, top + bh, w - 4, 4);
-    // Wide flared rim/lip at top
     rect('#1e293b', left - 3, top - 2, w + 6, 9);
     rect('#475569', left - 2, top - 1, w + 4, 5);
-    // Dark interior opening
     rect('#0f172a', left + 2, top + 5, w - 4, 8);
-    // Tapered metal bin body
     rect('#334155', left + 2, top + 11, w - 4, bh - 11);
     rect('#475569', left + 5, top + 13, w - 10, bh - 15);
-    // Vertical structural ribs
     for (let rx = left + 12; rx < left + w - 10; rx += 14) {
       rect('#1e293b', rx, top + 15, 3, bh - 19);
       rect('#64748b', rx + 3, top + 15, 2, bh - 19);
     }
-    // Red hazard band & X mark
     rect('#9f1239', left + 5, top + bh - 20, w - 10, 12);
     rect('#f43f5e', left + 5, top + bh - 19, w - 10, 2);
     text('X', left + w / 2, top + bh - 11, '#ffe4e6', 8);
   };
 
   let held;
-  let headStatus = null; // { text, colour }
-  let scanLine = null;   // { x, y, progress }
+  let headStatus = null;
+  let scanLine = null;
   const zoneH = h - TOP - 24;
   const zones = [
     ['ACCEPTED BOX', 'true', accepted, 214, '#34d399', drawCardboardBox],
@@ -164,25 +160,21 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
         const t = 1 - clampedSlide;
         const ease = v => v < 0.5 ? 2 * v * v : 1 - Math.pow(-2 * v + 2, 2) / 2;
         if (t < 0.25) {
-          // Phase 1: Scan the fruit in place before lifting
           x = startX;
           y = startY;
           headStatus = { text: 'SCAN', colour: '#38bdf8' };
           scanLine = { x: startX, y: startY, progress: t / 0.25 };
         } else if (t < 0.42) {
-          // Phase 2: Lift straight up while displaying decision
           const u = ease((t - 0.25) / 0.17);
           x = startX;
           y = startY + (liftY - startY) * u;
           headStatus = { text: isBad ? 'BAD' : 'GOOD', colour: isBad ? '#fb7185' : '#34d399' };
         } else if (t < 0.80) {
-          // Phase 3: Slide slowly across the gantry rail
           const u = ease((t - 0.42) / 0.38);
           x = startX + (endX - startX) * u;
           y = liftY;
           headStatus = { text: isBad ? 'BAD' : 'GOOD', colour: isBad ? '#fb7185' : '#34d399' };
         } else {
-          // Phase 4: Lower straight down into box/bin
           const u = ease((t - 0.80) / 0.20);
           x = endX;
           y = liftY + (endY - liftY) * u;
@@ -209,7 +201,6 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
     armPos.x = target[0];
     armPos.y = target[1];
   } else {
-    // Slower, deliberate robotic gliding
     armPos.x += (target[0] - armPos.x) * (held ? 0.22 : 0.08);
     armPos.y += (target[1] - armPos.y) * (held ? 0.22 : 0.08);
   }
@@ -217,7 +208,6 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
   const cx = Math.round(armPos.x + 16);
   const tip = Math.max(34, Math.round(armPos.y - 8));
 
-  // Scanning laser beam when inspecting a fruit
   if (scanLine) {
     const sy = scanLine.y + Math.sin(scanLine.progress * Math.PI * 3) * 12;
     ctx.fillStyle = 'rgba(56, 189, 248, 0.22)';
@@ -225,7 +215,6 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
     rect('#38bdf8', cx - 18, sy + 12, 36, 2);
   }
 
-  // Carriage housing + LED display screen on head
   rect('#0284c7', cx - 18, 2, 36, 24);
   rect('#0f172a', cx - 15, 5, 30, 18);
   if (headStatus) {
@@ -234,11 +223,9 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
     rect('#fef08a', cx - 4, 12, 8, 5);
   }
 
-  // Telescoping shaft
   rect('#64748b', cx - 4, 26, 8, Math.max(0, tip - 26));
   rect('#cbd5e1', cx - 1, 26, 2, Math.max(0, tip - 26));
 
-  // Claw head + dynamic fingers
   rect('#334155', cx - 16, tip, 32, 6);
   rect('#94a3b8', cx - 14, tip + 1, 28, 4);
   const spread = held ? 10 : 15;
