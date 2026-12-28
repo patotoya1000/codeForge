@@ -264,6 +264,7 @@
     },
     {
       "id": "scope",
+      "visual": "rooms",
       "contentVersion": 1,
       "title": "Inside the Machine",
       "concepts": [
@@ -293,6 +294,7 @@
         "undefined"
       ],
       "guide": {
+        "parts": [["What", "Scope is the area where a name can be seen. Think of rooms: each function is a room inside a bigger one."], ["Gives back", "Scope does not give back a value. It decides which names your code can read. To get something out of a function, return it."], ["Line by line", "const bakery = \"Sun\";      // outer room\nfunction bake() {\n  const tray = 6;          // inside bake only\n  console.log(bakery);     // looking out works\n}\nbake();\nconsole.log(typeof tray);  // looking in does not: undefined"], ["Mistake", "Expecting a name made inside a function to exist after the call. It stays inside that function."], ["Try", "Print the inner name from outside, without typeof. Predict what happens, then press Play."]],
         "what": "Scope is where a name can be seen. A name made inside a function exists only there. Code inside can still see names made outside.",
         "example": "const shop = \"A\";\nfunction show() {\n  const item = \"pen\"; // only inside show\n  return shop;\n}",
         "steps": [

@@ -1,4 +1,4 @@
-// Left navigation drawer. A modal dialog gives focus trapping, Escape and focus return.
+// Right-side navigation drawer. A modal dialog gives focus trapping, Escape and focus return.
 const menu = document.querySelector('#menu'), drawer = document.querySelector('#navdrawer');
 menu.addEventListener('click', () => {
   const tools = document.querySelector('#tools[aria-expanded=true]');

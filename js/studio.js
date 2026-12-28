@@ -397,7 +397,47 @@ export function mountStudio(main, base, repo, lessons, number) {
     $('#text').replaceChildren(...(lines.length ? lines : ['No function call yet']).map(t => make('li', t)));
   }
 
+  // Scope as rooms: inner rooms can look out, but nobody outside can look into a closed one.
+  function paintRooms() {
+    const { scopes, hidden } = steps[at];
+    const closed = new Map();
+    for (const h of hidden) {
+      const [, name, room] = h.match(/^(.*) \(belongs to (.*)\)$/) ?? [];
+      if (room && !scopes.some(f => f.label === room)) closed.set(room, [...(closed.get(room) ?? []), name]);
+    }
+    const lost = at === steps.length - 1 ? error?.match(/(\S+) is not defined/)?.[1] : undefined;
+    const own = f => 26 + Math.max(1, f.vars.length) * 16;
+    const height = scopes.reduce((sum, f) => sum + own(f) + 8, 0) + closed.size * 44 + (lost ? 20 : 0) + 8;
+    canvas.width = W * 2; canvas.height = height * 2; ctx.scale(2, 2);
+    hits = [];
+    const box = (color, x, y, w, h) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+    const say = (t, x, y, color = '#fff', size = 12) => { ctx.fillStyle = color; ctx.font = `bold ${size}px monospace`; ctx.fillText(t.length > 40 ? `${t.slice(0, 39)}…` : t, x, y); };
+    box('#14202b', 0, 0, W, height);
+    const show = v => v.type === 'function' ? 'a function' : v.value === 'not set yet' ? 'not set yet' : v.value.replace(/#\d+ /g, '');
+    let y = 4;
+    scopes.forEach((f, i) => {
+      const x = 4 + i * 12, w = W - x * 2, h = scopes.slice(i).reduce((sum, s) => sum + own(s) + 8, 0) - 4 + (i ? 0 : closed.size * 44);
+      const here = i === scopes.length - 1;
+      box(here ? '#ffd62e' : '#8fa3ad', x, y, w, h); box('#2b3a48', x + 3, y + 3, w - 6, h - 6);
+      say(`${f.label}${here ? ' (you are here)' : ''}`, x + 10, y + 18, here ? '#ffd62e' : '#cfe0ee');
+      f.vars.forEach((v, k) => say(`${v.name} = ${show(v)}`, x + 16, y + 36 + k * 16));
+      if (!f.vars.length) say('no names here', x + 16, y + 36, '#8fa3ad', 11);
+      y += own(f) + 8;
+    });
+    for (const [room, names] of closed) {
+      const bad = names.includes(lost);
+      box(bad ? '#ff5a52' : '#5b7083', 16, y, W - 32, 40); box('#14202b', 19, y + 3, W - 38, 34);
+      say(`${room} (closed)`, 26, y + 17, '#9fb3c8', 11);
+      say(`cannot see in: ${names.join(', ')}`, 26, y + 32, bad ? '#ff8a80' : '#9fb3c8', 11);
+      y += 44;
+    }
+    if (lost) say(`${lost} cannot be seen from here`, 10, height - 8, '#ff8a80');
+    $('#text').replaceChildren(...[...scopes.map((f, i) => `${f.label}${i === scopes.length - 1 ? ' (you are here)' : ''}: ${f.vars.map(v => `${v.name} = ${show(v)}`).join(', ') || 'no names'}`),
+      ...[...closed].map(([room, names]) => `${room} is closed: cannot see ${names.join(', ')}`), ...(lost ? [`${lost} cannot be seen from here`] : [])].map(t => make('li', t)));
+  }
+
   function paint(slide) {
+    if (lesson.visual === 'rooms') return paintRooms();
     if (lesson.visual === 'function') return paintFunction(slide);
     if (lesson.visual === 'carousel') return paintCarousel(slide);
     if (lesson.visual === 'switch') return paintSwitch(slide);

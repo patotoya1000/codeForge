@@ -57,12 +57,18 @@ The switch replaces the sorting arm on this lesson; Bolt stays.
 
 ## Practice problems (every lesson, a batch per phase)
 Each lesson gets Predict, Fix it and Build in `data/activities.json`. Lesson text must use a different example from the answer.
-Done: `variables`, `conditions`, `loops`, `functions`, `f-foreach`. Later phases add theirs with the visual; remaining lessons follow.
+Done: `variables`, `conditions`, `loops`, `functions`, `f-foreach`, `scope`. Later phases add theirs with the visual; remaining lessons follow.
 - [ ] A wrong prediction does not pass
 - [ ] Build problems fail when only the sample input is handled
 - [ ] No lesson text shows the answer
 
-### V-6 onward: one idea at a time, in the table's order
+### V-6: scope on `scope` (built, manual gate open)
+- [ ] The function's room appears inside Global only while it runs
+- [ ] After the call the room is closed and its names are listed without values
+- [ ] Reading an inner name from outside turns the closed room red
+- [ ] The side menu opens from the right
+
+### V-7 onward: one idea at a time, in the table's order
 - [ ] Each passes a manual check with correct and wrong code
 
 Reviewer / date / browser:

@@ -60,8 +60,8 @@ main.drawer-open .controls{bottom:40vh}
 .bolt .who { font-weight: 700; }
 
 header{justify-content:flex-start;align-items:center}
-header button{margin:0}
-#navdrawer{margin:0 auto 0 0;height:100dvh;max-height:100dvh;width:16rem;border:0;border-right:6px solid var(--belt);background:var(--panel);color:var(--ink)}
+header button{margin:0 0 0 auto}
+#navdrawer{margin:0 0 0 auto;height:100dvh;max-height:100dvh;width:16rem;border:0;border-left:6px solid var(--belt);background:var(--panel);color:var(--ink)}
 #navdrawer::backdrop{background:rgba(0,0,0,.45)}
 #navdrawer nav{flex-direction:column}
 .bolt-toggle{display:none}
