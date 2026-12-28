@@ -49,3 +49,4 @@ Learn/Hint side sheets, prediction prompt on Play, code drawer, full-width stage
 ## Landscape scene (w-find)
 Wide canvas fitted to screen height, code slides over, Full view uses browser full screen. Manual check: open.
 - Phase 4b built (inspection line for `filter`: in-between values from the run, guess prompt, click-to-damage; Bolt avatar and crate label fixed); tests/inspect_line.py passed in Chromium; manual gate open. Built before Phases 1-4 at the developer's request. factory.py, guide.py, persist.py and switch.py fail as they did before this change.
+- Enhancement Phase 1 (stabilise): repaired factory.py, guide.py, persist.py and switch.py; added tests/all.py and tools/lessons_doc.py; updated Curriculum page, README and LESSONS.md. Developer review open. Phase 4b manual check still open.

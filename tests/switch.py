@@ -14,5 +14,6 @@ with sync_playwright() as p:
         text = page.text_content('#text')
         bad += [(name, w) for w in [f'Switch: {side} side', f'Printed: {word}'] if w not in text]
         print(name, '|', page.text_content('.bolt .say'))
-        page.click('#tools'); page.locator('canvas').screenshot(path=f'/tmp/sw_{name}.png'); page.close()
+        page.click('#tools'); page.locator('.plant > canvas').screenshot(path=f'/tmp/sw_{name}.png'); page.close()
     print('bad:', bad, 'errors:', errors); b.close()
+    if bad or errors: raise SystemExit(1)

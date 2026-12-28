@@ -10,26 +10,27 @@ Tags: **Factory** (in the simulation), **Lab** (focused experiment), **Later** (
 | if/else, logical operators | Factory | conditions |
 | switch, do...while | Later | - |
 | for | Factory | loops |
-| while, break, continue | Factory | planned |
+| while, break, continue | Factory | planned (enhancement Phase 7) |
 | Functions, parameters, return | Factory | functions |
 | Arrow functions | Factory | filter-map |
 | Scope | Factory | scope |
-| Hoisting, closures, recursion, this | Later | - |
+| Hoisting, closures, recursion | Later | - |
 | Arrays: index, push/pop | Factory | arrays |
 | filter, map | Factory | filter-map |
-| find, reduce, forEach | Factory | planned (Phases 4-5) |
+| find, reduce, forEach | Factory | w-find, w-total, f-foreach |
 | some/every, sort, slice/splice | Later | - |
 | Objects, references, spread | Factory | objects |
-| Destructuring, optional chaining, nullish | Factory | planned (Phase 5) |
-| Map, Set | Lab | planned (Phase 5) |
+| Destructuring, rest | Factory | w-unpack |
+| Map, Set | Factory | w-map, w-types |
 | WeakMap, WeakSet | Later | - |
-| JSON, localStorage | Factory | planned (Phase 6) |
+| JSON, localStorage | Later | - (progress saving uses it, no lesson yet) |
 | sessionStorage, IndexedDB | Later | - |
-| throw, try/catch/finally | Factory | planned (Phase 8) |
-| DOM, events, forms | Lab | Phase 9 |
-| Timers, promises, async, fetch, event loop | Lab | Phase 9 |
-| Classes, prototypes, iterators, generators, Symbol, regex, modules | Later | Phase 10 |
-| Debugging, tests, npm, APIs, security | Later | Phase 10 |
+| throw, try/catch/finally | Factory | e-throw, e-catch, e-finally, e-batch |
+| DOM, events, forms | Lab | d-text, d-click, d-list, d-form |
+| Timers, promises, async, fetch, event loop | Lab | a-timer, a-promise, a-await, a-fetch |
+| Classes, this, inheritance | Lab | c-class, c-method, c-extends |
+| Prototypes, iterators, generators, Symbol, regex, modules | Later | - |
+| Debugging, tests, npm, APIs, security | Later | - |
 | Web Workers, File, Clipboard, URL, Canvas APIs | Later | - |
 
 ## Language vs browser APIs

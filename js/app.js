@@ -76,10 +76,12 @@ const coverage = () => `<h1>Curriculum</h1><div class="panel"><table>
 <tr><td>Variables, types, operators, conditions, loops</td><td>Fruit Factory</td></tr>
 <tr><td>Functions, scope, arrays, objects, filter, map</td><td>Fruit Factory</td></tr>
 <tr><td>Errors: throw, try, catch, finally</td><td>Quality control</td></tr>
-<tr><td>Map, Set</td><td>Lab (planned)</td></tr>
+<tr><td>Arrays: find, reduce; Map, Set; destructuring, spread</td><td>Warehouse</td></tr>
+<tr><td>Picking, checking and deducting orders</td><td>Shipping dock</td></tr>
 <tr><td>Timers, promises, async, fetch</td><td>Async lab</td></tr>
-<tr><td>DOM, events, forms</td><td>Lab (planned)</td></tr>
-<tr><td>Closures, this, classes, modules</td><td>Later</td></tr></table></div>`;
+<tr><td>DOM, events, forms</td><td>Async lab</td></tr>
+<tr><td>Classes, this, inheritance</td><td>Async lab</td></tr>
+<tr><td>JSON and localStorage, while, closures, modules</td><td>Later</td></tr></table></div>`;
 
 const limits = () => `<h1>Known limitations</h1><div class="panel"><ul>
 <li>Only a small part of JavaScript runs. Runs stop after 2 seconds or 200 lines of output.</li><li>Passing compares printed output only, so typing the answers directly would also pass.</li><li>Trace records up to 500 steps. It marks shared objects only between variables, not objects nested inside other values.</li><li>Very large memory use can still slow or crash the tab.</li><li>Progress is saved in this browser only. Clearing site data removes it, so export a backup.</li><li>There are no accounts.</li></ul></div>`;

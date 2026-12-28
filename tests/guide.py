@@ -7,7 +7,9 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e: errors.append(str(e)))
     for l in lessons:
         page.goto('about:blank'); page.goto('http://localhost:8000/#lesson-' + l['id']); page.wait_for_selector('.parts button', state='attached')
-        page.eval_on_selector('#guide', 'd => d.open = true')
+        learn = page.locator('.focus-bar button:text-is("Learn")')
+        if learn.count(): learn.click()  # focus layout keeps the guide in a side sheet
+        else: page.eval_on_selector('#guide', 'd => d.open = true')
         for name, key in [('What', 'what'), ('How', 'how'), ('Why', 'why')]:
             page.click(f'.parts button:text-is("{name}")')
             if l['guide'][key] not in page.inner_text('#guide'): bad.append((l['id'], name))
@@ -19,3 +21,4 @@ with sync_playwright() as p:
     page.route('**/data/factory.json', strip)
     page.goto('about:blank'); page.goto('http://localhost:8000/#lesson-f-map'); page.wait_for_selector('.parts button', state='attached')
     print(len(lessons), 'lessons, bad:', bad, 'parts without how/why:', page.locator('.parts button').count(), 'errors:', errors); b.close()
+    if bad or errors: raise SystemExit(1)
