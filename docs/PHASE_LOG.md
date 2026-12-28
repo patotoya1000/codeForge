@@ -42,3 +42,9 @@
 
 ## Finder scene (pilot on w-find)
 Shelf boxes with tags, scanner arm and search screen driven by real find() checks. Added `? :`. Manual check: open.
+
+## Focus layout (pilot on w-find)
+Learn/Hint side sheets, prediction prompt on Play, code drawer, full-width stage, live comparison line. Manual check: open.
+
+## Landscape scene (w-find)
+Wide canvas fitted to screen height, code slides over, Full view uses browser full screen. Manual check: open.

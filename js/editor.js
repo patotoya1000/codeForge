@@ -46,6 +46,7 @@ export function createEditor(host, value, onChange) {
   });
 
   return {
+    get line() { return activeLine; },
     mark(line) {
       activeLine = line || 0;
       if (activeLine) {

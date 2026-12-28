@@ -35,6 +35,13 @@ self.instrument = (tree, code) => {
         const inner = vars.length ? [...chain, frame(`Block (line ${line(n)})`, vars, consts(n.body))] : chain;
         return `{${statements(n.body, inner)}}`;
       }
+      case 'BinaryExpression': {
+        // Report "item.key === value" with the real values, for the comparison line.
+        const member = [n.left, n.right].find(x => x.type === 'MemberExpression' && !x.computed);
+        if (!member || !['===', '!=='].includes(n.operator)) return splice(n, chain);
+        const text = x => JSON.stringify(code.slice(x.start, x.end));
+        return `__eq(${text(n.left)},(${rw(n.left, chain, n)}),"${n.operator}",${text(n.right)},(${rw(n.right, chain, n)}),${JSON.stringify(member.property.name)})`;
+      }
       case 'IfStatement':
         return `if(${test(n.test, chain)})${body(n.consequent, chain)}` + (n.alternate ? `else ${body(n.alternate, chain)}` : '');
       case 'WhileStatement':

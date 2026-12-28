@@ -896,3 +896,27 @@ body.full main.drawer-open .plant { height: calc(64dvh - 5rem); }
   }
   .bolt:not(.open) > :not(.bolt-toggle) { display: none; }
 }
+
+/* Focus layout pilot */
+.focus-bar { display: flex; gap: .5rem; margin: .5rem 0; }
+main .studio.focus { grid-template-columns: minmax(0, 1fr); }
+main .studio.focus.code-closed { grid-template-columns: minmax(0, 1fr); }
+main .studio.focus .plant { order: -1; }
+main .studio.focus .code[hidden] { display: none; }
+main .studio.focus canvas { width: 100%; max-width: 40rem; height: auto; max-height: none; display: block; margin: 0 auto; }
+.focus-compare, .focus-line { font-family: monospace; font-size: 1rem; text-align: center; white-space: pre-wrap; }
+dialog.sheet { margin: 0 0 0 auto; width: min(30rem, 92vw); height: 100dvh; max-height: 100dvh; overflow: auto; }
+dialog.sheet::backdrop { background: rgba(0, 0, 0, .25); }
+body.full main dialog.sheet details { display: block; }
+@media (max-width: 900px) {
+  main .studio.focus { grid-template-columns: minmax(0, 1fr); }
+  dialog.sheet { margin: auto 0 0; width: 100vw; max-width: 100vw; height: 70dvh; }
+}
+@media (min-width: 901px) {
+  main .studio.focus .code { position: fixed; top: 0; right: 0; bottom: 5rem; width: min(34rem, 92vw); z-index: 30; overflow: auto; box-shadow: -8px 0 24px rgba(0, 0, 0, .35); }
+  main .studio.focus .code .editor { height: calc(100dvh - 9rem); }
+  main .studio.focus canvas { max-width: none; width: min(100%, calc((100dvh - 15rem) * 2.2)); }
+  body.full main .studio.focus canvas { width: min(100%, calc((100dvh - 13rem) * 2.2)); max-height: none; }
+  .focus-compare { display: none; }
+}
+@media (max-width: 900px) { .focus-close { display: none; } }

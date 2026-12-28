@@ -102,7 +102,7 @@
   const plain = v => !Array.isArray(v) ? undefined : v.slice(0, 30).map(r => !r || typeof r !== 'object' ? { value: show(r) }
     : Object.fromEntries(Object.keys(r).slice(0, 12).map(k => [k, r[k] !== null && ['object', 'function'].includes(typeof r[k]) ? show(r[k]) : r[k]])));
   // Latest find() check, and where the code was, so the scanner can show each one as a step.
-  let scan, here;
+  let scan, here, cmp;
   function record(line, note, scopes) {
     here = { line, scopes };
     if (++count > 500) { if (count === 501) send({ type: 'limit' }); return; }
@@ -163,6 +163,12 @@
   self.addEventListener('unhandledrejection', e => { e.preventDefault(); rejected ??= { error: e.reason }; });
   const tracers = {
     __s: record,
+    __eq: (leftText, a, op, rightText, b, key) => {
+      const result = op === '===' ? a === b : a !== b;
+      const value = v => typeof v === 'string' ? `"${v.slice(0, 20)}"` : show(v).slice(0, 20);
+      cmp = { key, text: `${leftText} ${op} ${rightText}  →  ${value(a)} ${op} ${value(b)} ${result ? '✓' : '✗'}` };
+      return result;
+    },
     __c: (line, value, scopes) => { record(line, `Condition is ${Boolean(value)}`, scopes); return value; },
     __r: (line, value, scopes) => { record(line, `Returns ${show(value, new Set(), false).slice(0, 200)}`, scopes); return value; },
   };
@@ -179,13 +185,14 @@
       if (method === 'find') {
         const id = ++calls;
         return original.call(this, (x, i, a) => {
+          cmp = undefined;
           const r = fn.call(thisArg, x, i, a);
           hush(() => {
             if (!here || typeof x?.id !== 'string') return;
             let target;
             try { target = [...here.scopes].reverse().find(([, v]) => v.id)?.[1].id(); } catch { /* not set yet */ }
             const before = scan?.call === id ? scan.checked : [];
-            scan = { call: id, target: typeof target === 'string' ? target : undefined, checked: [...before, [x.id, Boolean(r)]], done: Boolean(r) || i === a.length - 1 };
+            scan = { call: id, target: typeof target === 'string' ? target : undefined, checked: [...before, [x.id, Boolean(r), cmp]], done: Boolean(r) || i === a.length - 1 };
             record(here.line, `Checked ${x.id}: ${r ? 'match, stop here' : 'not this one'}`, here.scopes);
           })();
           return r;

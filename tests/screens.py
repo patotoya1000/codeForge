@@ -16,7 +16,7 @@ const output = names(batch);
 console.log(output);
 console.log(names(small));'''
 def play(page):
-    page.click('#play'); page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play')
+    page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text("Skip")'); page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play')
     while page.is_enabled('#fwd'): page.click('#fwd')
     page.wait_for_timeout(300)
 with sync_playwright() as p:

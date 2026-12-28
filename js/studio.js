@@ -6,6 +6,7 @@ import { sorting, branch, readFruit, judgeBranch, judgeJuice } from './sorting.j
 import { mountBolt } from './bolt.js';
 import { paintRobot, resetRobot, robotHeight, readBatch, shuffleCode, solutionFor } from './robot.js';
 import { check, TODAY } from './inventory.js';
+import { mountFocus } from './focus.js';
 import { paintFinder } from './finder.js';
 import { paintDomView } from './dom-view.js';
 import { paintAsyncView } from './async-view.js';
@@ -208,6 +209,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     v.classList.toggle('is-fail', !passed);
   }
   const editor = createEditor($('#editor'), lesson.starterCode, () => { save(); if (ran) stale(); });
+  if (lesson.visual === 'finder') mountFocus(main, editor);
   repo.getDraft(lesson.id).then(d => { if (d) { editor.value = d.code; predict.value = d.prediction; if (useRobot) idle(); } });
   predict.addEventListener('input', save);
   const stock = Boolean(lesson.warehouse) && lesson.visual !== 'refs';
@@ -787,7 +789,7 @@ export function mountStudio(main, base, repo, lessons, number) {
   });
   $('#reset').addEventListener('click', async () => { stale(); await repo.clearDraft(lesson.id); editor.value = lesson.starterCode; predict.value = ''; if (useRobot) idle(); });
   canvas.addEventListener('click', e => {
-    const box = canvas.getBoundingClientRect(), k = W / box.width;
+    const box = canvas.getBoundingClientRect(), k = canvas.width / 2 / box.width;
     const x = (e.clientX - box.left) * k, y = (e.clientY - box.top) * k;
     const hit = hits.findLast(h => x >= h.x && x < h.x + 32 && y >= h.y && y < h.y + 32);
     if (hit) {
