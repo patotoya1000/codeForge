@@ -101,7 +101,27 @@ export function mountStudio(main, base, repo, lessons, number) {
     const parts = [['What', [make('p', what)]],
       ['How', [...(how ? [make('p', how)] : []), make('pre', example), make('p', `Watch out: ${watch}`)]],
       ...(why ? [['Why', [make('p', why)]]] : [])];
-    if (lesson.guide.parts) parts.splice(0, parts.length, ...lesson.guide.parts.map(([t, v]) => [t, [make(t === 'Line by line' ? 'pre' : 'p', v)]]));
+    if (lesson.guide.parts) parts.splice(0, parts.length, ...lesson.guide.parts.map(([t, v]) => {
+      if (t !== 'Line by line') return [t, [make('p', v)]];
+      const pre = make('pre', '', 'guide-lines');
+      const lines = v.split('\n');
+      lines.forEach((txt, idx) => {
+        const span = make('span', txt + (idx < lines.length - 1 ? '\n' : ''), 'guide-line');
+        span.tabIndex = 0;
+        span.setAttribute('role', 'button');
+        span.title = 'Click to highlight a matching line in your code';
+        const jump = () => {
+          const tokens = txt.split('//')[0].match(/\b(const|let|if|else|for|function|return|forEach|console\.log)\b/g) ?? [];
+          const src = editor.value.split('\n');
+          const hit = src.findIndex(line => tokens.some(tok => line.includes(tok)));
+          editor.mark(hit !== -1 ? hit + 1 : Math.min(idx + 1, src.length));
+        };
+        span.addEventListener('click', jump);
+        span.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); jump(); } });
+        pre.append(span);
+      });
+      return [t, [pre]];
+    }));
     const bar = make('div', '', 'parts'), panels = [];
     bar.setAttribute('aria-label', 'Lesson parts');
     bar.setAttribute('role', 'group');
@@ -170,9 +190,19 @@ export function mountStudio(main, base, repo, lessons, number) {
     await repo.saveProgress(lesson.id, version, passed ? 'passed' : 'failed');
     if (stock && !lesson.shipping && !failed && steps.at(-1)?.stock) await repo.saveWarehouse(steps.at(-1).stock);
     const v = $('#verdict');
-    v.textContent = `${passed ? '✓ Passed.' : 'Not passed yet.'} You predicted: ${prediction || '(nothing)'}. Output: ${logged.join(' | ') || '(nothing)'}`;
-    if (predicting && !passed && code.trim() !== lesson.starterCode.trim()) v.textContent += ' Press Reset: this problem uses the code as given.';
-    if (!repo.isSaving()) v.textContent += ' Progress could not be saved in this browser.';
+    const diff = make('div', '', 'verdict-diff');
+    diff.append(
+      make('span', `You predicted: ${prediction || '(nothing)'}`, 'verdict-cell'),
+      make('span', `Output: ${logged.join(' | ') || '(nothing)'}`, 'verdict-cell')
+    );
+    const notes = [];
+    if (predicting && !passed && code.trim() !== lesson.starterCode.trim()) notes.push('Press Reset: this problem uses the code as given.');
+    if (!repo.isSaving()) notes.push('Progress could not be saved in this browser.');
+    v.replaceChildren(
+      make('strong', passed ? '✓ Passed.' : 'Not passed yet.', 'verdict-title'),
+      diff,
+      ...(notes.length ? [make('span', notes.join(' '), 'verdict-note')] : [])
+    );
     v.classList.toggle('is-pass', passed);
     v.classList.toggle('is-fail', !passed);
   }
@@ -279,7 +309,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     ran = ''; steps = []; items = []; logs = []; batch = []; output = error = undefined; hits = []; selectedHit = null;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     editor.mark(0);
-    $('#verdict').textContent = '';
+    $('#verdict').replaceChildren();
     $('#verdict').className = '';
     bolt?.clear();
     $('#play').disabled = false; $('#stop').disabled = true; $('#back').disabled = $('#fwd').disabled = true;

@@ -9,13 +9,34 @@ let lessons = [];
 let turn = 0;
 let active;
 
+const VISUAL_BADGE = {
+  boxes: 'Boxes', types: 'Types', switch: 'Switch', carousel: 'Loop', function: 'Machine',
+  rooms: 'Scope', refs: 'Refs', robot: 'Robot', pipeline: 'Pipeline', machine: 'forEach',
+  flow: 'Errors', async: 'Async', dom: 'Live DOM', blueprint: 'Class',
+};
+
 async function home() {
   const states = [];
   const items = await Promise.all(lessons.map(async (l, i) => {
     const { state } = await repo.getProgress(l.id, l.contentVersion);
     states[i] = state;
-    const name = l.factory || l.warehouse || l.shipping || l.errors || l.lab ? esc(l.title) : `${i + 1}. ${esc(l.title)}`;
-    return `<li>${state === 'locked' ? name : `<a href="#lesson-${l.id}">${name}</a>`}${badge(state)}</li>`;
+    const num = l.factory || l.warehouse || l.shipping || l.errors || l.lab ? '' : `${i + 1}. `;
+    const name = `${num}${esc(l.title)}`;
+    const concepts = (l.concepts ?? []).slice(0, 3).map(c => `<span class="tag">${esc(c)}</span>`).join('');
+    const vTag = VISUAL_BADGE[l.visual] ?? (l.bolt ? 'Robot' : l.shipping ? 'Shipping' : l.warehouse ? 'Warehouse' : '');
+    let dots = '';
+    if (l.activities?.length) {
+      const pStates = await Promise.all(l.activities.map((_, k) => repo.getProgress(`${l.id}~${k + 1}`, l.contentVersion)));
+      dots = `<span class="act-dots" aria-label="Practice problems">${l.activities.map((a, k) =>
+        `<a class="dot ${pStates[k].state === 'passed' ? 'done' : ''}" href="#lesson-${l.id}~${k + 1}" title="${esc(a.title)}">${pStates[k].state === 'passed' ? '✓' : '○'} ${esc(a.title)}</a>`
+      ).join('')}</span>`;
+    }
+    return `<li class="card-${state}">
+      <div class="card-top">${vTag ? `<span class="vis-pill">${esc(vTag)}</span>` : ''}${badge(state)}</div>
+      <div class="card-title">${state === 'locked' ? name : `<a href="#lesson-${l.id}">${name}</a>`}</div>
+      ${concepts ? `<div class="card-tags">${concepts}</div>` : ''}
+      ${dots}
+    </li>`;
   }));
   const basics = items.filter((_, i) => !lessons[i].factory && !lessons[i].warehouse && !lessons[i].shipping && !lessons[i].errors && !lessons[i].lab);
   const shelves = items.filter((_, i) => lessons[i].warehouse && !lessons[i].shipping);
@@ -24,10 +45,23 @@ async function home() {
   const lab = items.filter((_, i) => lessons[i].lab);
   const dock = items.filter((_, i) => lessons[i].shipping);
   const passed = states.filter(s => s === 'passed').length;
+  const nextIdx = states.findIndex(s => s === 'in_progress' || s === 'failed');
+  const firstTodo = nextIdx !== -1 ? nextIdx : states.findIndex(s => s === 'not_started');
+  const nextLesson = firstTodo !== -1 ? lessons[firstTodo] : null;
   const shelf = await repo.getWarehouse();
-  return `<h1>Fruit Factory</h1><p>Predict what the code will do, then change it. </p>
-  <p><label>Passed ${passed} of ${lessons.length} <progress max="${lessons.length}" value="${passed}"></progress></label></p>
-  ${shelf ? `<p>Saved shelves: ${shelf.records.length} products.</p>` : ''}
+  return `<section class="world-hero">
+    <div>
+      <h1>Fruit Factory</h1>
+      <p>Predict what the code will do, then run and inspect it live.</p>
+      ${nextLesson ? `<p class="hero-cta"><a class="cta-btn" href="#lesson-${nextLesson.id}">${states[firstTodo] === 'not_started' ? 'Start next' : 'Continue'}: ${esc(nextLesson.title)} →</a></p>`
+        : `<p class="hero-done">✓ All ${lessons.length} stations completed!</p>`}
+    </div>
+    <div class="hero-progress panel">
+      <div class="prog-head"><strong>Overall Progress</strong><span>${passed} / ${lessons.length}</span></div>
+      <label><span class="skip">Passed ${passed} of ${lessons.length}</span><progress max="${lessons.length}" value="${passed}"></progress></label>
+      ${shelf ? `<p class="state">Saved shelves: ${shelf.records.length} products.</p>` : ''}
+    </div>
+  </section>
   ${repo.isSaving() ? '' : '<p role="alert">This browser is not saving progress.</p>'}
   <h2>Basics</h2><ol class="line">${basics.join('')}</ol>
   <h2>Production line</h2><ul class="line">${line.join('')}</ul>
