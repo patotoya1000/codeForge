@@ -578,7 +578,7 @@ details.guide-box[open] {
   flex-direction: column;
   gap: 0.45rem;
 }
-.studio canvas {
+.studio canvas:not(.bolt-avatar) {
   display: block;
   width: 100%;
   max-height: 52vh;
@@ -872,8 +872,8 @@ body.full main { padding: 0.5rem 0.75rem; }
 body.full .studio { margin: 0; }
 body.full .editor { height: calc(100dvh - 7.5rem); }
 body.full .plant { height: calc(100dvh - 5.2rem); overflow: auto; }
-body.full .studio canvas { max-height: calc(100dvh - 12rem); }
-body.full .plant:has(.bolt) canvas { max-height: calc(100dvh - 18.5rem); }
+body.full .studio canvas:not(.bolt-avatar) { max-height: calc(100dvh - 12rem); }
+body.full .plant:has(.bolt) canvas:not(.bolt-avatar) { max-height: calc(100dvh - 18.5rem); }
 body.full main.drawer-open .editor { height: calc(64dvh - 7rem); }
 body.full main.drawer-open .plant { height: calc(64dvh - 5rem); }
 
@@ -885,7 +885,7 @@ body.full main.drawer-open .plant { height: calc(64dvh - 5rem); }
   .studio { grid-template-columns: minmax(0, 1fr); }
   .studio .plant { order: -1; }
   .editor, body.full .editor { height: 38vh; }
-  .studio canvas { max-height: 40dvh; }
+  .studio canvas:not(.bolt-avatar) { max-height: 40dvh; }
   body.full .plant { height: auto; max-height: 48dvh; }
   .transport-right { margin-left: 0; }
   .bolt-toggle { display: inline-block; margin: 0; }
@@ -903,7 +903,7 @@ main .studio.focus { grid-template-columns: minmax(0, 1fr); }
 main .studio.focus.code-closed { grid-template-columns: minmax(0, 1fr); }
 main .studio.focus .plant { order: -1; }
 main .studio.focus .code[hidden] { display: none; }
-main .studio.focus canvas { width: 100%; max-width: 40rem; height: auto; max-height: none; display: block; margin: 0 auto; }
+main .studio.focus canvas:not(.bolt-avatar) { width: 100%; max-width: 40rem; height: auto; max-height: none; display: block; margin: 0 auto; }
 .focus-compare, .focus-line { font-family: monospace; font-size: 1rem; text-align: center; white-space: pre-wrap; }
 dialog.sheet { margin: 0 0 0 auto; width: min(30rem, 92vw); height: 100dvh; max-height: 100dvh; overflow: auto; }
 dialog.sheet::backdrop { background: rgba(0, 0, 0, .25); }
@@ -915,8 +915,18 @@ body.full main dialog.sheet details { display: block; }
 @media (min-width: 901px) {
   main .studio.focus .code { position: fixed; top: 0; right: 0; bottom: 5rem; width: min(34rem, 92vw); z-index: 30; overflow: auto; box-shadow: -8px 0 24px rgba(0, 0, 0, .35); }
   main .studio.focus .code .editor { height: calc(100dvh - 9rem); }
-  main .studio.focus canvas { max-width: none; width: min(100%, calc((100dvh - 15rem) * 2.2)); }
-  body.full main .studio.focus canvas { width: min(100%, calc((100dvh - 13rem) * 2.2)); max-height: none; }
+  main .studio.focus canvas:not(.bolt-avatar) { max-width: none; width: min(100%, calc((100dvh - 15rem) * 2.2)); }
+  body.full main .studio.focus canvas:not(.bolt-avatar) { width: min(100%, calc((100dvh - 13rem) * 2.2)); max-height: none; }
   .focus-compare { display: none; }
 }
 @media (max-width: 900px) { .focus-close { display: none; } }
+
+/* Inspection line (filter) */
+.line-scan { border: 1px solid var(--line, #8fa3ad); border-radius: 8px; padding: .5rem .75rem; margin: .5rem 0; min-height: 4.5rem; }
+.line-scan p { margin: .15rem 0; }
+.line-item, .line-work { font-family: ui-monospace, monospace; }
+.line-keep, .line-leave { font-weight: 700; }
+.line-guess, .line-bench { display: flex; gap: .5rem; flex-wrap: wrap; align-items: center; }
+/* The whole working stays visible: the stage grows instead of scrolling inside itself. */
+.dom-stage.line-stage { flex: none; height: auto; max-height: none; overflow: visible; border: 0; padding: 0; background: none; }
+body.full .plant:has(.line-stage) canvas:not(.bolt-avatar) { max-height: 30dvh; }

@@ -48,6 +48,7 @@
   },
   {
    "id": "f-filter",
+   "visual": "inspect",
    "contentVersion": 1,
    "title": "Quality inspection",
    "objective": "Accept fruit with filter.",

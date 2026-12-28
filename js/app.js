@@ -12,7 +12,7 @@ let active;
 const VISUAL_BADGE = {
   boxes: 'Boxes', types: 'Types', switch: 'Switch', carousel: 'Loop', function: 'Machine',
   rooms: 'Scope', refs: 'Refs', robot: 'Robot', pipeline: 'Pipeline', machine: 'forEach',
-  flow: 'Errors', async: 'Async', dom: 'Live DOM', blueprint: 'Class',
+  flow: 'Errors', inspect: 'Inspector', async: 'Async', dom: 'Live DOM', blueprint: 'Class',
 };
 
 async function home() {

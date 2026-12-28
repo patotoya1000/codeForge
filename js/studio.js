@@ -10,6 +10,7 @@ import { mountFocus } from './focus.js';
 import { paintFinder } from './finder.js';
 import { paintDomView } from './dom-view.js';
 import { paintAsyncView } from './async-view.js';
+import { paintInspectView, position, needsGuess } from './inspect-view.js';
 import { paintTypesView, paintRefsView, paintPipelineView, paintFlowView, paintBlueprintView } from './concepts-view.js';
 
 const W = 360, ROW = 58;
@@ -144,7 +145,10 @@ export function mountStudio(main, base, repo, lessons, number) {
 
   const predict = $('#predict'), canvas = $('canvas'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const useRobot = Boolean(lesson.bolt || lesson.visual === 'robot');
+  const inspecting = lesson.visual === 'inspect';
+  const useRobot = !inspecting && Boolean(lesson.bolt || lesson.visual === 'robot');
+  let guesses = {}, waitingGuess = false;
+  const memo = {};
   const baseDelay = useRobot ? 1500 : 600; // robot steps must outlast the arm animation
   let speedIdx = 1;
   const stepDelay = () => Math.round(baseDelay / SPEEDS[speedIdx]);
@@ -208,9 +212,9 @@ export function mountStudio(main, base, repo, lessons, number) {
     v.classList.toggle('is-pass', passed);
     v.classList.toggle('is-fail', !passed);
   }
-  const editor = createEditor($('#editor'), lesson.starterCode, () => { save(); if (ran) stale(); });
+  const editor = createEditor($('#editor'), lesson.starterCode, () => { save(); if (ran) stale(); if (inspecting) idle(); });
   if (lesson.visual === 'finder') mountFocus(main, editor);
-  repo.getDraft(lesson.id).then(d => { if (d) { editor.value = d.code; predict.value = d.prediction; if (useRobot) idle(); } });
+  repo.getDraft(lesson.id).then(d => { if (d) { editor.value = d.code; predict.value = d.prediction; if (useRobot || inspecting) idle(); } });
   predict.addEventListener('input', save);
   const stock = Boolean(lesson.warehouse) && lesson.visual !== 'refs';
   if (lesson.bolt) $('#guide + details').hidden = true;
@@ -309,6 +313,7 @@ export function mountStudio(main, base, repo, lessons, number) {
   document.addEventListener('keydown', escape);
   function stale() {
     job?.discard(); pause(); cancelAnimationFrame(frame); resetRobot();
+    guesses = {}; waitingGuess = false;
     ran = ''; steps = []; items = []; logs = []; batch = []; output = error = undefined; hits = []; selectedHit = null;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     editor.mark(0);
@@ -344,7 +349,30 @@ export function mountStudio(main, base, repo, lessons, number) {
     return s;
   }
 
+  function paintLine(slide) {
+    paintInspectView({ ctx, prepCanvas, W, steps, at, items, belt: batch.length ? batch : readBatch(ran || editor.value), ran, slide, guesses,
+      host: $('#dom-stage'), textHost: $('#text'), hits, make, onGuess, onFlip, memo });
+  }
+
+  function onGuess(index, value) {
+    guesses[index] = value;
+    paintLine(0);
+    // Play stopped to ask, so carry on once there is an answer.
+    if (waitingGuess) { waitingGuess = false; play(); }
+  }
+
+  // Damaging a fruit edits the learner's own data, so the next run really is different.
+  function onFlip(index) {
+    let n = 0;
+    const code = editor.value.replace(/(name:\s*["']\w+["']\s*,\s*damaged:\s*)(true|false)/g, (all, start, value) => n++ === index ? start + (value === 'true' ? 'false' : 'true') : all);
+    if (code === editor.value) { $('#caption').textContent = 'Change this fruit in your code instead.'; return; }
+    editor.value = code;
+    stale(); save(); idle();
+    $('#caption').textContent = 'Your code changed. Press Play and watch what happens to that fruit.';
+  }
+
   function idle() {
+    if (inspecting) return paintLine(0);
     if (lesson.visual === 'switch') return paintSwitch(0);
     const belt = lesson.bolt?.branch ? [readFruit(editor.value)] : readBatch(editor.value);
     prepCanvas(W, robotHeight(belt.length));
@@ -568,6 +596,7 @@ export function mountStudio(main, base, repo, lessons, number) {
   }
 
   function paint(slide) {
+    if (inspecting) { paintLine(slide); return drawSelected(); }
     if (lesson.visual === 'dom') { paintDomView({ ctx, prepCanvas, W, step: steps[at], domHost: $('#dom-stage'), textHost: $('#text'), hits, make }); return drawSelected(); }
     if (lesson.visual === 'async') { paintAsyncView({ ctx, prepCanvas, W, steps, at, logs, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
     if (lesson.visual === 'types') { paintTypesView({ ctx, prepCanvas, W, steps, at, logs, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
@@ -712,9 +741,16 @@ export function mountStudio(main, base, repo, lessons, number) {
     const item = stock ? undefined : items.filter(x => x.at === at).at(-1);
     const sort = !stock && look();
     const moved = sort && [...sort.accepted.map(f => [f, 'accepted']), ...sort.rejected.map(f => [f, 'rejected'])].find(([f]) => f.fresh);
-    const what = moved && moved[1] === 'rejected' && useRobot && !lesson.bolt?.branch ? `${moved[0].label} is skipped and stays in the crate` : moved ? `${moved[0].label} goes into the ${moved[1]} box` : item ? (item.method === 'filter' ? `${item.input} ${item.result ? 'accepted' : 'rejected'}` : item.method === 'map' ? `${item.input} became ${item.result}` : `${item.input} visited`)
+    const what = moved && moved[1] === 'rejected' && (useRobot || inspecting) && !lesson.bolt?.branch ? `${moved[0].label} is skipped and stays in the crate` : moved ? `${moved[0].label} goes into the ${moved[1]} box` : item ? (item.method === 'filter' ? `${item.input} ${item.result ? 'accepted' : 'rejected'}` : item.method === 'map' ? `${item.input} became ${item.result}` : `${item.input} visited`)
       : s.note || `Next: line ${s.line}`;
     $('#caption').textContent = `${at + 1}/${steps.length}. ${error && at === steps.length - 1 ? error : what}${cut ? ' (recording stopped at 500 steps)' : ''}`;
+    const here = inspecting && position(steps, at, items);
+    if (here?.arrived) $('#caption').textContent = `${at + 1}/${steps.length}. ${here.list[here.index].input} is at the scanner.`;
+    if (inspecting) {
+      // Stop automatic play to ask for a guess before the answer is shown.
+      waitingGuess = Boolean(timer) && needsGuess(steps, at, items, guesses);
+      if (waitingGuess) pause();
+    }
     showStep($('#vars'), steps, at, ran);
     $('#output').replaceChildren(...logs.filter(l => l.at <= at).map(l => make('p', l.text, l.cls)));
     printed_(logs.filter(l => l.at <= at));
@@ -773,6 +809,7 @@ export function mountStudio(main, base, repo, lessons, number) {
       if (cut) logs.forEach(l => { l.at = Math.min(l.at, steps.length - 1); });
       ran = code; cut = Boolean(cut);
       go(0); if (auto) play();
+      if (inspecting) paintLine(0);
     }, true, lesson.actions);
     cut = false;
   }
@@ -787,7 +824,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     $('#speed').textContent = `${SPEEDS[speedIdx]}×`;
     if (timer) tick_();
   });
-  $('#reset').addEventListener('click', async () => { stale(); await repo.clearDraft(lesson.id); editor.value = lesson.starterCode; predict.value = ''; if (useRobot) idle(); });
+  $('#reset').addEventListener('click', async () => { stale(); await repo.clearDraft(lesson.id); editor.value = lesson.starterCode; predict.value = ''; if (useRobot || inspecting) idle(); });
   canvas.addEventListener('click', e => {
     const box = canvas.getBoundingClientRect(), k = canvas.width / 2 / box.width;
     const x = (e.clientX - box.left) * k, y = (e.clientY - box.top) * k;
@@ -797,14 +834,14 @@ export function mountStudio(main, base, repo, lessons, number) {
       selectedHit = hit;
       $('#caption').textContent = hit.text;
       if (steps.length) paint(0);
-      else if (useRobot) idle();
+      else if (useRobot || inspecting) idle();
     }
   });
   if (lesson.bolt) {
     const step = make('button', 'Step'), mix = make('button', 'Shuffle');
     $('#play').after(step, ...(lesson.bolt.branch || lesson.expectedOutput ? [] : [mix]));
     step.addEventListener('click', () => { if (!ran) return record(false); if (performance.now() < busy) return; pause(); go(at + 1); });
-    mix.addEventListener('click', () => { editor.value = shuffleCode(editor.value); stale(); save(); });
+    mix.addEventListener('click', () => { editor.value = shuffleCode(editor.value); stale(); save(); if (inspecting) idle(); });
     resetRobot();
     idle();
   } else if (useRobot) {

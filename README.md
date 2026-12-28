@@ -5,6 +5,8 @@ Opening index.html directly will not work.
 
 ## Project documentation
 
+- [Enhancement plan and phase status](docs/ENHANCEMENT_PLAN.md)
+- [Phase 4b checks: inspection line](docs/PHASE4B_TESTS.md)
 - [Curriculum map](docs/CURRICULUM.md)
 - [Lesson context standard and recommended quality checklist](docs/LESSON_CONTEXT_STANDARD.md)
 - [Generated lesson reference](docs/LESSONS.md)

@@ -3,6 +3,8 @@ from playwright.sync_api import sync_playwright
 with sync_playwright() as p:
     b = p.chromium.launch(); page = b.new_page(viewport={'width': 1366, 'height': 900}); errors = []
     page.on('pageerror', lambda e: errors.append(str(e)))
+    # The inspection line stops to ask for a guess; answer it so the run can finish.
+    page.add_init_script("new MutationObserver(() => document.querySelector('.line-guess button')?.click()).observe(document, { childList: true, subtree: true })")
     say = lambda: page.inner_text('.bolt .say')
     for name, test in [('starter', 'true'), ('solution', '!f.damaged'), ('reversed', 'f.damaged'), ('syntax', '(')]:
         page.goto('about:blank'); page.goto('http://localhost:8000/#lesson-f-filter'); page.wait_for_selector('.bolt')

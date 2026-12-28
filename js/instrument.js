@@ -28,7 +28,41 @@ self.instrument = (tree, code) => {
     return out + code.slice(at, node.end);
   }
 
+  // Predicates given to .filter() report their in-between values, so a scene can show how each answer was reached.
+  const predicates = new Set(), passed = new Set(), functions = [];
+  (function find(n) {
+    if (n.type === 'CallExpression' && n.callee.property?.name === 'filter' && n.arguments[0]) {
+      const a = n.arguments[0];
+      if (a.type === 'Identifier') passed.add(a.name); else predicates.add(a);
+    }
+    if (n.type === 'FunctionDeclaration') functions.push(n);
+    if (n.type === 'VariableDeclarator' && n.init?.type === 'ArrowFunctionExpression') functions.push({ ...n, node: n.init });
+    Object.values(n).flat().forEach(k => k && typeof k.type === 'string' && find(k));
+  })(tree);
+  functions.forEach(x => passed.has(x.id.name) && predicates.add(x.node ?? x));
+  let probing = false;
+
+  const wanted = (n, parent) => {
+    if (['BinaryExpression', 'LogicalExpression', 'ConditionalExpression', 'CallExpression', 'ChainExpression'].includes(n.type)) return true;
+    if (n.type === 'UnaryExpression') return n.operator !== 'delete';
+    // A method being called and a place being written to must stay as they are.
+    if (n.type === 'MemberExpression') return !(parent?.type === 'CallExpression' && parent.callee === n)
+      && !(parent?.type === 'AssignmentExpression' && parent.left === n) && parent?.type !== 'UpdateExpression';
+    return n.type === 'Identifier' && ['BinaryExpression', 'LogicalExpression', 'UnaryExpression'].includes(parent?.type) && parent.operator !== 'typeof';
+  };
+
   function rw(n, chain, parent) {
+    const was = probing;
+    // Inside an optional chain nothing is wrapped, or the short cut would be lost.
+    const probe = probing && wanted(n, parent);
+    if (n.type === 'ChainExpression') probing = false;
+    else if (n.type === 'FunctionDeclaration' || n.type === 'ArrowFunctionExpression') probing = predicates.has(n);
+    const out = plain(n, chain, parent);
+    probing = was;
+    return probe ? `__v(${n.start},${n.end},(${out}))` : out;
+  }
+
+  function plain(n, chain, parent) {
     switch (n.type) {
       case 'BlockStatement': {
         const vars = names(n.body);

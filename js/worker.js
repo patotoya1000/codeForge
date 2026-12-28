@@ -161,8 +161,14 @@
     }, 100, `fetch ${url}`));
   };
   self.addEventListener('unhandledrejection', e => { e.preventDefault(); rejected ??= { error: e.reason }; });
+  // In-between values of the filter test now running: [start, end, shown value].
+  const probes = [];
   const tracers = {
     __s: record,
+    __v: (start, end, value) => {
+      if (probes.length < 40) probes.push([start, end, typeof value === 'string' ? `"${value.slice(0, 20)}"` : show(value, new Set(), false).slice(0, 30)]);
+      return value;
+    },
     __eq: (leftText, a, op, rightText, b, key) => {
       const result = op === '===' ? a === b : a !== b;
       const value = v => typeof v === 'string' ? `"${v.slice(0, 20)}"` : show(v).slice(0, 20);
@@ -202,8 +208,10 @@
       let total = 0;
       const call = ++calls, name = fn.name;
       const result = original.call(this, (x, i, a) => {
+        const mark = probes.length;
         const r = fn.call(thisArg, x, i, a);
-        hush(() => { if (++total <= 30) { const row = { input: label(x), result: method === 'filter' ? Boolean(r) : label(r) }; rows.push(row); if (call <= 12) send({ type: 'item', call, method, name, ...row }); } })();
+        const parts = probes.splice(mark);
+        hush(() => { if (++total <= 30) { const row = { input: label(x), result: method === 'filter' ? Boolean(r) : label(r), ...(method === 'filter' && { parts }) }; rows.push(row); if (call <= 12) send({ type: 'item', call, method, name, ...row }); } })();
         return r;
       });
       if (++opCount <= 12) send({ type: 'op', op: { method, rows, total } });

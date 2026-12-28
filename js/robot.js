@@ -62,7 +62,6 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
 
   // Wooden crate storage section
   const storageTitle = sort.branch ? 'FRUIT TO CHECK' : `CRATE STORAGE  ${sort.varName || 'batch'}[i]`;
-  text(storageTitle, 104, TOP - 8, '#fbbf24');
   // filter only selects: whatever fails the test stays in its crate.
   const pick = !sort.branch && !sort.juice;
   const skipped = new Map(pick ? rejected.map(f => [f.from, f]) : []);
@@ -245,6 +244,12 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
   rect('#f59e0b', cx + spread - 1, tip + 6, 4, 16);
   rect('#fbbf24', cx - spread - 1, tip + 20, 6, 3);
   rect('#fbbf24', cx + spread - 5, tip + 20, 6, 3);
+
+  // Drawn after the arm, on its own plate, so the arm never covers the label.
+  ctx.font = 'bold 9px monospace';
+  const plate = Math.ceil(ctx.measureText(storageTitle).width) + 8;
+  rect('#0f172a', 104 - plate / 2, TOP - 17, plate, 12);
+  text(storageTitle, 104, TOP - 8, '#fbbf24');
 }
 
 // The fruit listed in the code, so the crates are filled before the first run.
