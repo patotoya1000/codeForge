@@ -45,7 +45,13 @@ The switch replaces the sorting arm on this lesson; Bolt stays.
 - [ ] `||` in place of `&&` shows the wrong choice and Bolt says so
 - [ ] Text has all five parts; reduced motion and "Factory as text" work
 
-### V-4 onward: one idea at a time, in the table's order
+### V-4: loops on `loops` (built, manual gate open)
+- [ ] One crate is added per pass and the big counter matches it
+- [ ] The last test shows `false` and "loop stops"
+- [ ] Changing `<=` to `<` gives one pass fewer
+- [ ] Text has all five parts; reduced motion and "Factory as text" work
+
+### V-5 onward: one idea at a time, in the table's order
 - [ ] Each passes a manual check with correct and wrong code
 
 Reviewer / date / browser:

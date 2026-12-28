@@ -179,6 +179,7 @@
     },
     {
       "id": "loops",
+      "visual": "carousel",
       "contentVersion": 1,
       "title": "Count the Conveyor",
       "concepts": [
@@ -206,6 +207,7 @@
         "10"
       ],
       "guide": {
+        "parts": [["What", "A for loop runs the same block again and again. A counter, usually named i, keeps track of which pass you are on."], ["Gives back", "A loop does not give back a value. To keep a result, change a variable declared outside it, such as total. That variable is still there after the loop ends."], ["Line by line", "let total = 0;                  // start the running total\nfor (let i = 1; i <= 4; i++) {  // start at 1; go while i <= 4; add 1\n  total = total + i;            // add this crate\n}                               // go back and test again\nconsole.log(total);             // prints 10"], ["Mistake", "Using i < 4 instead of i <= 4. The test fails when i is 4, so the last crate is never added."], ["Try", "Change <= to <. Predict the number of passes and the total, then press Play."]],
         "what": "A for loop repeats code. It has a start, a condition to keep going and a step.",
         "example": "for (let i = 1; i <= 3; i++) { console.log(i); }",
         "steps": [

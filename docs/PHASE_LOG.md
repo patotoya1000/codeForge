@@ -33,3 +33,5 @@
 - V-2 built (variable boxes with const lock, five-part text on `variables`); tests/boxes.py passed in Chromium; manual gate open. Conditions visual (V-3) not started.
 - V-2: developer reported the const lock and let no-lock check passed.
 - V-3 built (track switch on `conditions`, five-part text); tests/switch.py passed in Chromium; manual gate open. Loops visual (V-4) not started.
+- V-3: developer said to proceed (manual results not recorded).
+- V-4 built (loop carousel on `loops`, five-part text); tests/carousel.py passed in Chromium; manual gate open. Functions visual (V-5) not started.

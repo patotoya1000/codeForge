@@ -311,7 +311,53 @@ export function mountStudio(main, lesson, repo, lessons) {
       ['Switch', now ? `${way} side` : 'not set'], ['Printed', said.map(l => l.text).join(', ') || 'nothing']].map(([t, v]) => make('li', `${t}: ${v}`)));
   }
 
+  // Loops as a carousel: one crate per pass, turning so the current pass sits on top.
+  function paintCarousel(slide) {
+    const source = ran.split('\n');
+    const tests = steps.slice(0, at + 1).map((s, i) => ({ ...s, i })).filter(s => s.note.startsWith('Condition is') && /^\s*(for|while)\b/.test(source[s.line - 1]));
+    const now = tests.at(-1);
+    // Only this run of this loop, so an inner loop starts its count again.
+    const same = tests.filter(t => t.line === now?.line);
+    const passes = same.slice(same.slice(0, -1).findLastIndex(t => t.note.endsWith('false')) + 1).filter(t => t.note.endsWith('true'));
+    const running = now?.note.endsWith('true');
+    const counter = t => {
+      const vars = (t.scopes.findLast(f => f.label.startsWith('Loop')) ?? t.scopes[0]).vars;
+      return vars.find(v => v.name === 'i') ?? (t.scopes.some(f => f.label.startsWith('Loop')) ? vars[0] : undefined);
+    };
+    const c = now && counter(now);
+    const line = now ? source[now.line - 1].trim() : '';
+    const test = line.match(/^for\s*\([^;]*;([^;]*);/)?.[1].trim() ?? line;
+    canvas.width = W * 2; canvas.height = 600; ctx.scale(2, 2); ctx.imageSmoothingEnabled = false;
+    hits = [];
+    const box = (color, x, y, w, h) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+    const say = (t, x, y, color = '#fff', size = 12) => { ctx.fillStyle = color; ctx.font = `bold ${size}px monospace`; ctx.textAlign = 'center'; ctx.fillText(t.length > 46 ? `${t.slice(0, 45)}…` : t, x, y); ctx.textAlign = 'left'; };
+    box('#14202b', 0, 0, W, 300);
+    const totals = (steps[at]?.scopes[0].vars ?? []).filter(v => v.type === 'number' && v.name !== c?.name).map(v => `${v.name} = ${v.value}`);
+    say(totals.join('   ') || 'Carousel', 180, 18, '#9fb3c8');
+    ctx.strokeStyle = '#5b7083'; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(180, 140, 82, 0, Math.PI * 2); ctx.stroke();
+    // At most 8 crates are drawn; later passes replace the earliest ones.
+    const shown = passes.slice(-8), turn = running && now.i === at && passes.length > 1 ? slide : 0;
+    shown.forEach((t, k) => {
+      const angle = -Math.PI / 2 + (k - (shown.length - 1) + turn) * Math.PI * 2 / Math.max(4, shown.length);
+      const x = Math.round(180 + 82 * Math.cos(angle)) - 16, y = Math.round(140 + 82 * Math.sin(angle)) - 16;
+      const current = running && k === shown.length - 1, v = counter(t), text = v ? `${v.name}=${v.value}` : `pass ${passes.length - shown.length + k + 1}`;
+      if (current) box('#ffd62e', x - 4, y - 4, 40, 40);
+      draw(ctx, 'box', x, y);
+      box('#14202b', x - 2, y + 33, 36, 13); say(text.slice(0, 7), x + 16, y + 43, current ? '#ffd62e' : '#fff', 10);
+      hits.push({ x, y, text: `Pass ${passes.length - shown.length + k + 1}: ${text}` });
+    });
+    if (now) {
+      say(c ? `${c.name} = ${c.value}` : `pass ${passes.length}`, 180, 137, running ? '#ffd62e' : '#ff8a80', 26);
+      say(`passes: ${passes.length}`, 180, 160, '#9fb3c8');
+      say(`${test.slice(0, 24)} → ${running}`, 180, 270, running ? '#fff' : '#ff8a80');
+      say(running ? 'run the block again' : 'loop stops', 180, 288, running ? '#9fb3c8' : '#ff8a80', 11);
+    } else say(steps.length ? 'No loop has run yet' : 'Press Play', 180, 152, '#9fb3c8');
+    $('#text').replaceChildren(...(now ? [['Counter', c ? `${c.name} is ${c.value}` : 'none'], ['Passes', passes.length], ['Test', `${test} was ${running}`], ['Totals', totals.join(', ') || 'none']] : [['Loop', 'not run yet']])
+      .map(([t, v]) => make('li', `${t}: ${v}`)));
+  }
+
   function paint(slide) {
+    if (lesson.visual === 'carousel') return paintCarousel(slide);
     if (lesson.visual === 'switch') return paintSwitch(slide);
     if (lesson.visual === 'boxes') return paintBoxes(slide);
     if (stock) return paintStock();
