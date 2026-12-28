@@ -4,6 +4,7 @@
  "lessons": [
   {
    "id": "f-conditions",
+   "visual": "robot",
    "contentVersion": 1,
    "title": "Sorting by hand",
    "objective": "Use a condition inside a loop.",
@@ -25,6 +26,7 @@
   },
   {
    "id": "f-functions",
+   "visual": "pipeline",
    "contentVersion": 1,
    "title": "One machine, two batches",
    "objective": "Use parameters and return values.",
@@ -179,6 +181,7 @@
   },
   {
    "id": "f-line",
+   "visual": "pipeline",
    "contentVersion": 1,
    "title": "The full production line",
    "objective": "Join inspection, processing and packaging.",

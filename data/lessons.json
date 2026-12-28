@@ -48,6 +48,7 @@
     },
     {
       "id": "data-types",
+      "visual": "types",
       "contentVersion": 1,
       "title": "Read the Tag",
       "concepts": [
@@ -93,6 +94,7 @@
     },
     {
       "id": "operators",
+      "visual": "types",
       "contentVersion": 1,
       "title": "Price the Box",
       "concepts": [
@@ -308,6 +310,7 @@
     },
     {
       "id": "arrays",
+      "visual": "refs",
       "contentVersion": 1,
       "title": "Load the Tray",
       "concepts": [
@@ -352,6 +355,7 @@
     },
     {
       "id": "objects",
+      "visual": "refs",
       "contentVersion": 1,
       "title": "Product Record",
       "concepts": [

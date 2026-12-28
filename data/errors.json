@@ -4,6 +4,7 @@
   "lessons": [
     {
       "id": "e-throw",
+      "visual": "flow",
       "contentVersion": 1,
       "title": "Refuse bad orders",
       "objective": "Refuse bad orders",
@@ -27,6 +28,7 @@
     },
     {
       "id": "e-catch",
+      "visual": "flow",
       "contentVersion": 1,
       "title": "Catch it",
       "objective": "Catch it",
@@ -50,6 +52,7 @@
     },
     {
       "id": "e-finally",
+      "visual": "flow",
       "contentVersion": 1,
       "title": "Always count",
       "objective": "Always count",
@@ -73,6 +76,7 @@
     },
     {
       "id": "e-batch",
+      "visual": "flow",
       "contentVersion": 1,
       "title": "Keep the line running",
       "objective": "Keep the line running",

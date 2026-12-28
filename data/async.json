@@ -232,6 +232,7 @@
   },
   {
    "id": "c-class",
+   "visual": "blueprint",
    "contentVersion": 1,
    "title": "Build a blueprint",
    "objective": "Build a blueprint",
@@ -256,6 +257,7 @@
   },
   {
    "id": "c-method",
+   "visual": "blueprint",
    "contentVersion": 1,
    "title": "Teach it a task",
    "objective": "Teach it a task",
@@ -280,6 +282,7 @@
   },
   {
    "id": "c-extends",
+   "visual": "blueprint",
    "contentVersion": 1,
    "title": "Upgrade a machine",
    "objective": "Upgrade a machine",

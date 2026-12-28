@@ -8,6 +8,7 @@ import { paintRobot, resetRobot, robotHeight, readBatch, shuffleCode, solutionFo
 import { check, TODAY } from './inventory.js';
 import { paintDomView } from './dom-view.js';
 import { paintAsyncView } from './async-view.js';
+import { paintTypesView, paintRefsView, paintPipelineView, paintFlowView, paintBlueprintView } from './concepts-view.js';
 
 const W = 360, ROW = 58;
 const SPEEDS = [0.5, 1, 2];
@@ -121,7 +122,8 @@ export function mountStudio(main, base, repo, lessons, number) {
 
   const predict = $('#predict'), canvas = $('canvas'), ctx = canvas.getContext('2d');
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const baseDelay = lesson.bolt ? 1500 : 600; // robot steps must outlast the arm animation
+  const useRobot = Boolean(lesson.bolt || lesson.visual === 'robot');
+  const baseDelay = useRobot ? 1500 : 600; // robot steps must outlast the arm animation
   let speedIdx = 1;
   const stepDelay = () => Math.round(baseDelay / SPEEDS[speedIdx]);
   let busy = 0, job, timer, frame, steps = [], items = [], logs = [], batch = [], output, error, cut, at = 0, hits = [], selectedHit = null, ran = '';
@@ -175,9 +177,9 @@ export function mountStudio(main, base, repo, lessons, number) {
     v.classList.toggle('is-fail', !passed);
   }
   const editor = createEditor($('#editor'), lesson.starterCode, () => { save(); if (ran) stale(); });
-  repo.getDraft(lesson.id).then(d => { if (d) { editor.value = d.code; predict.value = d.prediction; if (lesson.bolt) idle(); } });
+  repo.getDraft(lesson.id).then(d => { if (d) { editor.value = d.code; predict.value = d.prediction; if (useRobot) idle(); } });
   predict.addEventListener('input', save);
-  const stock = Boolean(lesson.warehouse);
+  const stock = Boolean(lesson.warehouse) && lesson.visual !== 'refs';
   if (lesson.bolt) $('#guide + details').hidden = true;
   const bolt = lesson.bolt && mountBolt($('.plant'), lesson.bolt, {
     line: () => { const a = $('textarea'); return a.value.split('\n')[a.value.slice(0, a.selectionStart).split('\n').length - 1] ?? ''; },
@@ -203,18 +205,34 @@ export function mountStudio(main, base, repo, lessons, number) {
 
   function paintStock() {
     const list = check(steps[at].stock ?? []);
+    const prevMap = new Map((steps[at - 1]?.stock ?? []).map(r => [r.id, r.quantity]));
     const sent = lesson.shipping ? steps[at].shipped ?? [] : [];
+    const refused = lesson.shipping && steps[at].note === 'Returns false';
     prepCanvas(W, (list.length + 1) * 40 + (lesson.shipping ? (sent.length + 1) * 40 : 0));
     hits = [];
     ctx.font = '12px monospace';
     ctx.fillStyle = '#1d2b34'; ctx.fillRect(0, 0, W, canvas.height / 2);
+    const sumQty = list.reduce((sum, x) => sum + (Number(x.record.quantity) || 0), 0);
     ctx.fillStyle = '#fff'; ctx.fillText(`Shelves (today ${TODAY})`, 6, 16);
+    if (lesson.id === 'w-total') {
+      ctx.fillStyle = '#ffd62e'; ctx.fillText(`Total: ${sumQty}`, W - 78, 16);
+    }
     const lines = list.map(({ record: r, problems, state }, i) => {
       const y = 28 + i * 40;
+      const oldQty = prevMap.get(r.id);
+      const isNew = steps[at - 1]?.stock && oldQty === undefined;
+      const isUpdated = steps[at - 1]?.stock && oldQty !== undefined && oldQty !== r.quantity;
+      if (isNew || isUpdated) {
+        ctx.strokeStyle = '#ffd62e'; ctx.lineWidth = 2; ctx.strokeRect(3, y - 2, W - 6, 36);
+      }
       draw(ctx, spriteFor(String(r.name)), 8, y);
       ctx.fillStyle = state === 'OK' ? '#fff' : '#ff8a80';
       ctx.fillText(`${r.id} ${r.name} x${r.quantity}`, 48, y + 13);
       ctx.fillText(state, 48, y + 29);
+      if (isNew || isUpdated) {
+        ctx.fillStyle = '#ffd62e';
+        ctx.fillText(isNew ? 'NEW' : 'UPDATED', W - 64, y + 13);
+      }
       ctx.fillStyle = '#b9854b'; ctx.fillRect(4, y + 34, W - 8, 3);
       const text = `${Object.entries(r).map(([k, v]) => `${k}: ${v}`).join(', ')}. ${state}${problems.length ? `: ${problems.join('; ')}` : ''}`;
       hits.push({ x: 8, y, text });
@@ -223,6 +241,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     if (lesson.shipping) {
       const top = 28 + list.length * 40;
       ctx.fillStyle = '#ffd62e'; ctx.fillText(`Loading truck (${sent.length})`, 6, top + 16);
+      if (refused) { ctx.fillStyle = '#ff6b63'; ctx.fillText('REFUSED', W - 66, top + 16); }
       // cargo bed, cab and wheels
       ctx.fillRect(4, top + 24 + sent.length * 40, W - 60, 6); ctx.fillRect(W - 52, top + 4 + sent.length * 40, 44, 26);
       ctx.fillStyle = '#8fa3ad'; for (const x of [30, 90, W - 40]) ctx.fillRect(x, top + 30 + sent.length * 40, 12, 8);
@@ -269,9 +288,18 @@ export function mountStudio(main, base, repo, lessons, number) {
       : lesson.visual === 'async' ? 'Press Play to watch timers, promises, and fetch run.'
       : stock ? 'Press Play to open the warehouse.' : 'Press Play to start the line.';
     $('#printed').replaceChildren(); $('#vars').replaceChildren(); $('#text').replaceChildren(); $('#output').replaceChildren();
-    if (lesson.bolt && editor) idle();
-    else if (lesson.visual === 'dom') paintDomView({ ctx, prepCanvas, W, step: null, domHost: $('#dom-stage'), textHost: $('#text'), hits, make });
+    if (useRobot && editor) idle();
+    else paintIdleConcept();
+  }
+
+  function paintIdleConcept() {
+    if (lesson.visual === 'dom') paintDomView({ ctx, prepCanvas, W, step: null, domHost: $('#dom-stage'), textHost: $('#text'), hits, make });
     else if (lesson.visual === 'async') paintAsyncView({ ctx, prepCanvas, W, steps: [], at: 0, logs: [], ran: '', hits, textHost: $('#text'), make });
+    else if (lesson.visual === 'types') paintTypesView({ ctx, prepCanvas, W, steps: [], at: 0, logs: [], ran: '', hits, textHost: $('#text'), make });
+    else if (lesson.visual === 'refs') paintRefsView({ ctx, prepCanvas, W, steps: [], at: 0, hits, textHost: $('#text'), make });
+    else if (lesson.visual === 'pipeline') paintPipelineView({ ctx, prepCanvas, W, steps: [], at: 0, items: [], batch: readBatch(editor.value), output: undefined, error: undefined, ran: '', hits, textHost: $('#text'), make });
+    else if (lesson.visual === 'flow') paintFlowView({ ctx, prepCanvas, W, steps: [], at: 0, logs: [], error: undefined, ran: '', hits, textHost: $('#text'), make });
+    else if (lesson.visual === 'blueprint') paintBlueprintView({ ctx, prepCanvas, W, steps: [], at: 0, ran: '', editorValue: editor.value, hits, textHost: $('#text'), make });
   }
 
   const batchVarName = () => /\bconst\s+fruits\b/.test(ran || editor.value) ? 'fruits' : 'batch';
@@ -285,10 +313,10 @@ export function mountStudio(main, base, repo, lessons, number) {
 
   function idle() {
     if (lesson.visual === 'switch') return paintSwitch(0);
-    const belt = lesson.bolt.branch ? [readFruit(editor.value)] : readBatch(editor.value);
+    const belt = lesson.bolt?.branch ? [readFruit(editor.value)] : readBatch(editor.value);
     prepCanvas(W, robotHeight(belt.length));
     hits = [];
-    paintRobot(ctx, { branch: lesson.bolt.branch, juice: lesson.bolt.juice, varName: batchVarName(), belt, accepted: [], rejected: [] }, 0, 0, still, hits);
+    paintRobot(ctx, { branch: lesson.bolt?.branch, juice: lesson.bolt?.juice, varName: batchVarName(), belt, accepted: [], rejected: [] }, 0, 0, still, hits);
     drawSelected();
   }
 
@@ -509,6 +537,11 @@ export function mountStudio(main, base, repo, lessons, number) {
   function paint(slide) {
     if (lesson.visual === 'dom') { paintDomView({ ctx, prepCanvas, W, step: steps[at], domHost: $('#dom-stage'), textHost: $('#text'), hits, make }); return drawSelected(); }
     if (lesson.visual === 'async') { paintAsyncView({ ctx, prepCanvas, W, steps, at, logs, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
+    if (lesson.visual === 'types') { paintTypesView({ ctx, prepCanvas, W, steps, at, logs, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
+    if (lesson.visual === 'refs') { paintRefsView({ ctx, prepCanvas, W, steps, at, hits, textHost: $('#text'), make }); return drawSelected(); }
+    if (lesson.visual === 'pipeline') { paintPipelineView({ ctx, prepCanvas, W, steps, at, items, batch, output, error, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
+    if (lesson.visual === 'flow') { paintFlowView({ ctx, prepCanvas, W, steps, at, logs, error, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
+    if (lesson.visual === 'blueprint') { paintBlueprintView({ ctx, prepCanvas, W, steps, at, ran, editorValue: editor.value, hits, textHost: $('#text'), make }); return drawSelected(); }
     if (lesson.visual === 'rooms') return paintRooms();
     if (lesson.visual === 'function') return paintFunction(slide);
     if (lesson.visual === 'carousel') return paintCarousel(slide);
@@ -546,7 +579,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     for (const due of steps[at].queue ?? []) rows.push({ title: 'Timer queue', crate: true, lines: [`waiting, due at ${due} ms`], list: [] });
     if (!rows.length) rows.push({ title: 'No values yet', list: [] });
     const bins = sort ? 40 + Math.max(1, Math.ceil(Math.max(sort.accepted.length, sort.rejected.length) / 4)) * 36 : 0;
-    const height = r => r.sort ? (lesson.bolt ? robotHeight(r.sort.belt.length) + 4 : 58 + bins) : r.lines && !r.crate ? 92 : 58;
+    const height = r => r.sort ? (useRobot ? robotHeight(r.sort.belt.length) + 4 : 58 + bins) : r.lines && !r.crate ? 92 : 58;
     prepCanvas(W, rows.reduce((sum, r) => sum + height(r), 4));
     hits = [];
     ctx.font = '12px monospace';
@@ -555,7 +588,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     for (const row of rows) {
       const h = height(row);
       if (row.sort) {
-        if (lesson.bolt) { paintRobot(ctx, row.sort, y, slide, still, hits); ctx.font = '12px monospace'; }
+        if (useRobot) { paintRobot(ctx, row.sort, y, slide, still, hits); ctx.font = '12px monospace'; }
         else paintSort(row.sort, y, bins, slide);
         y += h; continue;
       }
@@ -654,8 +687,8 @@ export function mountStudio(main, base, repo, lessons, number) {
     if (still) return paint(0);
     const start = performance.now();
     const d = stepDelay();
-    const duration = lesson.bolt ? Math.max(250, d - 150) : Math.min(450, d * .75);
-    busy = lesson.bolt ? start + duration : 0;
+    const duration = useRobot ? Math.max(250, d - 150) : Math.min(450, d * .75);
+    busy = useRobot ? start + duration : 0;
     const tick = now => { const k = Math.min(1, (now - start) / duration); paint(1 - k); if (k < 1) frame = requestAnimationFrame(tick); };
     frame = requestAnimationFrame(tick);
   }
@@ -717,7 +750,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     $('#speed').textContent = `${SPEEDS[speedIdx]}×`;
     if (timer) tick_();
   });
-  $('#reset').addEventListener('click', async () => { stale(); await repo.clearDraft(lesson.id); editor.value = lesson.starterCode; predict.value = ''; if (lesson.bolt) idle(); });
+  $('#reset').addEventListener('click', async () => { stale(); await repo.clearDraft(lesson.id); editor.value = lesson.starterCode; predict.value = ''; if (useRobot) idle(); });
   canvas.addEventListener('click', e => {
     const box = canvas.getBoundingClientRect(), k = W / box.width;
     const x = (e.clientX - box.left) * k, y = (e.clientY - box.top) * k;
@@ -727,7 +760,7 @@ export function mountStudio(main, base, repo, lessons, number) {
       selectedHit = hit;
       $('#caption').textContent = hit.text;
       if (steps.length) paint(0);
-      else if (lesson.bolt) idle();
+      else if (useRobot) idle();
     }
   });
   if (lesson.bolt) {
@@ -737,10 +770,11 @@ export function mountStudio(main, base, repo, lessons, number) {
     mix.addEventListener('click', () => { editor.value = shuffleCode(editor.value); stale(); save(); });
     resetRobot();
     idle();
-  } else if (lesson.visual === 'dom') {
-    paintDomView({ ctx, prepCanvas, W, step: null, domHost: $('#dom-stage'), textHost: $('#text'), hits, make });
-  } else if (lesson.visual === 'async') {
-    paintAsyncView({ ctx, prepCanvas, W, steps: [], at: 0, logs: [], ran: '', hits, textHost: $('#text'), make });
+  } else if (useRobot) {
+    resetRobot();
+    idle();
+  } else {
+    paintIdleConcept();
   }
   return { discard: () => { stale(); full(false); document.removeEventListener('keydown', escape); main.classList.remove('drawer-open'); } };
 }
