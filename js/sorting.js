@@ -42,7 +42,7 @@ export function branch(code, logs, at) {
 }
 export function judgeBranch(code, logs) {
   const d = decision(logs), want = readFruit(code) === 'Apple' ? 'accept' : 'reject';
-  if (!d) return 'Nothing printed "accept" or "reject", so the fruit stayed in its crate.';
+  if (!d) return 'Nothing printed "accept" or "reject", so the fruit has no decision yet.';
   return d.text === want ? `Clean shift: ${want} was the right call.` : `This fruit should be "${want}", but your code printed "${d.text}".`;
 }
 

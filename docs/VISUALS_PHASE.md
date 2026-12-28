@@ -36,7 +36,16 @@ Start the next step only after the developer passes the one before.
 - [ ] Text has all five parts; reduced motion and "Factory as text" work
 - [ ] The developer confirms boxes are clearer than the crates
 
-### V-3 onward: one idea at a time, in the table's order
+Developer reported: `const` shows the lock tag and `let` shows none. Other boxes not reported.
+
+### V-3: conditions on `conditions` (built, manual gate open)
+The switch replaces the sorting arm on this lesson; Bolt stays.
+- [ ] The switch goes to `true` or `false` as the real test did
+- [ ] Changing `damaged` to `true` sends the fruit the other way
+- [ ] `||` in place of `&&` shows the wrong choice and Bolt says so
+- [ ] Text has all five parts; reduced motion and "Factory as text" work
+
+### V-4 onward: one idea at a time, in the table's order
 - [ ] Each passes a manual check with correct and wrong code
 
 Reviewer / date / browser:

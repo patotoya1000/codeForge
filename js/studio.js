@@ -198,10 +198,12 @@ export function mountStudio(main, lesson, repo, lessons) {
   }
 
   function look() {
+    if (lesson.visual === 'switch') return null;
     return lesson.bolt?.branch ? branch(ran, logs, at) : sorting(steps, at, items, batch, lesson.bolt?.juice);
   }
 
   function idle() {
+    if (lesson.visual === 'switch') return paintSwitch(0);
     const belt = lesson.bolt.branch ? [readFruit(editor.value)] : readBatch(editor.value);
     canvas.width = W * 2; canvas.height = robotHeight(belt.length) * 2; ctx.scale(2, 2);
     hits = [];
@@ -274,7 +276,43 @@ export function mountStudio(main, lesson, repo, lessons) {
     $('#text').replaceChildren(...(list.length ? list : [make('li', 'No variables yet')]));
   }
 
+  // Conditions as a track switch: each real test throws the switch, and the fruit rolls that way.
+  function paintSwitch(slide) {
+    const tests = steps.slice(0, steps.length ? at + 1 : 0).map((s, i) => ({ ...s, i })).filter(s => s.note.startsWith('Condition is'));
+    const now = tests.at(-1), way = now && now.note.endsWith('true');
+    const code = ran || editor.value, label = readFruit(code);
+    const said = logs.filter(l => l.at <= at && l.cls === 'log');
+    const taken = now ? said.filter(l => l.at > now.i).at(-1)?.text : undefined;
+    canvas.width = W * 2; canvas.height = 520; ctx.scale(2, 2); ctx.imageSmoothingEnabled = false;
+    hits = [];
+    const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+    const say = (t, x, y, c = '#fff', size = 12) => { ctx.fillStyle = c; ctx.font = `bold ${size}px monospace`; ctx.textAlign = 'center'; ctx.fillText(t.length > 46 ? `${t.slice(0, 45)}…` : t, x, y); ctx.textAlign = 'left'; };
+    const track = (x, y, c, width) => { ctx.strokeStyle = c; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(180, 118); ctx.lineTo(x, y); ctx.stroke(); };
+    box('#14202b', 0, 0, W, 260);
+    const flags = (steps[at]?.scopes ?? []).flatMap(f => f.vars).filter(v => v.type === 'boolean').map(v => `${v.name} = ${v.value}`);
+    say(flags.join('   ') || 'Waiting at the gate', 180, 18, '#9fb3c8', 11);
+    const test = now ? ran.split('\n')[now.line - 1].trim() : 'No if has run yet';
+    say(test, 180, 36, now ? '#ffd62e' : '#9fb3c8', 11);
+    track(180, 70, '#8fa3ad', 6);
+    for (const [x, on, name] of [[72, now && way, 'true'], [288, now && !way, 'false']]) {
+      track(x, 190, on ? '#ffd62e' : '#5b7083', on ? 8 : 4);
+      box(on ? '#ffd62e' : '#5b7083', x - 56, 190, 112, 50); box('#2b3a48', x - 52, 194, 104, 42);
+      say(name, x, 254, on ? '#ffd62e' : '#9fb3c8');
+      if (on && taken) say(`"${taken}"`.slice(0, 14), x, 232, '#fff', 11);
+    }
+    box('#ffd62e', 172, 110, 16, 16);
+    const k = now && now.i === at ? 1 - slide : now ? 1 : 0;
+    const x = Math.round(180 + (way ? -108 : 108) * k) - 16, y = Math.round(now ? 70 + 124 * k : 56);
+    draw(ctx, spriteFor(label), x, y);
+    if (label.includes('(damaged)')) box('#1d2b34', x + 8, y + 12, 8, 8);
+    hits.push({ x, y, text: label });
+    if (said.length && !taken) say(`printed: ${said.at(-1).text}`, 180, 160, '#fff', 11);
+    $('#text').replaceChildren(...[['Fruit', label], ...tests.map(t => [`Line ${t.line}`, `${ran.split('\n')[t.line - 1].trim()} was ${t.note.endsWith('true')}`]),
+      ['Switch', now ? `${way} side` : 'not set'], ['Printed', said.map(l => l.text).join(', ') || 'nothing']].map(([t, v]) => make('li', `${t}: ${v}`)));
+  }
+
   function paint(slide) {
+    if (lesson.visual === 'switch') return paintSwitch(slide);
     if (lesson.visual === 'boxes') return paintBoxes(slide);
     if (stock) return paintStock();
     if (lesson.visual === 'machine') return paintMachine(slide);

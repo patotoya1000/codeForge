@@ -30,14 +30,14 @@ export function mountBolt(host, content, { line, replay }) {
     hint() { say(`Hint ${Math.min(hint + 1, 3)} of 3: ${content.hints[Math.min(hint, 2)]}`); hint++; },
     line() { const text = line(); say(content.lines.find(([part]) => text.includes(part))?.[1] ?? 'Tap a line of code first, then ask me again.'); },
     why() { say(last ?? 'Press Play first, so I can watch your code work.'); },
-    again() { say(replay() ? 'Watch the arm.' : 'Press Play first.'); },
+    again() { say(replay() ? 'Watch the replay.' : 'Press Play first.'); },
     mute(button) { muted = !muted; button.setAttribute('aria-pressed', muted); button.textContent = muted ? 'Unmute' : 'Mute'; say(muted ? 'Muted. I will still report errors.' : 'I am back.'); },
   };
   box.addEventListener('click', e => { const b = e.target.closest('button'); if (b) actions[b.dataset.a](b); });
   hello();
   return {
     report(items, error, verdict) {
-      last = error ? `${error} The arm stops at an error. Check that line's brackets and names.` : verdict || judgeSort(items);
+      last = error ? `${error} The run stops at an error. Check that line's brackets and names.` : verdict || judgeSort(items);
       if (error || !muted) { say(last); if (!box.classList.contains('open')) toggle.textContent = '🤖 Bolt •'; }
     },
     clear() { last = null; if (!muted) hello(); },

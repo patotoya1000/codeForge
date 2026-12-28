@@ -31,3 +31,5 @@
 - V-1 built (forEach machine, five-part text); manual gate open.
 - V-1: developer asked for the next phase (manual results not recorded).
 - V-2 built (variable boxes with const lock, five-part text on `variables`); tests/boxes.py passed in Chromium; manual gate open. Conditions visual (V-3) not started.
+- V-2: developer reported the const lock and let no-lock check passed.
+- V-3 built (track switch on `conditions`, five-part text); tests/switch.py passed in Chromium; manual gate open. Loops visual (V-4) not started.

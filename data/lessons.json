@@ -136,7 +136,8 @@
     },
     {
       "id": "conditions",
-      "bolt": {"branch": true, "hello": "This gate checks one apple. Print accept or reject, then press Play.", "hints": ["An if needs a condition in parentheses.", "ripe && !damaged means ripe and also not damaged.", "Put one console.log in the if block and the other in the else block."], "lines": [["if", "Runs the next block only when the condition is true."], ["else", "Runs when the condition was false."], ["console.log", "Prints the word. The arm follows that word."], ["damaged", "A true or false label saying whether the apple is damaged."], ["ripe", "A true or false label saying whether the apple is ripe."]]},
+      "bolt": {"branch": true, "hello": "This gate checks one apple. Print accept or reject, then press Play.", "hints": ["An if needs a condition in parentheses.", "ripe && !damaged means ripe and also not damaged.", "Put one console.log in the if block and the other in the else block."], "lines": [["if", "Runs the next block only when the condition is true."], ["else", "Runs when the condition was false."], ["console.log", "Prints your decision: accept or reject."], ["damaged", "A true or false label saying whether the apple is damaged."], ["ripe", "A true or false label saying whether the apple is ripe."]]},
+      "visual": "switch",
       "contentVersion": 1,
       "title": "Quality Gate",
       "concepts": [
@@ -164,6 +165,7 @@
         "accept"
       ],
       "guide": {
+        "parts": [["What", "if asks a yes-or-no question. When the answer is true, the first block runs. When it is false, the else block runs."], ["Gives back", "if does not give back a value; it only chooses which block runs. That choice is why the same code can accept one apple and reject another."], ["Line by line", "const damaged = false;     // a fact about the apple\nconst ripe = true;         // another fact\nif (ripe && !damaged) {    // ripe AND not damaged?\n  console.log(\"accept\");   // true side of the switch\n} else {\n  console.log(\"reject\");   // false side of the switch\n}"], ["Mistake", "Using || instead of &&. ripe || !damaged is true when either side is true, so a damaged ripe apple gets accepted."], ["Try", "Change damaged to true. Predict which way the switch will go, then press Play."]],
         "what": "if and else choose which code runs. && means both sides must be true, and ! means not.",
         "example": "if (hungry && !busy) { console.log(\"eat\"); }",
         "steps": [
