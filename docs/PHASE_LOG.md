@@ -50,3 +50,6 @@ Learn/Hint side sheets, prediction prompt on Play, code drawer, full-width stage
 Wide canvas fitted to screen height, code slides over, Full view uses browser full screen. Manual check: open.
 - Phase 4b built (inspection line for `filter`: in-between values from the run, guess prompt, click-to-damage; Bolt avatar and crate label fixed); tests/inspect_line.py passed in Chromium; manual gate open. Built before Phases 1-4 at the developer's request. factory.py, guide.py, persist.py and switch.py fail as they did before this change.
 - Enhancement Phase 1 (stabilise): repaired factory.py, guide.py, persist.py and switch.py; added tests/all.py and tools/lessons_doc.py; updated Curriculum page, README and LESSONS.md. Developer review open. Phase 4b manual check still open.
+- Enhancement Phase 1: developer said to proceed (review not recorded).
+- Enhancement Phase 2: explanation and variation after a pass, one-at-a-time hints, skippable prediction prompt on the 10 Basics lessons; added tests/teach.py. All checks passed; inspect_line.py failed once on "named block test", then passed 4 reruns. Manual check open.
+- Fix from developer check: variation tasks now state exact names and values, each variation has its own starter code, and a failed run says output must match exactly. inspect_line.py is intermittent (different case than before); not fixed.

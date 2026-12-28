@@ -6,7 +6,7 @@ Each phase should pass its check before the next starts. Phase 4b was built earl
 | Phase | Work | Passes when | Status |
 |---|---|---|---|
 | 1. Stabilise | Repair `factory.py`, `guide.py`, `persist.py`, `switch.py`; one command for all checks; update Curriculum page, README, `LESSONS.md` | All checks pass and the pages match the app | Built; review open |
-| 2. Show the hidden teaching | Show `explanation` after a pass, offer the variation, reveal hints one at a time, ask for a prediction with a Skip option | All 10 Basics lessons show explanation, variation and stepped hints | Not started |
+| 2. Show the hidden teaching | Show `explanation` after a pass, offer the variation, reveal hints one at a time, ask for a prediction with a Skip option | All 10 Basics lessons show explanation, variation and stepped hints | Built; manual check open |
 | 3. Fix the debugger view | Code, stage, caption and controls on one screen; collapse the guide after Play; wrap long lines | No page scrolling at 1366x768 during a run | Not started (avatar and crate label glitches fixed in 4b) |
 | 4. Explain each step | Captions that say what changed; show the changed DOM element; hide internal timer steps; show the promise queue | A tester can say what each step did from the caption | Not started |
 | 4b. Factory floor pilot | Inspection line for `filter`: real in-between values, a guess prompt, click-to-damage fruit | A beginner can explain why each fruit was kept or left out | Built; manual check open |

@@ -7,7 +7,7 @@ with sync_playwright() as p:
         page = b.new_page(viewport={'width': 390, 'height': 844}, reduced_motion='reduce')
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto('http://localhost:8000/#lesson-scope'); page.wait_for_selector('.parts button', state='attached')
-        page.fill('#editor textarea', code); page.click('#play'); page.wait_for_selector('#verdict:not(:empty)')
+        page.fill('#editor textarea', code); page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text-is("Skip")'); page.wait_for_selector('#verdict:not(:empty)')
         page.click('#tools'); inside = False
         while page.is_enabled('#back'): page.click('#back')
         while page.is_enabled('#fwd'):

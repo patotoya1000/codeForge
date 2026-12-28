@@ -23,7 +23,8 @@
         "Use the old count on the right side."
       ],
       "variation": {
-        "task": "Start with 10 bananas and remove 4.",
+        "task": "Set fruit to \"Banana\" and count to 10, remove 4 from count, then print both.",
+        "starterCode": "const fruit = \"Apple\";\nlet count = 3;\nconsole.log(fruit, count);",
         "solutionCode": "const fruit = \"Banana\";\nlet count = 10;\ncount = count - 4;\nconsole.log(fruit, count);",
         "expectedOutput": [
           "Banana 6"
@@ -69,7 +70,8 @@
         "Wrap weight in Number()."
       ],
       "variation": {
-        "task": "Print whether the converted weight is greater than 100.",
+        "task": "Convert the weight to a number, then print whether it is greater than 100.",
+        "starterCode": "const weight = \"90\";\n",
         "solutionCode": "const weight = \"90\";\nconsole.log(Number(weight) > 100);",
         "expectedOutput": [
           "false"
@@ -113,7 +115,8 @@
         "% finds what is left over."
       ],
       "variation": {
-        "task": "Do it again with 24 apples and boxes of 6.",
+        "task": "Pack 24 apples in boxes of 6. Print the full boxes, then the leftovers.",
+        "starterCode": "const apples = 24;\nconst boxSize = 6;\n",
         "solutionCode": "const apples = 24;\nconst boxSize = 6;\nconsole.log(Math.floor(apples / boxSize));\nconsole.log(apples % boxSize);",
         "expectedOutput": [
           "4",
@@ -157,7 +160,8 @@
         "Combine ripe and !damaged."
       ],
       "variation": {
-        "task": "The fruit is now damaged.",
+        "task": "The fruit is now damaged. Print \"accept\" or \"reject\".",
+        "starterCode": "const damaged = true;\nconst ripe = true;\n",
         "solutionCode": "const damaged = true;\nconst ripe = true;\nif (ripe && !damaged) {\n  console.log(\"accept\");\n} else {\n  console.log(\"reject\");\n}",
         "expectedOutput": [
           "reject"
@@ -199,7 +203,8 @@
         "Stop after i is 4."
       ],
       "variation": {
-        "task": "Total the crates 1 through 6.",
+        "task": "Use a for loop to total the crates 1 through 6, then print the total.",
+        "starterCode": "let total = 0;\n\nconsole.log(total);",
         "solutionCode": "let total = 0;\nfor (let i = 1; i <= 6; i++) {\n  total = total + i;\n}\nconsole.log(total);",
         "expectedOutput": [
           "21"
@@ -243,7 +248,8 @@
         "Join strings with +."
       ],
       "variation": {
-        "task": "Call the same machine for Mango.",
+        "task": "Make label return \"Fresh \" and the name, then call it for \"Mango\" and print the result.",
+        "starterCode": "function label(name) {\n\n}\n",
         "solutionCode": "function label(name) {\n  return \"Fresh \" + name;\n}\nconsole.log(label(\"Mango\"));",
         "expectedOutput": [
           "Fresh Mango"
@@ -284,7 +290,8 @@
         "code is not visible outside."
       ],
       "variation": {
-        "task": "Change the factory to \"South\" and the code to \"B2\".",
+        "task": "Set factory to \"South\" and code to \"B2\". Return them joined by \"-\", print the result, then print typeof code outside the function.",
+        "starterCode": "const factory = \"North\";\nfunction stamp() {\n  const code = \"A1\";\n\n}\n",
         "solutionCode": "const factory = \"South\";\nfunction stamp() {\n  const code = \"B2\";\n  return factory + \"-\" + code;\n}\nconsole.log(stamp());\nconsole.log(typeof code);",
         "expectedOutput": [
           "South-B2",
@@ -330,7 +337,8 @@
         "The first index is 0."
       ],
       "variation": {
-        "task": "Remove the last item, then print the length.",
+        "task": "Remove the last item from the tray, then print the length.",
+        "starterCode": "const tray = [\"Apple\", \"Orange\", \"Banana\"];\n",
         "solutionCode": "const tray = [\"Apple\", \"Orange\", \"Banana\"];\ntray.pop();\nconsole.log(tray.length);",
         "expectedOutput": [
           "2"
@@ -374,7 +382,8 @@
         "No second object was created."
       ],
       "variation": {
-        "task": "Make a copy with spread, change the copy, and print the original.",
+        "task": "Copy product with spread, set the copy's quantity to 8, then print the original quantity.",
+        "starterCode": "const product = { name: \"Apple\", quantity: 3 };\n",
         "solutionCode": "const product = { name: \"Apple\", quantity: 3 };\nconst copy = { ...product };\ncopy.quantity = 8;\nconsole.log(product.quantity);",
         "expectedOutput": [
           "3"
@@ -416,7 +425,8 @@
         "Chain map after filter."
       ],
       "variation": {
-        "task": "Print the names of the damaged fruit instead.",
+        "task": "Print the names of the damaged fruit.",
+        "starterCode": "const fruits = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\n",
         "solutionCode": "const fruits = [\n  { name: \"Apple\", damaged: false },\n  { name: \"Orange\", damaged: true },\n  { name: \"Banana\", damaged: false },\n  { name: \"Mango\", damaged: true }\n];\nconsole.log(fruits.filter(f => f.damaged).map(f => f.name));",
         "expectedOutput": [
           "[ 'Orange', 'Mango' ]"

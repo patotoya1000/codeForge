@@ -23,6 +23,6 @@ with sync_playwright() as p:
         { ...ok, id: 'e', expiryDate: '2026-02-30' }, ok, { ...ok, id: 'f', expiryDate: '2026-06-14' }];
       return [check(cases).map(c => c.state), check([]).length]; }'''))
     page.goto('http://localhost:8000/#lesson-w-update'); page.wait_for_selector('canvas')
-    page.locator('#drawer').is_visible() or page.click('#tools'); page.fill('textarea', lessons[2]['solutionCode']); page.click('#play'); page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play')
+    page.locator('#drawer').is_visible() or page.click('#tools'); page.fill('textarea', lessons[2]['solutionCode']); page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text-is("Skip")'); page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text-is("Skip")')
     while page.is_enabled('#fwd'): page.click('#fwd')
     print(page.text_content('#text')); page.screenshot(path='/tmp/ware.png'); print('errors:', errors); b.close()

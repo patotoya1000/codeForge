@@ -10,7 +10,7 @@ with sync_playwright() as p:
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.goto('http://localhost:8000/#lesson-loops'); page.wait_for_selector('.parts button', state='attached')
         if page.locator('.parts button').count() != 5: bad.append('parts')
-        page.fill('#editor textarea', code); page.click('#play'); page.wait_for_selector('#verdict:not(:empty)')
+        page.fill('#editor textarea', code); page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text-is("Skip")'); page.wait_for_selector('#verdict:not(:empty)')
         page.click('#tools')
         while page.is_enabled('#fwd'): page.click('#fwd')
         text = page.text_content('#text')

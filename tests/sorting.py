@@ -7,8 +7,8 @@ with sync_playwright() as p:
         page.goto('about:blank'); page.goto('http://localhost:8000/#lesson-' + lesson); page.wait_for_selector('canvas')
         code = page.evaluate("async id => (await (await fetch('data/factory.json')).json()).lessons.find(l => l.id === id).solutionCode", lesson)
         if swap: code = code.replace(*swap).replace('push(batch[i])', 'push(batch[i].name)')
-        page.fill('textarea', code); page.click('#tools'); page.click('#play')
-        page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play')
+        page.fill('textarea', code); page.click('#tools'); page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text-is("Skip")')
+        page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text-is("Skip")')
         moves = []
         while page.is_enabled('#fwd'):
             page.click('#fwd'); c = page.inner_text('#caption')

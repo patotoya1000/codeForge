@@ -930,3 +930,9 @@ body.full main dialog.sheet details { display: block; }
 /* The whole working stays visible: the stage grows instead of scrolling inside itself. */
 .dom-stage.line-stage { flex: none; height: auto; max-height: none; overflow: visible; border: 0; padding: 0; background: none; }
 body.full .plant:has(.line-stage) canvas:not(.bolt-avatar) { max-height: 30dvh; }
+
+/* Lesson teaching: stepped hints and the text shown after a pass */
+.hint-list { margin: .5rem 0; padding-left: 1.25rem; }
+.verdict-why { margin: .25rem 0; color: var(--ink); }
+.verdict-next { color: var(--link); }
+dialog.ask input { display: block; width: 100%; margin: .5rem 0; }

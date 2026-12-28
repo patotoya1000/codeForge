@@ -7,6 +7,7 @@ import { mountBolt } from './bolt.js';
 import { paintRobot, resetRobot, robotHeight, readBatch, shuffleCode, solutionFor } from './robot.js';
 import { check, TODAY } from './inventory.js';
 import { mountFocus } from './focus.js';
+import { mountHints, explain, askBeforeRun } from './teach.js';
 import { paintFinder } from './finder.js';
 import { paintDomView } from './dom-view.js';
 import { paintAsyncView } from './async-view.js';
@@ -42,7 +43,10 @@ const fruits = text => text.match(/apple|orange|banana|mango|kiwi/gi) ?? [];
 export function mountStudio(main, base, repo, lessons, number) {
   // A practice problem is the lesson with its own task and code. Its progress is saved separately.
   const act = base.activities?.[number - 1];
-  const lesson = act ? { ...base, ...act, title: `${base.title}: ${act.title}`, id: `${base.id}~${number}`, hint: act.hint, probe: act.probe,
+  // The variation is the lesson with a second task, saved and graded on its own.
+  const variant = number === 'v' ? base.variation : undefined;
+  const lesson = variant ? { ...base, ...variant, title: `${base.title}: variation`, id: `${base.id}~v`, variation: undefined, explanation: undefined,
+    bolt: undefined, hints: undefined, hint: `Use the same idea as the lesson: ${base.objective}` } : act ? { ...base, ...act, title: `${base.title}: ${act.title}`, id: `${base.id}~${number}`, hint: act.hint, probe: act.probe,
     bolt: undefined, variation: undefined, predictionPrompt: act.kind === 'predict' ? 'Type each printed line, separated by commas.' : 'What will your code print?' } : base;
   const predicting = lesson.kind === 'predict';
 
@@ -87,7 +91,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     base.activities.forEach((a, i) => $('#practice').append(Object.assign(make('a', a.title), { href: `#lesson-${base.id}~${i + 1}` })));
     $('#practice').prepend(Object.assign(make('a', 'Lesson'), { href: `#lesson-${base.id}` }));
     [...$('#practice').children].forEach((a, i) => {
-      if (i === (act ? number : 0)) a.setAttribute('aria-current', 'page');
+      if (i === (variant ? -1 : act ? number : 0)) a.setAttribute('aria-current', 'page');
       repo.getProgress(i ? `${base.id}~${i}` : base.id, base.contentVersion).then(p => { if (p.state === 'passed') a.textContent += ' ✓'; });
     });
   }
@@ -95,7 +99,7 @@ export function mountStudio(main, base, repo, lessons, number) {
   for (const [other, text] of [[lessons[n - 1], 'Previous'], [lessons[n + 1], 'Next']]) {
     if (other) $('#nav').append(Object.assign(make('a', text), { href: `#lesson-${other.id}` }), ' ');
   }
-  $('#guide + details p').textContent = lesson.hint ?? lesson.hints?.join(' ') ?? lesson.objective;
+  mountHints($('#guide + details'), lesson.hints ?? [lesson.hint ?? lesson.objective]);
   $('#task').textContent = lesson.task;
   if (lesson.guide) {
     const { what, how, why, example, steps: todo, watch } = lesson.guide;
@@ -139,7 +143,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     $('#guide').append(bar, ...panels, ...(act ? [] : [make('strong', 'Your steps'), list]));
     $('#guide').hidden = false;
     // Open until the lesson has been passed, so returning learners see less.
-    repo.getProgress(lesson.id, lesson.contentVersion).then(p => { $('#guide').open = !act && p.state !== 'passed'; });
+    repo.getProgress(lesson.id, lesson.contentVersion).then(p => { $('#guide').open = !act && !variant && p.state !== 'passed'; });
   }
   $('label[for="predict"]').textContent = lesson.predictionPrompt;
 
@@ -203,10 +207,12 @@ export function mountStudio(main, base, repo, lessons, number) {
     );
     const notes = [];
     if (predicting && !passed && code.trim() !== lesson.starterCode.trim()) notes.push('Press Reset: this problem uses the code as given.');
+    if (!passed && !predicting && !failed) notes.push('The output must match the task exactly, including spelling and capital letters.');
     if (!repo.isSaving()) notes.push('Progress could not be saved in this browser.');
     v.replaceChildren(
       make('strong', passed ? '✓ Passed.' : 'Not passed yet.', 'verdict-title'),
       diff,
+      ...(passed ? explain(lesson) : []),
       ...(notes.length ? [make('span', notes.join(' '), 'verdict-note')] : [])
     );
     v.classList.toggle('is-pass', passed);
@@ -214,10 +220,12 @@ export function mountStudio(main, base, repo, lessons, number) {
   }
   const editor = createEditor($('#editor'), lesson.starterCode, () => { save(); if (ran) stale(); if (inspecting) idle(); });
   if (lesson.visual === 'finder') mountFocus(main, editor);
+  // Only the Basics lessons carry a variation; they also get the prediction prompt.
+  if (lesson.variation) askBeforeRun(main, lesson.predictionPrompt);
   repo.getDraft(lesson.id).then(d => { if (d) { editor.value = d.code; predict.value = d.prediction; if (useRobot || inspecting) idle(); } });
   predict.addEventListener('input', save);
   const stock = Boolean(lesson.warehouse) && lesson.visual !== 'refs';
-  if (lesson.bolt) $('#guide + details').hidden = true;
+  if (lesson.bolt && !lesson.hints) $('#guide + details').hidden = true;
   const bolt = lesson.bolt && mountBolt($('.plant'), lesson.bolt, {
     line: () => { const a = $('textarea'); return a.value.split('\n')[a.value.slice(0, a.selectionStart).split('\n').length - 1] ?? ''; },
     replay: () => { if (!ran) return false; pause(); go(0); play(); return true; },

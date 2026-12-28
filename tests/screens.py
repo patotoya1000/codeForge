@@ -16,7 +16,7 @@ const output = names(batch);
 console.log(output);
 console.log(names(small));'''
 def play(page):
-    page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text("Skip")'); page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play')
+    page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text("Skip")'); page.wait_for_function("!document.querySelector('#play').disabled"); page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text-is("Skip")')
     while page.is_enabled('#fwd'): page.click('#fwd')
     page.wait_for_timeout(300)
 with sync_playwright() as p:
@@ -34,6 +34,6 @@ with sync_playwright() as p:
         if 'Stopped with' in page.inner_text('#caption') or not page.text_content('#text'): bad.append(l['id'])
     print('lessons checked:', len(ids) - 1, 'bad:', bad)
     page.goto('http://localhost:8000/#lesson-variables'); page.wait_for_selector('canvas')
-    page.locator('#drawer').is_visible() or page.click('#tools'); page.fill('textarea', 'while (true) {}'); page.click('#play'); page.click('#stop'); print(page.inner_text('#caption'))
-    page.locator('#drawer').is_visible() or page.click('#tools'); page.fill('textarea', 'const = 1'); page.click('#play'); page.wait_for_function("!document.querySelector('#play').disabled"); print(page.inner_text('#caption'))
+    page.locator('#drawer').is_visible() or page.click('#tools'); page.fill('textarea', 'while (true) {}'); page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text-is("Skip")'); page.click('#stop'); print(page.inner_text('#caption'))
+    page.locator('#drawer').is_visible() or page.click('#tools'); page.fill('textarea', 'const = 1'); page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text-is("Skip")'); page.wait_for_function("!document.querySelector('#play').disabled"); print(page.inner_text('#caption'))
     print('errors:', errors); b.close()

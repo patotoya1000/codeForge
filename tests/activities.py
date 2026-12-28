@@ -8,7 +8,7 @@ with sync_playwright() as p:
     page.on('pageerror', lambda e: errors.append(str(e)))
     def play(code, guess):
         page.click('#tools'); page.click('#reset'); page.click('#tools')
-        page.fill('#editor textarea', code); page.fill('#predict', guess); page.click('#play')
+        page.fill('#editor textarea', code); page.fill('#predict', guess); page.click('#play'); page.locator('dialog.ask').is_visible() and page.click('dialog.ask button:text-is("Skip")')
         page.wait_for_selector('#verdict:not(:empty)', timeout=20000)
         return page.inner_text('#verdict').startswith('✓')
     for lesson, items in acts.items():
