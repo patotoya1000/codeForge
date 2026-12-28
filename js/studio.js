@@ -237,7 +237,45 @@ export function mountStudio(main, lesson, repo, lessons) {
       .map(([t, v]) => make('li', `${t}: ${v}`)));
   }
 
+  // Variables as labelled boxes: const boxes carry a lock, and a new value drops into its box.
+  function paintBoxes(slide) {
+    const vars = steps[at].scopes.flatMap(f => f.vars).filter(v => v.type !== 'function');
+    const before = new Map((steps[at - 1]?.scopes ?? []).flatMap(f => f.vars.map(v => [`${f.label}.${v.name}`, v.value])));
+    const old = steps[at].scopes.flatMap(f => f.vars.filter(v => v.type !== 'function').map(v => before.get(`${f.label}.${v.name}`)));
+    // A failed write to a const happens on the last recorded line.
+    const line = at === steps.length - 1 && error?.includes('constant') ? ran.split('\n')[steps[at].line - 1] ?? '' : '';
+    canvas.width = W * 2; canvas.height = (Math.max(1, vars.length) * 76 + 4) * 2; ctx.scale(2, 2);
+    hits = [];
+    const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+    const say = (t, x, y, c = '#fff', size = 12) => { ctx.fillStyle = c; ctx.font = `bold ${size}px monospace`; ctx.fillText(t.length > 28 ? `${t.slice(0, 27)}…` : t, x, y); };
+    box('#14202b', 0, 0, W, canvas.height / 2);
+    if (!vars.length) say('No variables yet', 8, 20);
+    const list = vars.map((v, i) => {
+      const y = 4 + i * 76, empty = v.value === 'not set yet';
+      const changed = old[i] !== undefined && old[i] !== v.value;
+      const blocked = v.locked && line && new RegExp(`(^|[^.\\w$])${v.name}\\s*([-+*/%]?=(?!=)|\\+\\+|--)`).test(line.replace(/^\s*const\s.*?;/, ''));
+      const value = empty ? 'empty' : v.value.replace(/^#\d+ /, '');
+      box(blocked ? '#ff5a52' : changed ? '#ffd62e' : '#b9854b', 108, y + 4, 244, 62);
+      box('#2b3a48', 114, y + 10, 232, 50);
+      box('#5b7083', 8, y + 18, 92, 34); box('#8fa3ad', 100, y + 33, 8, 4);
+      say(v.name.length > 11 ? `${v.name.slice(0, 10)}…` : v.name, 14, y + 33);
+      say(v.locked ? 'const' : 'let', 14, y + 47, '#cfe0ee', 10);
+      if (v.locked) { // padlock: shackle, then body with keyhole
+        const c = blocked ? '#ff5a52' : '#ffd62e';
+        box(c, 326, y + 14, 10, 3); box(c, 323, y + 16, 3, 8); box(c, 336, y + 16, 3, 8); box(c, 320, y + 23, 22, 16); box('#2b3a48', 329, y + 28, 4, 7);
+      }
+      say(value, 122, y + 34 - (changed ? Math.round(slide * 24) : 0), empty ? '#8fa3ad' : '#fff', 14);
+      const note = blocked ? 'locked: cannot reassign' : changed && old[i] !== 'not set yet' ? `was ${old[i].replace(/^#\d+ /, '')}` : empty ? 'not set yet' : v.type;
+      say(note, 122, y + 53, blocked ? '#ff8a80' : '#9fb3c8', 10);
+      const text = `${v.locked ? 'const' : 'let'} ${v.name}: ${value}${empty ? '' : ` (${v.type})`}${changed ? `, ${note}` : ''}${blocked ? ', locked: cannot reassign' : ''}`;
+      hits.push({ x: 8, y: y + 18, text });
+      return make('li', text);
+    });
+    $('#text').replaceChildren(...(list.length ? list : [make('li', 'No variables yet')]));
+  }
+
   function paint(slide) {
+    if (lesson.visual === 'boxes') return paintBoxes(slide);
     if (stock) return paintStock();
     if (lesson.visual === 'machine') return paintMachine(slide);
     const shown = items.filter(i => i.at <= at);

@@ -4,6 +4,7 @@
   "lessons": [
     {
       "id": "variables",
+      "visual": "boxes",
       "contentVersion": 1,
       "title": "Label the Crate",
       "concepts": [
@@ -32,6 +33,7 @@
         "Apple 5"
       ],
       "guide": {
+        "parts": [["What", "A variable is a name for a box that holds a value. You write the name whenever you want the value inside."], ["Gives back", "Declaring or assigning stores a value; it does not print anything. let allows the box to get a new value later. const locks the name to its first value, so it cannot be swapped by accident. A const object can still have its properties changed."], ["Line by line", "const fruit = \"Apple\";      // a locked box named fruit\nlet count = 3;              // an open box named count\ncount = count + 2;          // read 3, add 2, put 5 back\nconsole.log(fruit, count);  // read both boxes: Apple 5"], ["Mistake", "Writing count + 2; on its own. It works out 5 and throws it away, so the box still holds 3. Save it with count = count + 2;"], ["Try", "Add fruit = \"Mango\"; above console.log. Predict what happens to the locked box, then press Play."]],
         "what": "A variable is a named box for a value. let can be changed later; const cannot be reassigned.",
         "example": "let score = 10;\nscore = score + 5; // 15",
         "steps": [

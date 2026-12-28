@@ -29,7 +29,14 @@ Start the next step only after the developer passes the one before.
 - [ ] Reduced motion and text view work
 - [ ] The developer confirms the idea is clearer than with the conveyor belt
 
-### V-2 onward: one idea at a time, in the table's order
+### V-2: variables on `variables` (built, manual gate open)
+- [ ] Each variable is a labelled box; `const` shows a lock and `let` does not
+- [ ] A reassigned value drops into the box and shows what it was before
+- [ ] `fruit = "Mango"` turns that box red and stops with an error
+- [ ] Text has all five parts; reduced motion and "Factory as text" work
+- [ ] The developer confirms boxes are clearer than the crates
+
+### V-3 onward: one idea at a time, in the table's order
 - [ ] Each passes a manual check with correct and wrong code
 
 Reviewer / date / browser:

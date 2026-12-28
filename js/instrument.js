@@ -5,9 +5,11 @@ self.instrument = (tree, code) => {
     : p.properties.flatMap(q => bound(q.value ?? q.argument));
   const names = list => list.flatMap(s => s.type === 'FunctionDeclaration' || s.type === 'ClassDeclaration' ? [s.id.name]
     : s?.type === 'VariableDeclaration' ? s.declarations.flatMap(d => bound(d.id)) : []);
+  // Names declared with const, so a visual can show them as locked.
+  const consts = list => list.flatMap(s => s?.type === 'VariableDeclaration' && s.kind === 'const' ? s.declarations.flatMap(d => bound(d.id)) : []);
   const all = [];
-  const frame = (label, vars) => { vars.forEach(v => all.push([v, label])); return { label, vars }; };
-  const scope = chain => '[' + chain.map(f => `[${JSON.stringify(f.label)},{${f.vars.map(v => `${v}:()=>${v}`).join(',')}}]`).join(',') + ']';
+  const frame = (label, vars, locked = []) => { vars.forEach(v => all.push([v, label])); return { label, vars, locked }; };
+  const scope = chain => '[' + chain.map(f => `[${JSON.stringify(f.label)},{${f.vars.map(v => `${v}:()=>${v}`).join(',')}},${JSON.stringify(f.locked)}]`).join(',') + ']';
   const line = n => n.loc.start.line;
   const step = (n, chain, note = '') => `__s(${line(n)},${JSON.stringify(note)},${scope(chain)});`;
   const statements = (list, chain) => list.map(s =>
@@ -30,7 +32,7 @@ self.instrument = (tree, code) => {
     switch (n.type) {
       case 'BlockStatement': {
         const vars = names(n.body);
-        const inner = vars.length ? [...chain, frame(`Block (line ${line(n)})`, vars)] : chain;
+        const inner = vars.length ? [...chain, frame(`Block (line ${line(n)})`, vars, consts(n.body))] : chain;
         return `{${statements(n.body, inner)}}`;
       }
       case 'IfStatement':
@@ -39,7 +41,7 @@ self.instrument = (tree, code) => {
         return `while(${test(n.test, chain)})${body(n.body, chain)}`;
       case 'ForStatement': {
         const vars = n.init ? names([n.init]) : [];
-        const inner = vars.length ? [...chain, frame(`Loop (line ${line(n)})`, vars)] : chain;
+        const inner = vars.length ? [...chain, frame(`Loop (line ${line(n)})`, vars, consts([n.init]))] : chain;
         const part = x => x ? rw(x, inner) : '';
         return `for(${part(n.init)};${n.test ? test(n.test, inner) : ''};${part(n.update)})${body(n.body, inner)}`;
       }
@@ -48,7 +50,7 @@ self.instrument = (tree, code) => {
         const name = n.id?.name ?? (parent?.type === 'VariableDeclarator' ? parent.id.name : `arrow on line ${line(n)}`);
         const block = n.body.type === 'BlockStatement';
         const params = n.params.flatMap(bound);
-        const inner = [...chain, frame(`Function ${name}`, [...params, ...(block ? names(n.body.body) : [])])];
+        const inner = [...chain, frame(`Function ${name}`, [...params, ...(block ? names(n.body.body) : [])], block ? consts(n.body.body) : [])];
         const enter = step(n, inner, `Called ${name}`);
         const content = block
           ? `{${enter}${statements(n.body.body, inner)}__r(${n.body.loc.end.line},undefined,${scope(inner)});}`
@@ -57,12 +59,12 @@ self.instrument = (tree, code) => {
       }
       case 'MethodDefinition': {
         const fn = n.value;
-        const inner = [...chain, frame(`Method ${n.key.name}`, [...fn.params.flatMap(bound), ...names(fn.body.body)])];
+        const inner = [...chain, frame(`Method ${n.key.name}`, [...fn.params.flatMap(bound), ...names(fn.body.body)], consts(fn.body.body))];
         return `${code.slice(n.start, fn.body.start)}{${step(n, inner, `Called ${n.key.name}`)}${statements(fn.body.body, inner)}}`;
       }
       case 'CatchClause': {
         const params = n.param ? bound(n.param) : [];
-        const inner = [...chain, frame(`Catch (line ${line(n)})`, [...params, ...names(n.body.body)])];
+        const inner = [...chain, frame(`Catch (line ${line(n)})`, [...params, ...names(n.body.body)], consts(n.body.body))];
         return `${code.slice(n.start, n.body.start)}{${step(n, inner, 'Caught an error')}${statements(n.body.body, inner)}}`;
       }
       case 'ReturnStatement':
@@ -72,7 +74,7 @@ self.instrument = (tree, code) => {
     }
   }
 
-  const global = [frame('Global', names(tree.body))];
+  const global = [frame('Global', names(tree.body), consts(tree.body))];
   const source = statements(tree.body, global) + `__s(0,"Finished",${scope(global)});`;
   return { source, all };
 };

@@ -104,10 +104,10 @@
   function record(line, note, scopes) {
     if (++count > 500) { if (count === 501) send({ type: 'limit' }); return; }
     const seen = new Set();
-    const frames = [...scopes].reverse().map(([label, vars]) => ({ label, vars: Object.entries(vars).map(([name, read]) => {
+    const frames = [...scopes].reverse().map(([label, vars, locked = []]) => ({ label, vars: Object.entries(vars).map(([name, read]) => {
       if (seen.has(name)) return { name, value: 'hidden by an inner variable', type: '-' };
       seen.add(name);
-      return describe(name, read);
+      return { ...describe(name, read), locked: locked.includes(name) };
     }) })).reverse();
     const hidden = [...new Set(hiddenFrom.filter(([name]) => !seen.has(name)).map(([name, label]) => `${name} (belongs to ${label})`))];
     let stock;

@@ -29,3 +29,5 @@
 - Phase 10a: classes (constructor, this, methods, extends) with three lessons; manual test pending. Rest of Phase 10 not started.
 - Next phase: V-1 concept visuals pilot on f-foreach. Planned, not started. See VISUALS_PHASE.md.
 - V-1 built (forEach machine, five-part text); manual gate open.
+- V-1: developer asked for the next phase (manual results not recorded).
+- V-2 built (variable boxes with const lock, five-part text on `variables`); tests/boxes.py passed in Chromium; manual gate open. Conditions visual (V-3) not started.
