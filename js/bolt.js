@@ -11,8 +11,8 @@ export function judgeSort(items) {
   const lost = list.filter(i => !i.result && !i.input.includes('(damaged)')).map(i => i.input);
   const out = [];
   if (bad.length) out.push(`${names(bad)}: damaged, but sent to the accepted box.`);
-  if (lost.length) out.push(`${names(lost)}: fine, but sent to the rejected box.`);
-  return out.join(' ') || 'Clean shift: good fruit accepted, damaged fruit rejected.';
+  if (lost.length) out.push(`${names(lost)}: fine, but your test skipped them.`);
+  return out.join(' ') || 'Clean shift: good fruit accepted, damaged fruit skipped.';
 }
 
 export function mountBolt(host, content, { line, replay }) {

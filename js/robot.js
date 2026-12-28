@@ -63,7 +63,10 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
   // Wooden crate storage section
   const storageTitle = sort.branch ? 'FRUIT TO CHECK' : `CRATE STORAGE  ${sort.varName || 'batch'}[i]`;
   text(storageTitle, 104, TOP - 8, '#fbbf24');
-  const gone = new Set([...accepted, ...rejected].map(f => f.from).filter(v => v !== undefined));
+  // filter only selects: whatever fails the test stays in its crate.
+  const pick = !sort.branch && !sort.juice;
+  const skipped = new Map(pick ? rejected.map(f => [f.from, f]) : []);
+  const gone = new Set([...accepted, ...(pick ? [] : rejected)].map(f => f.from).filter(v => v !== undefined));
 
   belt.forEach((label, i) => {
     const [x, y] = crate(i);
@@ -95,6 +98,7 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
 
     text(sort.branch ? '' : `[${i}]`, x + 16, y + 11, active ? '#7dd3fc' : '#fde68a', 8);
     if (!gone.has(i)) fruit(label, x + 15, y + 16, label);
+    if (skipped.has(i)) text('skipped', x + 31, y + 60, '#fda4af', 8);
   });
 
   // Helper: Open-top corrugated cardboard shipping box
@@ -144,6 +148,7 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
     ['REJECT BIN', 'false', rejected, 287, '#fb7185', drawRejectBin]
   ];
   if (sort.juice) zones.splice(0, 2, ['JUICER OUTPUT', '', accepted, 250, '#34d399', drawCardboardBox]);
+  if (pick) zones.splice(0, 2, ['SELECTED BOX', 'true', accepted, 250, '#34d399', drawCardboardBox]);
   zones.forEach(([title, test, list, left, light, drawContainer]) => {
     text(title, left + 34, TOP - 10, light, 8);
     drawContainer(left, TOP, 68, zoneH);
@@ -186,6 +191,13 @@ export function paintRobot(ctx, sort, y0, slide, still, hits) {
       fruit(sort.juice && f.fresh && !still && clampedSlide > 0.4 ? f.input : f.label, x, y, `${f.label}: ${title.toLowerCase()}`);
     });
   });
+
+  const skip = [...skipped.values()].find(f => f.fresh);
+  if (skip && !still) {
+    const [sx, sy] = crate(skip.from), t = 1 - clampedSlide;
+    headStatus = t < 0.5 ? { text: 'SCAN', colour: '#38bdf8' } : { text: 'SKIP', colour: '#fb7185' };
+    if (t < 0.5) scanLine = { x: sx + 15, y: sy + 16, progress: t * 2 };
+  }
 
   // Warehouse caution-stripe floor
   rect('#1e293b', 0, h - 16, W, 16);

@@ -1,7 +1,7 @@
 // Warehouse scene for find(): tagged boxes, a scanner arm and a search screen.
 import { draw, spriteFor } from './pixel.js';
 
-const COLS = 3, BW = 112, BH = 84, TOP = 26;
+const COLS = 3, BW = 112, BH = 84, TOP = 66;
 const place = i => [6 + (i % COLS) * (BW + 6), TOP + Math.floor(i / COLS) * BH];
 const clip = (t, n) => String(t).length > n ? `${String(t).slice(0, n - 1)}…` : String(t);
 
@@ -12,7 +12,7 @@ export function paintFinder({ ctx, prepCanvas, W, list, steps, at, slide, hits, 
   const indexOf = id => list.findIndex(c => c.record.id === id);
   const tagTop = TOP + Math.max(1, Math.ceil(list.length / COLS)) * BH + 22;
   const bottom = tagTop + 128;
-  const H = bottom + 112;
+  const H = bottom + 106;
   prepCanvas(W, H);
   hits.length = 0;
   const rect = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
@@ -56,22 +56,26 @@ export function paintFinder({ ctx, prepCanvas, W, list, steps, at, slide, hits, 
   const result = !scan ? 'waiting for find' : current[1] ? 'FOUND' : missed ? 'NOT FOUND' : 'scanning…';
   say(result, sx + 12, bottom + 80, tone, 14);
 
-  // Arm, bottom left. It glides from the previous box to the one being checked.
+  // Ceiling gantry, same style as the sorting robot. It glides to the box being checked.
   const spot = entry => {
     const i = indexOf(entry?.[0]);
-    if (i < 0) return [70, bottom + 20];
+    if (i < 0) return [30, TOP - 14];
     const [x, y] = place(i);
-    return [x + BW - 14, y + 26];
+    return [x + BW / 2, y - 14];
   };
   const [fx, fy] = spot(steps[at - 1]?.scan?.checked.at(-1)), [tx, ty] = spot(current);
   const k = JSON.stringify(steps[at - 1]?.scan) === JSON.stringify(scan) ? 1 : 1 - slide;
-  const hx = fx + (tx - fx) * k, hy = fy + (ty - fy) * k;
-  ctx.strokeStyle = '#8fa3ad'; ctx.lineWidth = 7;
-  ctx.beginPath(); ctx.moveTo(44, bottom + 88); ctx.lineTo(18, bottom + 34); ctx.lineTo(hx, hy); ctx.stroke();
-  rect('#64748b', 22, bottom + 86, 46, 18);
-  rect('#ffd62e', 12, bottom + 28, 12, 12);
-  rect(tone, hx - 9, hy - 7, 18, 14);
-  if (current) rect(tone, hx - 2, hy + 7, 4, 10);
+  const hx = Math.round(fx + (tx - fx) * k), tip = Math.round(fy + (ty - fy) * k);
+  rect('#475569', 2, 22, 8, 24); rect('#475569', W - 10, 22, 8, 24);
+  rect('#334155', 6, 28, W - 12, 10); rect('#64748b', 6, 29, W - 12, 2);
+  for (let x = 18; x < W - 18; x += 22) rect('#0f172a', x, 33, 4, 2);
+  if (current) {
+    ctx.globalAlpha = 0.18; rect(tone, hx - 24, tip + 10, 48, BH - 4); ctx.globalAlpha = 1;
+  }
+  rect('#0284c7', hx - 18, 22, 36, 20); rect('#0f172a', hx - 15, 25, 30, 14); rect(tone, hx - 4, 30, 8, 5);
+  rect('#64748b', hx - 4, 42, 8, Math.max(0, tip - 42)); rect('#cbd5e1', hx - 1, 42, 2, Math.max(0, tip - 42));
+  rect('#334155', hx - 16, tip, 32, 6); rect('#94a3b8', hx - 14, tip + 1, 28, 4);
+  rect('#f59e0b', hx - 18, tip + 6, 4, 8); rect('#f59e0b', hx + 14, tip + 6, 4, 8);
 
   const lines = list.map(({ record: r, state }) => `${Object.entries(r).map(([key, v]) => `${key}: ${v}`).join(', ')}. ${state}${checked.has(r.id) ? `. Scanned: ${checked.get(r.id) ? 'match' : 'no match'}` : ''}`);
   if (scan) lines.unshift(`Search${scan.target ? ` for ${scan.target}` : ''}: ${result}`);

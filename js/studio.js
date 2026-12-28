@@ -650,7 +650,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     if (error && done && lastMachine) { ctx.strokeStyle = '#ff5a52'; ctx.lineWidth = 6; ctx.strokeRect(3, lastMachine[0] + 3, W - 6, lastMachine[1] - 10); }
     drawSelected();
     const names = list => list.map(f => f.label).join(', ') || 'empty';
-    $('#text').replaceChildren(...rows.flatMap(r => r.sort ? [['Belt', r.sort.belt.join(', ')], [r.sort.juice ? 'Juicer output' : 'Accepted box', names(r.sort.accepted)], ...(r.sort.juice ? [] : [['Rejected box', names(r.sort.rejected)]])].map(([t, v]) => make('li', `${t}: ${v}`)) : [r]).map(r => r instanceof Node ? r : make('li', `${r.title}: ${r.lines?.join('; ') ?? (r.list.map(i => i.note ?? i.label).join(', ') || 'empty')}`)));
+    $('#text').replaceChildren(...rows.flatMap(r => r.sort ? [['Belt', r.sort.belt.join(', ')], [r.sort.juice ? 'Juicer output' : 'Accepted box', names(r.sort.accepted)], ...(r.sort.juice ? [] : [[useRobot && !lesson.bolt?.branch ? 'Skipped, still in crates' : 'Rejected box', names(r.sort.rejected)]])].map(([t, v]) => make('li', `${t}: ${v}`)) : [r]).map(r => r instanceof Node ? r : make('li', `${r.title}: ${r.lines?.join('; ') ?? (r.list.map(i => i.note ?? i.label).join(', ') || 'empty')}`)));
   }
 
   function fruit(label, x, y, text) {
@@ -710,7 +710,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     const item = stock ? undefined : items.filter(x => x.at === at).at(-1);
     const sort = !stock && look();
     const moved = sort && [...sort.accepted.map(f => [f, 'accepted']), ...sort.rejected.map(f => [f, 'rejected'])].find(([f]) => f.fresh);
-    const what = moved ? `${moved[0].label} goes into the ${moved[1]} box` : item ? (item.method === 'filter' ? `${item.input} ${item.result ? 'accepted' : 'rejected'}` : item.method === 'map' ? `${item.input} became ${item.result}` : `${item.input} visited`)
+    const what = moved && moved[1] === 'rejected' && useRobot && !lesson.bolt?.branch ? `${moved[0].label} is skipped and stays in the crate` : moved ? `${moved[0].label} goes into the ${moved[1]} box` : item ? (item.method === 'filter' ? `${item.input} ${item.result ? 'accepted' : 'rejected'}` : item.method === 'map' ? `${item.input} became ${item.result}` : `${item.input} visited`)
       : s.note || `Next: line ${s.line}`;
     $('#caption').textContent = `${at + 1}/${steps.length}. ${error && at === steps.length - 1 ? error : what}${cut ? ' (recording stopped at 500 steps)' : ''}`;
     showStep($('#vars'), steps, at, ran);
