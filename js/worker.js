@@ -2,7 +2,7 @@
 (() => {
   const send = self.postMessage.bind(self);
   const OK = new Set(('Program VariableDeclaration VariableDeclarator Literal TemplateLiteral TemplateElement Identifier ' +
-    'ExpressionStatement UnaryExpression UpdateExpression BinaryExpression LogicalExpression AssignmentExpression ' +
+    'ConditionalExpression ExpressionStatement UnaryExpression UpdateExpression BinaryExpression LogicalExpression AssignmentExpression ' +
     'IfStatement ForStatement WhileStatement BreakStatement ContinueStatement BlockStatement EmptyStatement ' +
     'FunctionDeclaration ArrowFunctionExpression ReturnStatement CallExpression MemberExpression ' +
     'ArrayExpression ObjectExpression Property SpreadElement NewExpression ChainExpression ObjectPattern ArrayPattern RestElement TryStatement CatchClause ThrowStatement AwaitExpression ClassDeclaration ClassBody MethodDefinition FunctionExpression ThisExpression Super').split(' '));
@@ -101,7 +101,10 @@
   }
   const plain = v => !Array.isArray(v) ? undefined : v.slice(0, 30).map(r => !r || typeof r !== 'object' ? { value: show(r) }
     : Object.fromEntries(Object.keys(r).slice(0, 12).map(k => [k, r[k] !== null && ['object', 'function'].includes(typeof r[k]) ? show(r[k]) : r[k]])));
+  // Latest find() check, and where the code was, so the scanner can show each one as a step.
+  let scan, here;
   function record(line, note, scopes) {
+    here = { line, scopes };
     if (++count > 500) { if (count === 501) send({ type: 'limit' }); return; }
     const seen = new Set();
     const frames = [...scopes].reverse().map(([label, vars, locked = []]) => ({ label, vars: Object.entries(vars).map(([name, read]) => {
@@ -126,7 +129,7 @@
     const dom = page ? page.snapshot(lastAction) : undefined;
     if (line === 0 && waits && !note) { last = scopes; note = timers.length || !drained ? 'Main code done. Waiting tasks run next' : 'Finished'; }
     else if (line === 0 && waits) { last = scopes; }
-    send({ type: 'step', step: { line, note, queue, clock, timers: timerList, fetches: fetchList, dom, scopes: frames, hidden, stock, shipped, out, idx } });
+    send({ type: 'step', step: { line, note, scan, queue, clock, timers: timerList, fetches: fetchList, dom, scopes: frames, hidden, stock, shipped, out, idx } });
   }
   // Timers run on a virtual clock: a long delay plays at once but keeps its order.
   const realTimeout = self.setTimeout.bind(self);
@@ -173,6 +176,21 @@
     const original = Array.prototype[method];
     Array.prototype[method] = function (fn, thisArg) {
       if (quiet || typeof fn !== 'function') return original.call(this, fn, thisArg);
+      if (method === 'find') {
+        const id = ++calls;
+        return original.call(this, (x, i, a) => {
+          const r = fn.call(thisArg, x, i, a);
+          hush(() => {
+            if (!here || typeof x?.id !== 'string') return;
+            let target;
+            try { target = [...here.scopes].reverse().find(([, v]) => v.id)?.[1].id(); } catch { /* not set yet */ }
+            const before = scan?.call === id ? scan.checked : [];
+            scan = { call: id, target: typeof target === 'string' ? target : undefined, checked: [...before, [x.id, Boolean(r)]], done: Boolean(r) || i === a.length - 1 };
+            record(here.line, `Checked ${x.id}: ${r ? 'match, stop here' : 'not this one'}`, here.scopes);
+          })();
+          return r;
+        });
+      }
       const rows = [];
       let total = 0;
       const call = ++calls, name = fn.name;
@@ -248,7 +266,7 @@
       page = actions && screen();
       if (page) { extra.document = page.document; waits = true; }
       source += "\n;__f(typeof batch === 'undefined' ? undefined : batch, typeof output === 'undefined' ? undefined : output);";
-      ['filter', 'map', 'forEach'].forEach(watch);
+      ['filter', 'map', 'forEach', 'find'].forEach(watch);
       new Function('console', ...Object.keys(extra), '"use strict";\n' + source)(Object.freeze({ log }), ...Object.values(extra));
       for (;;) {
         await tick(); await tick(); // promise callbacks run, then unhandled errors are reported

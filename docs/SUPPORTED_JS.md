@@ -3,6 +3,7 @@
 ## Supported
 - let, const; number, string, boolean, null, undefined; typeof; Number()
 - + - * / %, =, +=, -=, ++, --, ===, !==, <, >, <=, >=, &&, ||, !
+- condition ? a : b
 - if/else, for, while, break, continue
 - Function declarations, arrow functions, parameters, return
 - Arrays: literals, index, length, push, pop, filter, map, forEach, find, reduce

@@ -6,6 +6,7 @@ import { sorting, branch, readFruit, judgeBranch, judgeJuice } from './sorting.j
 import { mountBolt } from './bolt.js';
 import { paintRobot, resetRobot, robotHeight, readBatch, shuffleCode, solutionFor } from './robot.js';
 import { check, TODAY } from './inventory.js';
+import { paintFinder } from './finder.js';
 import { paintDomView } from './dom-view.js';
 import { paintAsyncView } from './async-view.js';
 import { paintTypesView, paintRefsView, paintPipelineView, paintFlowView, paintBlueprintView } from './concepts-view.js';
@@ -577,6 +578,10 @@ export function mountStudio(main, base, repo, lessons, number) {
     if (lesson.visual === 'carousel') return paintCarousel(slide);
     if (lesson.visual === 'switch') return paintSwitch(slide);
     if (lesson.visual === 'boxes') return paintBoxes(slide);
+    if (lesson.visual === 'finder') {
+      paintFinder({ ctx, prepCanvas, W, list: check(steps[at].stock ?? []), steps, at, slide, hits, textHost: $('#text'), make });
+      return drawSelected();
+    }
     if (stock) return paintStock();
     if (lesson.visual === 'machine') return paintMachine(slide);
     const shown = items.filter(i => i.at <= at);

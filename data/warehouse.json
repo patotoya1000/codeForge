@@ -27,6 +27,7 @@
     },
     {
       "id": "w-find",
+      "visual": "finder",
       "contentVersion": 1,
       "title": "Find by ID",
       "objective": "Find by ID",

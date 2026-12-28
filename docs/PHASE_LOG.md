@@ -39,3 +39,6 @@
 - V-5 built (function machine), answers removed from lesson text, practice problems for 5 lessons; tests/activities.py passed in Chromium; manual gate open.
 - V-5: developer said to proceed (manual results not recorded).
 - V-6 built (scope rooms, five-part text, practice problems); side menu moved to the right; tests/rooms.py passed in Chromium; manual gate open. Objects visual (V-7) not started.
+
+## Finder scene (pilot on w-find)
+Shelf boxes with tags, scanner arm and search screen driven by real find() checks. Added `? :`. Manual check: open.
