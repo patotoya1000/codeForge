@@ -79,6 +79,10 @@ body.full main.drawer-open .editor textarea,body.full main.drawer-open .editor p
   .bolt:has(.bolt-toggle):not(.open){border:0;padding:0}
   .bolt:not(.open)>:not(.bolt-toggle){display:none}
 }
+#practice{display:flex;flex-wrap:wrap;gap:.5rem}
+#practice a{border:1px solid var(--belt);border-radius:8px;padding:.25rem .6rem}
+#practice a[aria-current]{background:var(--belt);color:#17262e}
+body.full #practice{display:none}
 .parts button[aria-pressed=true]{background:var(--belt);color:#17262e;border-color:var(--belt)}
 #guide pre{white-space:pre-wrap;overflow-wrap:anywhere}
 .controls.robot{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;background:#0f1d46;color:#fff;padding:.5rem;border-radius:8px}

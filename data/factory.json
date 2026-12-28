@@ -163,7 +163,7 @@
      ],
      [
       "Line by line",
-      "const returned = batch.forEach(f => {   // run this for each fruit, f is the current one\n  console.log(f.name);                 // the action: print its name\n});                                    // forEach ends and gives back undefined\nconsole.log(returned);                 // prints undefined"
+      "tools.forEach(t => {        // once per tool; t is the current one\n  console.log(\"Check \" + t); // the action\n});                          // forEach gives back undefined"
      ],
      [
       "Mistake",

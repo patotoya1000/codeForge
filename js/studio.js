@@ -32,8 +32,12 @@ function machineCalls(steps, upTo, skip) {
 }
 const fruits = text => text.match(/apple|orange|banana|mango|kiwi/gi) ?? [];
 
-export function mountStudio(main, lesson, repo, lessons) {
-  main.innerHTML = `<div class="studio-head"><a href="#home">← Lessons</a><h1></h1><span id="nav"></span></div><p id="task"></p>
+export function mountStudio(main, base, repo, lessons, number) {
+  // A practice problem is the lesson with its own task and code. Its progress is saved separately.
+  const act = base.activities?.[number - 1];
+  const lesson = act ? { ...base, ...act, title: `${base.title}: ${act.title}`, id: `${base.id}~${number}`, hint: act.hint, probe: act.probe,
+    bolt: undefined, variation: undefined, predictionPrompt: act.kind === 'predict' ? 'Type each printed line, separated by commas.' : 'What will your code print?' } : base;
+  main.innerHTML = `<div class="studio-head"><a href="#home">← Lessons</a><h1></h1><span id="nav"></span></div><nav id="practice" aria-label="Practice problems"></nav><p id="task"></p>
   <details id="guide" hidden><summary>Learn first</summary></details>
   <details><summary>Hint</summary><p>Change one function at a time: inspect filters, processFruit returns a juice name, pack returns a box.</p></details>
   <div class="guess"><label for="predict"></label><input id="predict" autocomplete="off"></div>
@@ -53,7 +57,15 @@ export function mountStudio(main, lesson, repo, lessons) {
   </aside>`;
   const $ = s => main.querySelector(s);
   $('h1').textContent = lesson.title;
-  const n = lessons.indexOf(lesson);
+  if (base.activities) {
+    base.activities.forEach((a, i) => $('#practice').append(Object.assign(make('a', a.title), { href: `#lesson-${base.id}~${i + 1}` })));
+    $('#practice').prepend(Object.assign(make('a', 'Lesson'), { href: `#lesson-${base.id}` }));
+    [...$('#practice').children].forEach((a, i) => {
+      if (i === (act ? number : 0)) a.setAttribute('aria-current', 'page');
+      repo.getProgress(i ? `${base.id}~${i}` : base.id, base.contentVersion).then(p => { if (p.state === 'passed') a.textContent += ' ✓'; });
+    });
+  }
+  const n = lessons.indexOf(base);
   for (const [other, text] of [[lessons[n - 1], 'Previous'], [lessons[n + 1], 'Next']]) {
     if (other) $('#nav').append(Object.assign(make('a', text), { href: `#lesson-${other.id}` }), ' ');
   }
@@ -78,10 +90,10 @@ export function mountStudio(main, lesson, repo, lessons) {
       bar.append(tab); panels.push(panel);
     });
     pick(0);
-    $('#guide').append(bar, ...panels, make('strong', 'Your steps'), list);
+    $('#guide').append(bar, ...panels, ...(act ? [] : [make('strong', 'Your steps'), list]));
     $('#guide').hidden = false;
     // Open until the lesson has been passed, so returning learners see less.
-    repo.getProgress(lesson.id, lesson.contentVersion).then(p => { $('#guide').open = p.state !== 'passed'; });
+    repo.getProgress(lesson.id, lesson.contentVersion).then(p => { $('#guide').open = !act && p.state !== 'passed'; });
   }
   $('label').textContent = lesson.predictionPrompt;
   const predict = $('#predict'), canvas = $('canvas'), ctx = canvas.getContext('2d');
@@ -108,11 +120,15 @@ export function mountStudio(main, lesson, repo, lessons) {
       if (!solved?.out.length) out = made ?? [];
     }
     const same = w => w?.length && w.length === out.length && w.every((line, i) => line === out[i]);
-    const passed = !failed && same(want);
+    // A predict problem grades the guess, so the code has to stay as given.
+    const list = text => text.split(',').map(t => t.trim().replace(/^["']|["']$/g, '')).join(', ');
+    const predicting = lesson.kind === 'predict';
+    const passed = !failed && (predicting ? code.trim() === lesson.starterCode.trim() && list(prediction) === list(logged.join(',')) : same(want));
     await repo.addAttempt({ lessonId: lesson.id, contentVersion: version, prediction, code, passed });
     await repo.saveProgress(lesson.id, version, passed ? 'passed' : 'failed');
     if (stock && !lesson.shipping && !failed && steps.at(-1)?.stock) await repo.saveWarehouse(steps.at(-1).stock);
     $('#verdict').textContent = `${passed ? '✓ Passed.' : 'Not passed yet.'} You predicted: ${prediction || '(nothing)'}. Output: ${logged.join(' | ') || '(nothing)'}`;
+    if (predicting && !passed && code.trim() !== lesson.starterCode.trim()) $('#verdict').textContent += ' Press Reset: this problem uses the code as given.';
     if (!repo.isSaving()) $('#verdict').textContent += ' Progress could not be saved in this browser.';
   }
   const editor = createEditor($('#editor'), lesson.starterCode, () => { save(); if (ran) stale(); });
@@ -356,7 +372,33 @@ export function mountStudio(main, lesson, repo, lessons) {
       .map(([t, v]) => make('li', `${t}: ${v}`)));
   }
 
+  // Functions as a machine: arguments go in, the return value lands in the output tray.
+  function paintFunction(slide) {
+    const calls = machineCalls(steps, at, new Set()), now = calls.at(-1), history = calls.slice(-4);
+    const strip = v => String(v).replace(/#\d+ /g, '');
+    const inputs = c => c.input.map(([k, v]) => `${k} = ${v}`).join(', ') || 'nothing';
+    canvas.width = W * 2; canvas.height = (206 + history.length * 18) * 2; ctx.scale(2, 2); ctx.imageSmoothingEnabled = false;
+    hits = [];
+    const box = (color, x, y, w, h) => { ctx.fillStyle = color; ctx.fillRect(x, y, w, h); };
+    const say = (t, x, y, color = '#fff', size = 12) => { ctx.fillStyle = color; ctx.font = `bold ${size}px monospace`; ctx.textAlign = 'center'; ctx.fillText(t.length > 44 ? `${t.slice(0, 43)}…` : t, x, y); ctx.textAlign = 'left'; };
+    box('#14202b', 0, 0, W, canvas.height / 2);
+    say(now ? `in: ${inputs(now)}` : steps.length ? 'No function has been called yet' : 'Press Play', 180, 20, '#9fb3c8');
+    box('#8fa3ad', 172, 28, 16, 18);
+    box('#5b7083', 90, 46, 180, 62); box('#2b3a48', 100, 54, 160, 46);
+    say(now ? now.name : 'function', 180, 82, now && now.result === undefined ? '#ffd62e' : '#fff', 14);
+    box('#8fa3ad', 172, 108, 16, 18); box('#7a5a32', 40, 164, 280, 6);
+    say('returns', 180, 184, '#9fb3c8', 11);
+    if (now?.result !== undefined) {
+      const fall = now.end === at ? slide * 30 : 0;
+      say(strip(now.result), 180, 156 - fall, now.result === 'undefined' ? '#ff8a80' : '#ffd62e', 16);
+    } else if (now) say('working…', 180, 156, '#9fb3c8');
+    const lines = history.map(c => `${c.name}(${c.input.map(([, v]) => strip(v)).join(', ')}) → ${c.result === undefined ? '…' : strip(c.result)}`);
+    lines.forEach((t, i) => say(t, 180, 208 + i * 18, '#fff', 11));
+    $('#text').replaceChildren(...(lines.length ? lines : ['No function call yet']).map(t => make('li', t)));
+  }
+
   function paint(slide) {
+    if (lesson.visual === 'function') return paintFunction(slide);
     if (lesson.visual === 'carousel') return paintCarousel(slide);
     if (lesson.visual === 'switch') return paintSwitch(slide);
     if (lesson.visual === 'boxes') return paintBoxes(slide);

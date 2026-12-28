@@ -38,13 +38,13 @@
       "probe": "console.log(safeTake(8, 3)); console.log(safeTake(1, 2));",
       "guide": {
         "what": "try runs risky code. If it throws, catch receives the error.",
-        "example": "try { risky(); }\ncatch (error) { console.log(error.message); }",
+        "example": "try { risky(); }\ncatch (problem) { console.log(problem.message); }",
         "steps": [
           "Put the take call inside try",
           "In catch, print the message and return stock"
         ],
         "watch": "Return from both paths.",
-        "how": "Put the risky call inside try; read error.message inside catch.",
+        "how": "Put the risky call inside try; read problem.message inside catch.",
         "why": "One failure can be reported instead of stopping the whole program."
       }
     },

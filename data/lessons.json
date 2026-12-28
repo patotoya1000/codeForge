@@ -33,7 +33,7 @@
         "Apple 5"
       ],
       "guide": {
-        "parts": [["What", "A variable is a name for a box that holds a value. You write the name whenever you want the value inside."], ["Gives back", "Declaring or assigning stores a value; it does not print anything. let allows the box to get a new value later. const locks the name to its first value, so it cannot be swapped by accident. A const object can still have its properties changed."], ["Line by line", "const fruit = \"Apple\";      // a locked box named fruit\nlet count = 3;              // an open box named count\ncount = count + 2;          // read 3, add 2, put 5 back\nconsole.log(fruit, count);  // read both boxes: Apple 5"], ["Mistake", "Writing count + 2; on its own. It works out 5 and throws it away, so the box still holds 3. Save it with count = count + 2;"], ["Try", "Add fruit = \"Mango\"; above console.log. Predict what happens to the locked box, then press Play."]],
+        "parts": [["What", "A variable is a name for a box that holds a value. You write the name whenever you want the value inside."], ["Gives back", "Declaring or assigning stores a value; it does not print anything. let allows the box to get a new value later. const locks the name to its first value, so it cannot be swapped by accident. A const object can still have its properties changed."], ["Line by line", "const shop = \"North\";   // locked box named shop\nlet crates = 7;         // open box named crates\ncrates = crates - 1;    // read 7, take 1, put 6 back\nconsole.log(shop, crates);"], ["Mistake", "Working out a new value without saving it. A line with only a sum calculates it and throws it away; put name = in front to keep it."], ["Try", "Try to give the const box a new value. Predict what happens, then press Play."]],
         "what": "A variable is a named box for a value. let can be changed later; const cannot be reassigned.",
         "example": "let score = 10;\nscore = score + 5; // 15",
         "steps": [
@@ -165,7 +165,7 @@
         "accept"
       ],
       "guide": {
-        "parts": [["What", "if asks a yes-or-no question. When the answer is true, the first block runs. When it is false, the else block runs."], ["Gives back", "if does not give back a value; it only chooses which block runs. That choice is why the same code can accept one apple and reject another."], ["Line by line", "const damaged = false;     // a fact about the apple\nconst ripe = true;         // another fact\nif (ripe && !damaged) {    // ripe AND not damaged?\n  console.log(\"accept\");   // true side of the switch\n} else {\n  console.log(\"reject\");   // false side of the switch\n}"], ["Mistake", "Using || instead of &&. ripe || !damaged is true when either side is true, so a damaged ripe apple gets accepted."], ["Try", "Change damaged to true. Predict which way the switch will go, then press Play."]],
+        "parts": [["What", "if asks a yes-or-no question. When the answer is true, the first block runs. When it is false, the else block runs."], ["Gives back", "if does not give back a value; it only chooses which block runs. That choice is why the same code can accept one apple and reject another."], ["Line by line", "const open = true;            // a fact about the shop\nconst queue = 0;              // another fact\nif (open && queue === 0) {    // open AND nobody waiting?\n  console.log(\"restock\");     // true side\n} else {\n  console.log(\"serve\");       // false side\n}"], ["Mistake", "Mixing up && and ||. && needs both sides true; || needs only one."], ["Try", "Change damaged to true. Predict which way the switch will go, then press Play."]],
         "what": "if and else choose which code runs. && means both sides must be true, and ! means not.",
         "example": "if (hungry && !busy) { console.log(\"eat\"); }",
         "steps": [
@@ -207,7 +207,7 @@
         "10"
       ],
       "guide": {
-        "parts": [["What", "A for loop runs the same block again and again. A counter, usually named i, keeps track of which pass you are on."], ["Gives back", "A loop does not give back a value. To keep a result, change a variable declared outside it, such as total. That variable is still there after the loop ends."], ["Line by line", "let total = 0;                  // start the running total\nfor (let i = 1; i <= 4; i++) {  // start at 1; go while i <= 4; add 1\n  total = total + i;            // add this crate\n}                               // go back and test again\nconsole.log(total);             // prints 10"], ["Mistake", "Using i < 4 instead of i <= 4. The test fails when i is 4, so the last crate is never added."], ["Try", "Change <= to <. Predict the number of passes and the total, then press Play."]],
+        "parts": [["What", "A for loop runs the same block again and again. A counter, usually named i, keeps track of which pass you are on."], ["Gives back", "A loop does not give back a value. To keep a result, change a variable declared outside it, such as total. That variable is still there after the loop ends."], ["Line by line", "let boxes = 0;                   // start before the loop\nfor (let i = 10; i > 0; i -= 5) { // start; keep going while; step\n  boxes = boxes + 1;             // runs once per pass\n}                                // step, then test again\nconsole.log(boxes);              // prints 2"], ["Mistake", "Being off by one. Check whether the last value of i should pass the test: < stops before it, <= includes it."], ["Try", "Change the step or the test. Predict the number of passes before you press Play."]],
         "what": "A for loop repeats code. It has a start, a condition to keep going and a step.",
         "example": "for (let i = 1; i <= 3; i++) { console.log(i); }",
         "steps": [
@@ -221,6 +221,7 @@
     },
     {
       "id": "functions",
+      "visual": "function",
       "contentVersion": 1,
       "title": "Build a Machine",
       "concepts": [
@@ -250,6 +251,7 @@
         "Fresh Apple"
       ],
       "guide": {
+        "parts": [["What", "A function is a named machine. Arguments go in through its parameters, and return sends one result out."], ["Gives back", "A call gives back whatever return sends out. Without return it gives back undefined, even if the function printed something."], ["Line by line", "function triple(n) {       // n is the input slot\n  return n * 3;            // send the result out\n}\nconst got = triple(5);     // 5 goes in; 15 comes back\nconsole.log(got);          // prints 15"], ["Mistake", "Using console.log where return is needed. Printing shows a value on screen but does not hand it back to the caller."], ["Try", "Call your function twice with different inputs and predict both results."]],
         "what": "A function is a reusable machine. A parameter is what goes in; return is what comes out.",
         "example": "function double(n) {\n  return n * 2;\n}",
         "steps": [

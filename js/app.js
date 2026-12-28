@@ -81,7 +81,8 @@ async function lesson(l) {
 async function render() {
   const mine = ++turn;
   const route = location.hash.slice(1) || 'home';
-  const current = lessons.find(l => `lesson-${l.id}` === route);
+  const [base, practice] = route.split('~');
+  const current = lessons.find(l => `lesson-${l.id}` === base);
   const pages = { home, coverage, limits, saved };
   const html = current ? await lesson(current) : await (pages[route] ?? home)();
   if (mine !== turn) return;
@@ -92,7 +93,7 @@ async function render() {
     a.toggleAttribute('aria-current', false) || (a.hash === `#${route}` && a.setAttribute('aria-current', 'page')));
   if (route === 'saved') wireSaved();
   document.title = `${main.querySelector('h1').textContent} | CodeLab`;
-  if (current && main.querySelector('p') === null) active = mountStudio(main, current, repo, lessons);
+  if (current && main.querySelector('p') === null) active = mountStudio(main, current, repo, lessons, Number(practice));
 }
 
 document.getElementById('skip').addEventListener('click', e => { e.preventDefault(); main.focus(); });
@@ -116,6 +117,10 @@ try {
   const waiting = await fetch('data/async.json');
   if (!waiting.ok) throw new Error(waiting.status);
   lessons = [...lessons, ...(await waiting.json()).lessons.map(l => ({ ...l, lab: true }))];
+  const extra = await fetch('data/activities.json');
+  if (!extra.ok) throw new Error(extra.status);
+  const practice = await extra.json();
+  lessons = lessons.map(l => ({ ...l, activities: practice[l.id] }));
   await render();
 } catch {
   main.innerHTML = '<p>Lessons could not load. Start a local server in the project folder, then reload.</p>';

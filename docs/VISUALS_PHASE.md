@@ -51,7 +51,18 @@ The switch replaces the sorting arm on this lesson; Bolt stays.
 - [ ] Changing `<=` to `<` gives one pass fewer
 - [ ] Text has all five parts; reduced motion and "Factory as text" work
 
-### V-5 onward: one idea at a time, in the table's order
+### V-5: functions on `functions` (built, manual gate open)
+- [ ] Arguments show going in and the return value lands in the tray
+- [ ] A function without `return` shows `undefined`
+
+## Practice problems (every lesson, a batch per phase)
+Each lesson gets Predict, Fix it and Build in `data/activities.json`. Lesson text must use a different example from the answer.
+Done: `variables`, `conditions`, `loops`, `functions`, `f-foreach`. Later phases add theirs with the visual; remaining lessons follow.
+- [ ] A wrong prediction does not pass
+- [ ] Build problems fail when only the sample input is handled
+- [ ] No lesson text shows the answer
+
+### V-6 onward: one idea at a time, in the table's order
 - [ ] Each passes a manual check with correct and wrong code
 
 Reviewer / date / browser:

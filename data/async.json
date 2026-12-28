@@ -105,7 +105,7 @@
    "actions": [],
    "guide": {
     "what": "The DOM is the page as objects your code can change.",
-    "example": "document.querySelector(\"#title\").textContent = \"Open\";",
+    "example": "document.querySelector(\"#sign\").textContent = \"Welcome\";",
     "steps": [
      "Set the #title text to \"Open\"."
     ],

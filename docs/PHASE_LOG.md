@@ -35,3 +35,5 @@
 - V-3 built (track switch on `conditions`, five-part text); tests/switch.py passed in Chromium; manual gate open. Loops visual (V-4) not started.
 - V-3: developer said to proceed (manual results not recorded).
 - V-4 built (loop carousel on `loops`, five-part text); tests/carousel.py passed in Chromium; manual gate open. Functions visual (V-5) not started.
+- V-4: developer tested it and reported that Line by line showed the answer; asked for practice problems in every lesson.
+- V-5 built (function machine), answers removed from lesson text, practice problems for 5 lessons; tests/activities.py passed in Chromium; manual gate open.

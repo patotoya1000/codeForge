@@ -1,7 +1,7 @@
 # Start `python -m http.server 8000` in the project folder, then: python tests/guide.py
 import json, glob
 from playwright.sync_api import sync_playwright
-lessons = [l for f in glob.glob('data/*.json') for l in json.load(open(f))['lessons'] if 'parts' not in l.get('guide', {})]
+lessons = [l for f in glob.glob('data/*.json') for l in json.load(open(f)).get('lessons', []) if 'parts' not in l.get('guide', {})]
 with sync_playwright() as p:
     b = p.chromium.launch(); page = b.new_page(); errors = []; bad = []
     page.on('pageerror', lambda e: errors.append(str(e)))
