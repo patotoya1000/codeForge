@@ -1,0 +1,97 @@
+{
+  "regions": [
+    {
+      "id": "basics",
+      "place": "The Farm",
+      "section": "Basics",
+      "summary": "Store harvest details and do sums with them.",
+      "lessonIds": [
+        "variables",
+        "data-types",
+        "operators",
+        "conditions",
+        "loops",
+        "functions",
+        "scope",
+        "arrays",
+        "objects",
+        "filter-map"
+      ]
+    },
+    {
+      "id": "production",
+      "place": "Processing Factory",
+      "section": "Production line",
+      "summary": "Process batches with functions and arrays.",
+      "lessonIds": [
+        "f-conditions",
+        "f-functions",
+        "f-filter",
+        "f-map",
+        "f-foreach",
+        "f-line"
+      ]
+    },
+    {
+      "id": "warehouse",
+      "place": "Inventory Warehouse",
+      "section": "Warehouse",
+      "summary": "Find, organise and update stock.",
+      "lessonIds": [
+        "w-add",
+        "w-find",
+        "w-update",
+        "w-expired",
+        "w-total",
+        "w-ship",
+        "w-types",
+        "w-map",
+        "w-copy",
+        "w-unpack"
+      ]
+    },
+    {
+      "id": "shipping",
+      "place": "Shipping Dock",
+      "section": "Shipping dock",
+      "summary": "Check and send orders safely.",
+      "lessonIds": [
+        "s-pick",
+        "s-check",
+        "s-deduct",
+        "s-orders"
+      ]
+    },
+    {
+      "id": "quality",
+      "place": "Quality Control",
+      "section": "Quality control",
+      "summary": "Throw, catch and recover from errors.",
+      "lessonIds": [
+        "e-throw",
+        "e-catch",
+        "e-finally",
+        "e-batch"
+      ]
+    },
+    {
+      "id": "async",
+      "place": "Consumer and Seller Portal",
+      "section": "Async lab",
+      "summary": "Connect screens to data that arrives later.",
+      "lessonIds": [
+        "a-timer",
+        "a-promise",
+        "a-await",
+        "a-fetch",
+        "d-text",
+        "d-click",
+        "d-list",
+        "d-form",
+        "c-class",
+        "c-method",
+        "c-extends"
+      ]
+    }
+  ]
+}

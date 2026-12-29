@@ -965,3 +965,13 @@ dialog.ask input { display: block; width: 100%; margin: .5rem 0; }
 @media (min-width: 901px) { body:not(.full) main.running .studio .plant > #caption { order: -1; } body:not(.full) main.running .studio .plant > .pane-head { order: -2; margin: 0; } }
 
 #caption.bad { border-color: #d93a32; font-weight: 600; }
+
+/* Home: one card per Farm-to-Market area */
+.regions { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: .75rem; }
+.region { display: flex; flex-direction: column; gap: .35rem; padding: .85rem; border: 1px solid var(--muted); border-top: 4px solid var(--belt); border-radius: 8px; }
+.region-done { border-top-color: var(--ok); }
+.region h3, .region p { margin: 0; }
+.region-step { color: var(--muted); font-size: .85rem; }
+.region progress { display: block; width: 100%; accent-color: var(--belt); }
+.region-links { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; margin-top: auto !important; }
+h2[tabindex] { scroll-margin-top: calc(var(--header-h) + .5rem); }

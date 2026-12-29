@@ -6,6 +6,7 @@ const LABELS = { not_started: 'Not started', in_progress: 'In progress', passed:
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const badge = state => `<span class="state ${state}">${LABELS[state]}</span>`;
 let lessons = [];
+let regions = [];
 let turn = 0;
 let active;
 
@@ -49,6 +50,21 @@ async function home() {
   const firstTodo = nextIdx !== -1 ? nextIdx : states.findIndex(s => s === 'not_started');
   const nextLesson = firstTodo !== -1 ? lessons[firstTodo] : null;
   const shelf = await repo.getWarehouse();
+  // One card per area, in Farm-to-Market order. Every lesson stays open.
+  const stateOf = new Map(lessons.map((l, i) => [l.id, { l, state: states[i] }]));
+  const cards = regions.map((r, n) => {
+    const own = r.lessonIds.map(id => stateOf.get(id)).filter(Boolean);
+    const done = own.filter(x => x.state === 'passed').length;
+    const next = own.find(x => x.state === 'in_progress' || x.state === 'failed') ?? own.find(x => x.state === 'not_started');
+    return `<li class="region${done === own.length ? ' region-done' : ''}">
+      <p class="region-step">Stop ${n + 1} · ${esc(r.section)}</p>
+      <h3>${esc(r.place)}</h3>
+      <p>${esc(r.summary)}</p>
+      <label>${done} of ${own.length} passed<progress max="${own.length}" value="${done}"></progress></label>
+      <p class="region-links">${next ? `<a href="#lesson-${next.l.id}">${next.state === 'not_started' ? 'Start' : 'Continue'}: ${esc(next.l.title)}</a>` : '<span>✓ Complete</span>'}
+      <button type="button" data-region="${n}">All lessons</button></p>
+    </li>`;
+  }).join('');
   return `<section class="world-hero">
     <div>
       <h1>Fruit Factory</h1>
@@ -63,6 +79,7 @@ async function home() {
     </div>
   </section>
   ${repo.isSaving() ? '' : '<p role="alert">This browser is not saving progress.</p>'}
+  ${cards ? `<h2>Farm to Market</h2><ol class="regions">${cards}</ol>` : ''}
   <h2>Basics</h2><ol class="line">${basics.join('')}</ol>
   <h2>Production line</h2><ul class="line">${line.join('')}</ul>
   <h2>Warehouse</h2><ul class="line">${shelves.join('')}</ul>
@@ -128,6 +145,13 @@ async function render() {
   document.querySelectorAll('nav a').forEach(a =>
     a.toggleAttribute('aria-current', false) || (a.hash === `#${route}` && a.setAttribute('aria-current', 'page')));
   if (route === 'saved') wireSaved();
+  // The lesson lists follow the cards in the same order; a button scrolls, because the address routes pages.
+  main.querySelectorAll('[data-region]').forEach(button => button.addEventListener('click', () => {
+    const heading = [...main.querySelectorAll('.regions ~ h2')][Number(button.dataset.region)];
+    heading.tabIndex = -1;
+    heading.focus({ preventScroll: true });
+    heading.scrollIntoView();
+  }));
   document.title = `${main.querySelector('h1').textContent} | CodeLab`;
   main.classList.remove('running');
   if (current && main.querySelector('p') === null) active = mountStudio(main, current, repo, lessons, practice === 'v' ? practice : Number(practice));
@@ -158,6 +182,9 @@ try {
   if (!extra.ok) throw new Error(extra.status);
   const practice = await extra.json();
   lessons = lessons.map(l => ({ ...l, activities: practice[l.id] }));
+  // The cards are an extra: the lesson lists still load without them.
+  const map = await fetch('data/world-map.json').catch(() => null);
+  if (map?.ok) regions = (await map.json().catch(() => ({}))).regions ?? [];
   await render();
 } catch {
   main.innerHTML = '<p>Lessons could not load. Start a local server in the project folder, then reload.</p>';
