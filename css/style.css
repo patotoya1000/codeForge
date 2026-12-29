@@ -559,7 +559,8 @@ details.guide-box[open] {
   border: 0;
   border-radius: 0;
   resize: none;
-  white-space: pre;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   background: transparent;
   padding: 0.5rem 0.65rem;
   font: inherit;
@@ -936,3 +937,29 @@ body.full .plant:has(.line-stage) canvas:not(.bolt-avatar) { max-height: 30dvh; 
 .verdict-why { margin: .25rem 0; color: var(--ink); }
 .verdict-next { color: var(--link); }
 dialog.ask input { display: block; width: 100%; margin: .5rem 0; }
+
+/* Wrapped editor lines: the hidden mirror measures them with the textarea's own text metrics */
+.editor-mirror { position: absolute; top: 0; left: 0; visibility: hidden; pointer-events: none; box-sizing: border-box; padding: .5rem .65rem; font: inherit; line-height: 1.6; tab-size: 2; white-space: pre-wrap; overflow-wrap: anywhere; }
+.editor textarea { scrollbar-gutter: stable; }
+.editor-mirror { scrollbar-gutter: stable; overflow-y: hidden; height: 0; }
+#caption, .verdict-cell { overflow-wrap: anywhere; }
+
+/* Run layout: code, stage, caption and controls fit one desktop screen */
+@media (min-width: 901px) {
+  body:not(.full) main.running:not(.drawer-open):has(.studio) { display: flex; flex-direction: column; height: calc(100dvh - var(--header-h)); padding-block: .5rem; overflow: auto; }
+  body:not(.full) main.running:not(.drawer-open):has(.studio) > * { flex: 0 0 auto; margin-block: 0 .35rem; }
+  body:not(.full) main.running:not(.drawer-open) > .studio { flex: 1 1 0; min-height: 260px; grid-template-rows: minmax(0, 1fr); }
+  body:not(.full) main.running:not(.drawer-open) > .studio > * { min-height: 0; }
+  body:not(.full) main.running:not(.drawer-open) .studio .code:not([hidden]) { display: flex; flex-direction: column; }
+  body:not(.full) main.running:not(.drawer-open) .studio #editor { flex: 1; min-height: 0; }
+  body:not(.full) main.running:not(.drawer-open) .studio .editor { height: 100%; }
+  body:not(.full) main.running:not(.drawer-open) .studio .plant { overflow: auto; }
+  body:not(.full) main.running:not(.drawer-open) .studio .plant > * { flex-shrink: 0; }
+  body:not(.full) main.running:not(.drawer-open) .studio .plant > canvas { flex: 1 1 0; min-height: 105px; max-height: none; }
+  main.running > #verdict, main.running > .guides { max-height: 22vh; overflow: auto; }
+  body:not(.full) main.running .guides { display: flex; gap: .5rem; align-items: flex-start; }
+  body:not(.full) main.running .guides > details { flex: 1; margin: 0; }
+  body:not(.full) main.running > #practice, body:not(.full) main.running .studio .plant > .pane-head { display: none; }
+  body:not(.full) main.running > .studio-brief { padding-block: .3rem; }
+}
+@media (min-width: 901px) { body:not(.full) main.running .studio .plant > #caption { order: -1; } body:not(.full) main.running .studio .plant > .pane-head { order: -2; margin: 0; } }

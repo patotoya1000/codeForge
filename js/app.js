@@ -129,6 +129,7 @@ async function render() {
     a.toggleAttribute('aria-current', false) || (a.hash === `#${route}` && a.setAttribute('aria-current', 'page')));
   if (route === 'saved') wireSaved();
   document.title = `${main.querySelector('h1').textContent} | CodeLab`;
+  main.classList.remove('running');
   if (current && main.querySelector('p') === null) active = mountStudio(main, current, repo, lessons, practice === 'v' ? practice : Number(practice));
 }
 

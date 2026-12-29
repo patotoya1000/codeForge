@@ -36,9 +36,17 @@ with sync_playwright() as p:
     check('pressing Play skips a question', True)
     run(solution); page.wait_for_selector('.line-guess', timeout=15000); page.click('.line-guess button >> nth=1')
 
-    def finish():
+    def pause():
         page.click('#play') if 'Pause' in page.inner_text('#play') else None
-        while page.is_enabled('#fwd'): page.click('#fwd')
+    def step():
+        page.click('#fwd')
+        # The stage redraws on the next animation frame, so wait for it before reading.
+        page.evaluate("new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)))")
+    def rewind():
+        while page.is_enabled('#back'): page.click('#back')
+    def finish():
+        pause()
+        while page.is_enabled('#fwd'): step()
         return page.text_content('#text')
     text = finish()
     check('solution sorts the belt', 'Accepted box: Apple, Banana' in text and 'still in crates: Orange (damaged), Mango (damaged)' in text, text)
@@ -46,15 +54,16 @@ with sync_playwright() as p:
 
     # Short cut: the right side of && is left unworked when the left is false.
     run(solution.replace('!f.damaged', 'f.name === "Apple" && !f.damaged'))
-    page.click('#play'); page.click('#fwd'); page.click('#fwd')
-    while page.is_enabled('#fwd') and 'Orange' not in scan().split('\n')[0]: page.click('#fwd')
-    page.click('#fwd'); text = scan()
+    pause(); rewind(); step(); step()
+    while page.is_enabled('#fwd') and 'Orange' not in scan().split('\n')[0]: step()
+    while page.is_enabled('#fwd') and 'Answer:' not in scan(): step()
+    text = scan()
     check('unchecked side stays as written', '"Orange" === "Apple"' in text and 'false && !f.damaged' in text, text)
 
     # A named test and a test with several lines still explain themselves.
     run(solution.replace('batch.filter(f => !f.damaged)', 'batch.filter(good)') + '\nfunction good(f) {\n  if (f.damaged) {\n    return false;\n  }\n  return true;\n}')
-    page.click('#play'); page.click('#fwd')
-    while page.is_enabled('#fwd') and 'Answer:' not in scan(): page.click('#fwd')
+    pause(); rewind(); step()
+    while page.is_enabled('#fwd') and 'Answer:' not in scan(): step()
     check('named block test', 'f.damaged' in scan() and 'Answer: true' in scan(), scan())
     text = finish()
     check('named block test sorts', 'Accepted box: Apple, Banana' in text, text)

@@ -53,3 +53,4 @@ Wide canvas fitted to screen height, code slides over, Full view uses browser fu
 - Enhancement Phase 1: developer said to proceed (review not recorded).
 - Enhancement Phase 2: explanation and variation after a pass, one-at-a-time hints, skippable prediction prompt on the 10 Basics lessons; added tests/teach.py. All checks passed; inspect_line.py failed once on "named block test", then passed 4 reruns. Manual check open.
 - Fix from developer check: variation tasks now state exact names and values, each variation has its own starter code, and a failed run says output must match exactly. inspect_line.py is intermittent (different case than before); not fixed.
+- Enhancement Phase 3 (debugger view): run layout fits 1366x768 and 1366x640, guide folds on Play, editor lines wrap, practice tabs hide until Reset; added tests/one_screen.py. Fixed the intermittent inspect_line.py failure (test read the stage before it redrew). Manual check open.

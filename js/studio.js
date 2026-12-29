@@ -50,6 +50,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     bolt: undefined, variation: undefined, predictionPrompt: act.kind === 'predict' ? 'Type each printed line, separated by commas.' : 'What will your code print?' } : base;
   const predicting = lesson.kind === 'predict';
 
+  main.classList.remove('running');
   main.innerHTML = `<div class="studio-head"><a href="#home">← Lessons</a><h1></h1><span id="nav"></span></div>
   <nav id="practice" aria-label="Practice problems"></nav>
   <div class="studio-brief"><p id="task"></p>${predicting ? '<span class="predict-badge">Prediction problem — keep starter code unchanged</span>' : ''}<div class="guess"><label for="predict"></label><input id="predict" autocomplete="off"></div></div>
@@ -87,6 +88,10 @@ export function mountStudio(main, base, repo, lessons, number) {
 
   const $ = s => main.querySelector(s);
   $('h1').textContent = lesson.title;
+  // Learn and Hint share a wrapper so they can sit side by side during a run.
+  const guides = make('div', '', 'guides');
+  $('#guide').before(guides);
+  guides.append($('#guide'), $('#guide ~ details'));
   if (base.activities) {
     base.activities.forEach((a, i) => $('#practice').append(Object.assign(make('a', a.title), { href: `#lesson-${base.id}~${i + 1}` })));
     $('#practice').prepend(Object.assign(make('a', 'Lesson'), { href: `#lesson-${base.id}` }));
@@ -788,6 +793,10 @@ export function mountStudio(main, base, repo, lessons, number) {
 
   function record(auto = true) {
     stale();
+    // While a run is on screen the guide folds away and the workbench fits the window.
+    main.classList.add('running');
+    main.querySelectorAll('details.guide-box').forEach(d => { d.open = false; });
+    if (matchMedia('(min-width: 901px)').matches) scrollTo(0, 0);
     if (matchMedia('(max-width: 900px)').matches) $('.plant').scrollIntoView();
     $('#play').disabled = true;
     $('#stop').disabled = false;
@@ -832,7 +841,7 @@ export function mountStudio(main, base, repo, lessons, number) {
     $('#speed').textContent = `${SPEEDS[speedIdx]}×`;
     if (timer) tick_();
   });
-  $('#reset').addEventListener('click', async () => { stale(); await repo.clearDraft(lesson.id); editor.value = lesson.starterCode; predict.value = ''; if (useRobot || inspecting) idle(); });
+  $('#reset').addEventListener('click', async () => { stale(); main.classList.remove('running'); await repo.clearDraft(lesson.id); editor.value = lesson.starterCode; predict.value = ''; if (useRobot || inspecting) idle(); });
   canvas.addEventListener('click', e => {
     const box = canvas.getBoundingClientRect(), k = canvas.width / 2 / box.width;
     const x = (e.clientX - box.left) * k, y = (e.clientY - box.top) * k;
