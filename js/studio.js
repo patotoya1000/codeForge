@@ -8,6 +8,7 @@ import { paintRobot, resetRobot, robotHeight, readBatch, shuffleCode, solutionFo
 import { check, TODAY } from './inventory.js';
 import { mountFocus } from './focus.js';
 import { paintFarm, fitsFarm, changeAt, FARM_HEIGHT, WALK_MS } from './farm-view.js';
+import { sceneFor } from './basics-scenes.js';
 import { mountHints, explain, askBeforeRun } from './teach.js';
 import { paintFinder } from './finder.js';
 import { paintDomView } from './dom-view.js';
@@ -620,11 +621,25 @@ export function mountStudio(main, base, repo, lessons, number) {
       ...[...closed].map(([room, names]) => `${room} is closed: cannot see ${names.join(', ')}`), ...(lost ? [`${lost} cannot be seen from here`] : [])].map(t => make('li', t)));
   }
 
+  // Farm scene for Read the Tag and Price the Box; false leaves the concept view to draw.
+  function paintScene(slide) {
+    const vars = (steps[at]?.scopes[0]?.vars ?? []).filter(v => v.value !== 'not set yet' && v.type !== 'function');
+    const scene = sceneFor(base.id, vars);
+    if (!scene) return false;
+    prepCanvas(W, FARM_HEIGHT);
+    hits = [];
+    const failed = logs.some(l => l.cls === 'failed' && l.at <= at);
+    scene({ ctx, W, steps, at, p: 1 - slide, vars, logs, hits, failed });
+    const said = logs.filter(l => l.at <= at && l.cls === 'log').map(l => l.text);
+    $('#text').replaceChildren(...vars.map(v => make('li', `${v.locked ? 'const' : 'let'} ${v.name}: ${v.value} (${v.type})`)), make('li', `Printed: ${said.join(', ') || 'nothing yet'}`));
+    return true;
+  }
+
   function paint(slide) {
     if (inspecting) { paintLine(slide); return drawSelected(); }
     if (lesson.visual === 'dom') { paintDomView({ ctx, prepCanvas, W, step: steps[at], domHost: $('#dom-stage'), textHost: $('#text'), hits, make }); return drawSelected(); }
     if (lesson.visual === 'async') { paintAsyncView({ ctx, prepCanvas, W, steps, at, logs, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
-    if (lesson.visual === 'types') { paintTypesView({ ctx, prepCanvas, W, steps, at, logs, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
+    if (lesson.visual === 'types') { if (!paintScene(slide)) paintTypesView({ ctx, prepCanvas, W, steps, at, logs, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
     if (lesson.visual === 'refs') { paintRefsView({ ctx, prepCanvas, W, steps, at, hits, textHost: $('#text'), make }); return drawSelected(); }
     if (lesson.visual === 'pipeline') { paintPipelineView({ ctx, prepCanvas, W, steps, at, items, batch, output, error, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
     if (lesson.visual === 'flow') { paintFlowView({ ctx, prepCanvas, W, steps, at, logs, error, ran, hits, textHost: $('#text'), make }); return drawSelected(); }
