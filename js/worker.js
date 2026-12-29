@@ -262,7 +262,7 @@
     let lines = 0;
     const log = hush((...args) => {
       if (++lines > 200) throw new Error('Too much output (more than 200 lines).');
-      send({ type: 'log', text: args.map(a => show(a)).join(' ').slice(0, 2000) });
+      send({ type: 'log', text: args.map(a => show(a)).join(' ').slice(0, 2000), kind: args.length === 1 ? typeof args[0] : 'string' });
     });
     try {
       const tree = acorn.parse(code, { ecmaVersion: 2022, locations: true });

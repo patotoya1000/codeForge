@@ -8,7 +8,7 @@ import { paintRobot, resetRobot, robotHeight, readBatch, shuffleCode, solutionFo
 import { check, TODAY } from './inventory.js';
 import { mountFocus } from './focus.js';
 import { paintFarm, fitsFarm, changeAt, FARM_HEIGHT, WALK_MS } from './farm-view.js';
-import { sceneFor } from './basics-scenes.js';
+import { sceneFor, sceneWalk } from './basics-scenes.js';
 import { mountHints, explain, askBeforeRun } from './teach.js';
 import { paintFinder } from './finder.js';
 import { paintDomView } from './dom-view.js';
@@ -621,15 +621,19 @@ export function mountStudio(main, base, repo, lessons, number) {
       ...[...closed].map(([room, names]) => `${room} is closed: cannot see ${names.join(', ')}`), ...(lost ? [`${lost} cannot be seen from here`] : [])].map(t => make('li', t)));
   }
 
+  function sceneVars() {
+    return (steps[at]?.scopes[0]?.vars ?? []).filter(v => v.value !== 'not set yet' && v.type !== 'function');
+  }
+
   // Farm scene for Read the Tag and Price the Box; false leaves the concept view to draw.
   function paintScene(slide) {
-    const vars = (steps[at]?.scopes[0]?.vars ?? []).filter(v => v.value !== 'not set yet' && v.type !== 'function');
+    const vars = sceneVars();
     const scene = sceneFor(base.id, vars);
     if (!scene) return false;
     prepCanvas(W, FARM_HEIGHT);
     hits = [];
     const failed = logs.some(l => l.cls === 'failed' && l.at <= at);
-    scene({ ctx, W, steps, at, p: 1 - slide, vars, logs, hits, failed });
+    scene({ ctx, W, steps, at, p: 1 - slide, vars, logs, hits, failed, code: ran });
     const said = logs.filter(l => l.at <= at && l.cls === 'log').map(l => l.text);
     $('#text').replaceChildren(...vars.map(v => make('li', `${v.locked ? 'const' : 'let'} ${v.name}: ${v.value} (${v.type})`)), make('li', `Printed: ${said.join(', ') || 'nothing yet'}`));
     return true;
@@ -803,7 +807,8 @@ export function mountStudio(main, base, repo, lessons, number) {
     if (still) return paint(0);
     const start = performance.now();
     const d = stepDelay();
-    const walk = base.id === 'variables' && changeAt(steps, at) ? Math.round(WALK_MS / SPEEDS[speedIdx]) : 0;
+    const ms = base.id === 'variables' ? (changeAt(steps, at) ? WALK_MS : 0) : sceneWalk(base.id, sceneVars(), logs, at);
+    const walk = Math.round(ms / SPEEDS[speedIdx]);
     hold = walk ? start + walk : 0;
     const duration = walk || (useRobot ? Math.max(250, d - 150) : Math.min(450, d * .75));
     busy = useRobot ? start + duration : 0;
@@ -838,7 +843,7 @@ export function mountStudio(main, base, repo, lessons, number) {
       if (e.type === 'step') return steps.push(e.step);
       if (e.type === 'limit') { cut = true; return; }
       if (e.type === 'item') return items.push({ ...e, at: cut ? Infinity : Math.max(0, steps.length - 1) });
-      if (e.type === 'log') return logs.push({ text: e.text, cls: 'log', at: cut ? Infinity : steps.length });
+      if (e.type === 'log') return logs.push({ text: e.text, kind: e.kind, cls: 'log', at: cut ? Infinity : steps.length });
       if (e.type === 'op') return;
       if (e.type === 'factory') { batch = e.result.batch?.map(f => f.text) ?? []; output = e.result.output; return; }
       $('#play').disabled = false;
