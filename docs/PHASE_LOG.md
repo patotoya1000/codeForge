@@ -57,3 +57,5 @@ Wide canvas fitted to screen height, code slides over, Full view uses browser fu
 - Farm-to-Market: added the four documents to docs/, recorded the agreed order and FM-0 mapping check, corrected NAVIGATION.md. No code changes.
 - Grading change from developer check: the expected lines must be the last ones printed; earlier console.log lines no longer fail a lesson. Trade-off: a loop that prints many values ending in the right one also passes.
 - Farm-to-Market step 1: fruit drawn in the count box on variables (up to 5, then +n; other values unchanged); added tests/apples.py. Developer review open. Next: farmer. Fullscreen controls trial not yet approved.
+- Farm-to-Market step 2: farmer on a floor strip under the variables boxes carries fruit in or out on real count changes; none on an error. Developer review and mobile check open.
+- Farm-to-Market: replaced the fruit-in-box and floor strip with a side-view scene from the developer sketch (js/farm-view.js): walk and carry animation, slow 2.8 s walk at 1x on count changes, plain boxes for other variables or values. Developer review and mobile check open.

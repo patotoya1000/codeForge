@@ -7,6 +7,7 @@ import { mountBolt } from './bolt.js';
 import { paintRobot, resetRobot, robotHeight, readBatch, shuffleCode, solutionFor } from './robot.js';
 import { check, TODAY } from './inventory.js';
 import { mountFocus } from './focus.js';
+import { paintFarm, fitsFarm, changeAt, FARM_HEIGHT, WALK_MS } from './farm-view.js';
 import { mountHints, explain, askBeforeRun } from './teach.js';
 import { paintFinder } from './finder.js';
 import { paintDomView } from './dom-view.js';
@@ -160,6 +161,7 @@ export function mountStudio(main, base, repo, lessons, number) {
   const memo = {};
   const baseDelay = useRobot ? 1500 : 600; // robot steps must outlast the arm animation
   let speedIdx = 1;
+  let hold = 0; // autoplay waits until this time
   const stepDelay = () => Math.round(baseDelay / SPEEDS[speedIdx]);
   let busy = 0, job, timer, frame, steps = [], items = [], logs = [], batch = [], output, error, cut, at = 0, hits = [], selectedHit = null, ran = '';
   const version = lesson.contentVersion;
@@ -434,17 +436,23 @@ export function mountStudio(main, base, repo, lessons, number) {
     const old = steps[at].scopes.flatMap(f => f.vars.filter(v => v.type !== 'function').map(v => before.get(`${f.label}.${v.name}`)));
     // A failed write to a const happens on the last recorded line.
     const line = at === steps.length - 1 && error?.includes('constant') ? ran.split('\n')[steps[at].line - 1] ?? '' : '';
-    prepCanvas(W, Math.max(1, vars.length) * 76 + 4);
+    const farm = base.id === 'variables' && fitsFarm(vars);
+    prepCanvas(W, farm ? FARM_HEIGHT : Math.max(1, vars.length) * 76 + 4);
     hits = [];
     const box = (c, x, y, w, h) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
     const say = (t, x, y, c = '#fff', size = 12) => { ctx.fillStyle = c; ctx.font = `bold ${size}px monospace`; ctx.fillText(t.length > 28 ? `${t.slice(0, 27)}…` : t, x, y); };
     box('#14202b', 0, 0, W, canvas.height / 2);
     if (!vars.length) say('No variables yet', 8, 20);
+    const moved = farm ? changeAt(steps, at) : 0;
+    let lockedName;
     const list = vars.map((v, i) => {
       const y = 4 + i * 76, empty = v.value === 'not set yet';
       const changed = old[i] !== undefined && old[i] !== v.value;
       const blocked = v.locked && line && new RegExp(`(^|[^.\\w$])${v.name}\\s*([-+*/%]?=(?!=)|\\+\\+|--)`).test(line.replace(/^\s*const\s.*?;/, ''));
       const value = empty ? 'empty' : v.value.replace(/^#\d+ /, '');
+      if (blocked) lockedName = v.name;
+      const text = `${v.locked ? 'const' : 'let'} ${v.name}: ${empty ? 'empty' : v.value.replace(/^#\d+ /, '')}`;
+      if (farm) return make('li', `${text}${empty ? '' : ` (${v.type})`}${changed && old[i] !== 'not set yet' ? `, was ${old[i]}` : ''}${blocked ? ', locked: cannot reassign' : ''}${moved && v.name === 'count' ? `, the farmer ${moved > 0 ? 'brought in' : 'took out'} ${Math.abs(moved)}` : ''}`);
       box(blocked ? '#ff5a52' : changed ? '#ffd62e' : '#b9854b', 108, y + 4, 244, 62);
       box('#2b3a48', 114, y + 10, 232, 50);
       box('#5b7083', 8, y + 18, 92, 34); box('#8fa3ad', 100, y + 33, 8, 4);
@@ -455,25 +463,13 @@ export function mountStudio(main, base, repo, lessons, number) {
         box(c, 326, y + 14, 10, 3); box(c, 323, y + 16, 3, 8); box(c, 336, y + 16, 3, 8); box(c, 320, y + 23, 22, 16); box('#2b3a48', 329, y + 28, 4, 7);
       }
       say(value, 122, y + 34 - (changed ? Math.round(slide * 24) : 0), empty ? '#8fa3ad' : '#fff', 14);
-      // Label the Crate only: a whole-number count also shows as fruit in its box.
-      if (base.id === 'variables' && v.name === 'count' && /^\d+$/.test(value)) {
-        const now = Number(value), was = changed && /^\d+$/.test(old[i]) ? Number(old[i]) : now;
-        const kind = spriteFor(vars.find(o => o.name === 'fruit')?.value ?? 'apple'), shown = 5;
-        for (let n = 0; n < Math.min(Math.max(now, was), shown); n++) {
-          const arriving = n >= was, leaving = n >= now;
-          if (leaving && slide <= 0) continue;
-          ctx.globalAlpha = leaving ? slide : 1;
-          draw(ctx, kind === 'other' ? 'apple' : kind, 170 + n * 26, y + 20 - Math.round((arriving ? slide : leaving ? 1 - slide : 0) * 16), 3);
-          ctx.globalAlpha = 1;
-        }
-        if (now > shown) say(`+${now - shown}`, 302, y + 36, '#ffd62e');
-      }
       const note = blocked ? 'locked: cannot reassign' : changed && old[i] !== 'not set yet' ? `was ${old[i].replace(/^#\d+ /, '')}` : empty ? 'not set yet' : v.type;
       say(note, 122, y + 53, blocked ? '#ff8a80' : '#9fb3c8', 10);
-      const text = `${v.locked ? 'const' : 'let'} ${v.name}: ${value}${empty ? '' : ` (${v.type})`}${changed ? `, ${note}` : ''}${blocked ? ', locked: cannot reassign' : ''}`;
-      hits.push({ x: 8, y: y + 18, text });
-      return make('li', text);
+      const full = `${v.locked ? 'const' : 'let'} ${v.name}: ${value}${empty ? '' : ` (${v.type})`}${changed ? `, ${note}` : ''}${blocked ? ', locked: cannot reassign' : ''}`;
+      hits.push({ x: 8, y: y + 18, text: full });
+      return make('li', full);
     });
+    if (farm) paintFarm({ ctx, W, steps, at, p: 1 - slide, vars, blocked: lockedName, hits });
     drawSelected();
     $('#text').replaceChildren(...(list.length ? list : [make('li', 'No variables yet')]));
   }
@@ -789,7 +785,9 @@ export function mountStudio(main, base, repo, lessons, number) {
     if (still) return paint(0);
     const start = performance.now();
     const d = stepDelay();
-    const duration = useRobot ? Math.max(250, d - 150) : Math.min(450, d * .75);
+    const walk = base.id === 'variables' && changeAt(steps, at) ? Math.round(WALK_MS / SPEEDS[speedIdx]) : 0;
+    hold = walk ? start + walk : 0;
+    const duration = walk || (useRobot ? Math.max(250, d - 150) : Math.min(450, d * .75));
     busy = useRobot ? start + duration : 0;
     const tick = now => { const k = Math.min(1, (now - start) / duration); paint(1 - k); if (k < 1) frame = requestAnimationFrame(tick); };
     frame = requestAnimationFrame(tick);
@@ -804,7 +802,7 @@ export function mountStudio(main, base, repo, lessons, number) {
   }
   function tick_() {
     clearInterval(timer);
-    timer = setInterval(() => { if (at >= steps.length - 1) pause(); else go(at + 1); }, stepDelay());
+    timer = setInterval(() => { if (at >= steps.length - 1) pause(); else if (performance.now() >= hold) go(at + 1); }, stepDelay());
   }
 
   function record(auto = true) {
