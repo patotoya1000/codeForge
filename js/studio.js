@@ -779,7 +779,10 @@ export function mountStudio(main, base, repo, lessons, number) {
     showStep($('#vars'), steps, at, ran);
     $('#output').replaceChildren(...logs.filter(l => l.at <= at).map(l => make('p', l.text, l.cls)));
     printed_(logs.filter(l => l.at <= at));
-    if (error && at === steps.length - 1) drawer(true);
+    const failedHere = Boolean(error) && at === steps.length - 1;
+    $('#caption').classList.toggle('bad', failedHere);
+    // On a desktop the panel would cover the code and stage, and the caption already says what went wrong.
+    if (failedHere && !matchMedia('(min-width: 901px)').matches) drawer(true);
     if (at === steps.length - 1) bolt?.report(items, error, lesson.bolt?.branch ? judgeBranch(ran, logs) : lesson.bolt?.juice && judgeJuice(items));
     cancelAnimationFrame(frame);
     if (still) return paint(0);

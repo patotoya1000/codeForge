@@ -963,3 +963,5 @@ dialog.ask input { display: block; width: 100%; margin: .5rem 0; }
   body:not(.full) main.running > .studio-brief { padding-block: .3rem; }
 }
 @media (min-width: 901px) { body:not(.full) main.running .studio .plant > #caption { order: -1; } body:not(.full) main.running .studio .plant > .pane-head { order: -2; margin: 0; } }
+
+#caption.bad { border-color: #d93a32; font-weight: 600; }
