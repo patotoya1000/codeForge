@@ -455,6 +455,19 @@ export function mountStudio(main, base, repo, lessons, number) {
         box(c, 326, y + 14, 10, 3); box(c, 323, y + 16, 3, 8); box(c, 336, y + 16, 3, 8); box(c, 320, y + 23, 22, 16); box('#2b3a48', 329, y + 28, 4, 7);
       }
       say(value, 122, y + 34 - (changed ? Math.round(slide * 24) : 0), empty ? '#8fa3ad' : '#fff', 14);
+      // Label the Crate only: a whole-number count also shows as fruit in its box.
+      if (base.id === 'variables' && v.name === 'count' && /^\d+$/.test(value)) {
+        const now = Number(value), was = changed && /^\d+$/.test(old[i]) ? Number(old[i]) : now;
+        const kind = spriteFor(vars.find(o => o.name === 'fruit')?.value ?? 'apple'), shown = 5;
+        for (let n = 0; n < Math.min(Math.max(now, was), shown); n++) {
+          const arriving = n >= was, leaving = n >= now;
+          if (leaving && slide <= 0) continue;
+          ctx.globalAlpha = leaving ? slide : 1;
+          draw(ctx, kind === 'other' ? 'apple' : kind, 170 + n * 26, y + 20 - Math.round((arriving ? slide : leaving ? 1 - slide : 0) * 16), 3);
+          ctx.globalAlpha = 1;
+        }
+        if (now > shown) say(`+${now - shown}`, 302, y + 36, '#ffd62e');
+      }
       const note = blocked ? 'locked: cannot reassign' : changed && old[i] !== 'not set yet' ? `was ${old[i].replace(/^#\d+ /, '')}` : empty ? 'not set yet' : v.type;
       say(note, 122, y + 53, blocked ? '#ff8a80' : '#9fb3c8', 10);
       const text = `${v.locked ? 'const' : 'let'} ${v.name}: ${value}${empty ? '' : ` (${v.type})`}${changed ? `, ${note}` : ''}${blocked ? ', locked: cannot reassign' : ''}`;

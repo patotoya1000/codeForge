@@ -56,3 +56,4 @@ Wide canvas fitted to screen height, code slides over, Full view uses browser fu
 - Enhancement Phase 3 (debugger view): run layout fits 1366x768 and 1366x640, guide folds on Play, editor lines wrap, practice tabs hide until Reset; added tests/one_screen.py. Fixed the intermittent inspect_line.py failure (test read the stage before it redrew). Manual check open.
 - Farm-to-Market: added the four documents to docs/, recorded the agreed order and FM-0 mapping check, corrected NAVIGATION.md. No code changes.
 - Grading change from developer check: the expected lines must be the last ones printed; earlier console.log lines no longer fail a lesson. Trade-off: a loop that prints many values ending in the right one also passes.
+- Farm-to-Market step 1: fruit drawn in the count box on variables (up to 5, then +n; other values unchanged); added tests/apples.py. Developer review open. Next: farmer. Fullscreen controls trial not yet approved.
