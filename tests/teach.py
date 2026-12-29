@@ -35,5 +35,10 @@ with sync_playwright() as p:
         page.fill('#editor textarea', l['variation']['solutionCode']); page.fill('#predict', 'guess'); page.click('#play')
         text = verdict()
         check(id + ' variation passes', 'Passed.' in text, text)
+        for label, code, ok in [('an earlier log', 'console.log("checking");\n' + l['solutionCode'], True),
+                                ('a later log', l['solutionCode'] + '\nconsole.log("after");', False)]:
+            go(id); page.fill('#editor textarea', code); page.fill('#predict', 'guess'); page.click('#play')
+            text = verdict()
+            check(f'{id} with {label}', ('Passed.' in text) == ok, text)
     check('no page errors', not errors, errors); b.close()
 if failed: raise SystemExit(1)

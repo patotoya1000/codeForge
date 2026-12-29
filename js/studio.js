@@ -197,7 +197,8 @@ export function mountStudio(main, base, repo, lessons, number) {
       want = solved?.out.length ? solved.out : solved?.made;
       if (!solved?.out.length) out = made ?? [];
     }
-    const same = w => w?.length && w.length === out.length && w.every((line, i) => line === out[i]);
+    // The expected lines must be the last ones printed; earlier console.log lines are allowed.
+    const same = w => w?.length && w.length <= out.length && w.every((line, i) => line === out[out.length - w.length + i]);
     // A predict problem grades the guess, so the code has to stay as given.
     const list = text => text.split(',').map(t => t.trim().replace(/^["']|["']$/g, '')).join(', ');
     const passed = !failed && (predicting ? code.trim() === lesson.starterCode.trim() && list(prediction) === list(logged.join(',')) : same(want));
@@ -212,7 +213,9 @@ export function mountStudio(main, base, repo, lessons, number) {
     );
     const notes = [];
     if (predicting && !passed && code.trim() !== lesson.starterCode.trim()) notes.push('Press Reset: this problem uses the code as given.');
-    if (!passed && !predicting && !failed) notes.push('The output must match the task exactly, including spelling and capital letters.');
+    const earlier = want?.length ? out.length - want.length : 0;
+    if (passed && !predicting && earlier > 0) notes.push(`Earlier printed lines were not graded (${earlier}).`);
+    if (!passed && !predicting && !failed) notes.push('The last lines printed must match the task exactly, including spelling and capital letters.');
     if (!repo.isSaving()) notes.push('Progress could not be saved in this browser.');
     v.replaceChildren(
       make('strong', passed ? '✓ Passed.' : 'Not passed yet.', 'verdict-title'),
